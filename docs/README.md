@@ -75,7 +75,7 @@ Documentos substituídos, mantidos só como histórico.
 
 | Documento | Para quê |
 |---|---|
-| [Documentos legais](legal/README.md) | Termos, privacidade, cookies, assinatura, selo e modelo para lojas; aceite e pendências jurídicas |
+| [Documentos legais](legal/README.md) | Termos, privacidade, cookies, assinatura e modelo para lojas; aceite e compromissos assumidos |
 
 ## Convenções desta pasta
 

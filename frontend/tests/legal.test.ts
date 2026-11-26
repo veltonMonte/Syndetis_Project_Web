@@ -2,7 +2,7 @@ import { strict as assert } from 'node:assert'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { inlineText, parseInline, parseMarkdown, safeHref } from '../src/lib/legal-markdown.ts'
-import { LEGAL_SLUGS, LEGAL_VERSIONS } from '../src/lib/legal-versions.ts'
+import { LEGAL_SLUGS, LEGAL_VERSIONS, SYNDETIS_COMPANY } from '../src/lib/legal-versions.ts'
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8')
 const documents = LEGAL_SLUGS.map(slug => ({ slug, source: read(`../src/legal/${slug}.md`) }))
@@ -52,11 +52,18 @@ test('só links do próprio app e https viram link', () => {
   assert.ok(inline.every(child => child.type === 'text'))
 })
 
-test('cada texto tem título, versão em vigor e o aviso de rascunho', () => {
+test('cada texto publicado tem título e versão em vigor, sem pendências nem aviso de rascunho', () => {
   for (const { slug, source } of documents) {
     assert.match(source, /^# \S/, `${slug}: começa com o título`)
     assert.ok(source.includes(`Versão ${LEGAL_VERSIONS.termsVersion}`), `${slug}: mostra a versão em vigor`)
-    assert.match(source, /Rascunho para revisão jurídica/, `${slug}: avisa que é rascunho`)
+    assert.doesNotMatch(source, /\[(PREENCHER|REVISAR)/, `${slug}: ainda tem um campo a preencher`)
+    assert.doesNotMatch(source, /rascunho para revisão/i, `${slug}: ainda se diz rascunho`)
+  }
+})
+
+test('os textos e o rodapé usam o mesmo contato', () => {
+  for (const { slug, source } of documents.filter(document => document.slug !== 'modelo-para-lojas')) {
+    assert.ok(source.includes(SYNDETIS_COMPANY.email), `${slug}: não mostra ${SYNDETIS_COMPANY.email}`)
   }
 })
 

@@ -2,7 +2,7 @@ import { createRequire } from 'node:module'
 import { test, expect, type Page } from '@playwright/test'
 
 // Legal texts (docs/legal/README.md): public pages, acceptance at signup and inside the app.
-const VERSIONS = { termsVersion: '2026-11-18', privacyVersion: '2026-11-18' }
+const VERSIONS = { termsVersion: '2026-11-26', privacyVersion: '2026-11-26' }
 const userId = 'c1d2e3f4-0000-4c55-9a2e-1f0c8f9b2a33'
 
 function tokens() {
@@ -47,27 +47,28 @@ async function axeViolations(page: Page) {
   })
 }
 
-test('o rodapé leva aos documentos legais, que avisam que são rascunho', async ({ page }) => {
+test('o rodapé leva aos documentos legais, que avisam da fase de testes', async ({ page }) => {
   await api(page, { pending: false, acceptedAt: null })
   await page.goto('/#/')
   const legalLinks = page.getByRole('navigation', { name: 'Documentos legais' })
-  await expect(legalLinks.getByRole('link')).toHaveCount(6)
+  await expect(legalLinks.getByRole('link')).toHaveCount(5)
   await legalLinks.getByRole('link', { name: 'Privacidade' }).click()
   await expect(page).toHaveURL(/#\/legal\/privacidade$/)
   await expect(page.getByRole('heading', { level: 1, name: 'Política de Privacidade da Syndetis' })).toBeVisible()
   await expect(page).toHaveTitle('Syndetis — Política de Privacidade')
-  await expect(page.getByText('Rascunho para revisão jurídica.')).toBeVisible()
+  await expect(page.getByText('Rascunho para revisão jurídica.')).toHaveCount(0)
+  await expect(page.getByText('Projeto Syndetis · Projeto acadêmico em fase de testes · contato@syndetis.online').first()).toBeVisible()
   // The controller / processor table is a real table, named after its section.
   await expect(page.getByRole('table', { name: '1. Quem é responsável pelos seus dados' })).toBeVisible()
   expect(await axeViolations(page)).toEqual([])
 
   await page.getByRole('link', { name: 'Todos os documentos' }).first().click()
   await expect(page).toHaveURL(/#\/legal$/)
-  for (const title of ['Termos de Uso', 'Política de Cookies', 'Planos, teste grátis e assinatura', 'Selo Verificado Syndetis', 'Modelo de termos para lojas']) {
+  for (const title of ['Termos de Uso', 'Política de Cookies', 'Planos e assinatura', 'Modelo de termos para lojas']) {
     await expect(page.getByRole('heading', { level: 2, name: title })).toBeVisible()
   }
-  await page.getByRole('link', { name: /Planos, teste grátis e assinatura/ }).click()
-  await expect(page.getByRole('heading', { name: '7. Direito de arrependimento (CDC, art. 49)' })).toBeVisible()
+  await page.locator('#main').getByRole('link', { name: 'Planos e assinatura' }).click()
+  await expect(page.getByRole('heading', { name: '1. Nesta fase, nada é cobrado' })).toBeVisible()
 })
 
 test('o cadastro só cria a conta com o aceite e envia as versões aceitas', async ({ page }) => {

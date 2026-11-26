@@ -4,7 +4,7 @@ import { Grid } from '@/components/echo/layout'
 import { LegalDocumentBody } from '@/components/legal-document'
 import { documentTitle } from '@/lib/legal-markdown'
 import { LEGAL_DOCUMENTS } from '@/lib/legal-documents'
-import { LEGAL_SLUGS, SYNDETIS_COMPANY, type LegalSlug } from '@/lib/legal-versions'
+import { LEGAL_SLUGS, type LegalSlug } from '@/lib/legal-versions'
 import './legal.css'
 
 /** One public legal text, at #/legal/<slug>. */
@@ -34,8 +34,8 @@ export function LegalIndex() {
         <span className="eyebrow">Documentos legais</span>
         <h1>Termos, privacidade e regras da Syndetis</h1>
         <p>
-          Os textos que valem entre a Syndetis, os lojistas e os compradores. São rascunhos em revisão jurídica e ainda
-          podem mudar antes da publicação definitiva.
+          Os textos que valem entre a Syndetis, os lojistas e os compradores. A Syndetis está em fase de testes: nada
+          é cobrado e os pagamentos não são reais.
         </p>
       </header>
       <Grid minItemWidth="18rem" gap={10}>
@@ -49,9 +49,6 @@ export function LegalIndex() {
           />
         ))}
       </Grid>
-      <p className="legal-company">
-        {SYNDETIS_COMPANY.legalName} · CNPJ {SYNDETIS_COMPANY.cnpj} · {SYNDETIS_COMPANY.address} · {SYNDETIS_COMPANY.email}
-      </p>
     </section>
   )
 }

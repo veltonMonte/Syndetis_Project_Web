@@ -4,19 +4,18 @@
  * is refused, and every merchant whose acceptance is older is asked to accept again.
  */
 export const LEGAL_VERSIONS = {
-  termsVersion: '2026-11-18',
-  privacyVersion: '2026-11-18',
+  termsVersion: '2026-11-26',
+  privacyVersion: '2026-11-26',
 } as const
 
 /**
- * Who offers the platform, shown in the footer (Decreto nº 7.962/2013, art. 2º). [PREENCHER] marks data that only
- * the company can give: fill it in here, once, and in the texts of src/legal.
+ * Who offers the platform, shown in the footer and on the legal index (Decreto nº 7.962/2013, art. 2º). The
+ * project has no CNPJ or business address yet; when it does, add them here and in src/legal/*.md.
  */
 export const SYNDETIS_COMPANY = {
-  legalName: '[PREENCHER: razão social]',
-  cnpj: '[PREENCHER: CNPJ]',
-  address: '[PREENCHER: endereço]',
-  email: '[PREENCHER: e-mail de atendimento]',
+  name: 'Projeto Syndetis',
+  status: 'Projeto acadêmico em fase de testes',
+  email: 'contato@syndetis.online',
 } as const
 
 /** The public pages, in the order the index and the footer list them. */
@@ -25,7 +24,6 @@ export const LEGAL_SLUGS = [
   'privacidade',
   'cookies',
   'assinatura',
-  'selo-verificado',
   'modelo-para-lojas',
 ] as const
 

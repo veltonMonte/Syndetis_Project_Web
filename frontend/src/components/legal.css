@@ -83,14 +83,9 @@
   max-width: 46rem;
   margin-bottom: var(--echo-space-11);
 }
-.legal-index-heading p,
-.legal-company {
+.legal-index-heading p {
   color: var(--echo-text-dim);
   font: var(--echo-type-body-sm);
-}
-.legal-company {
-  margin-top: var(--echo-space-11);
-  overflow-wrap: anywhere;
 }
 
 .legal-consent {

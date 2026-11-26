@@ -45,7 +45,7 @@ class LegalAcceptanceIntegrationTest {
         val postgres = PostgreSQLContainer("postgres:16-alpine")
 
         var receitaCalls = 0
-        const val VERSION = "2026-11-18"
+        const val VERSION = "2026-11-26"
     }
 
     @TestConfiguration

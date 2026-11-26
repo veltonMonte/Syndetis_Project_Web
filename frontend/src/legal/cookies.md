@@ -1,8 +1,7 @@
 # Política de Cookies da Syndetis
 
-Versão 2026-11-18 · Vigente a partir de [PREENCHER: data de publicação]
+Versão 2026-11-26 · Em vigor a partir da publicação em https://syndetis.online
 
-> **Rascunho para revisão jurídica.** Este texto ainda não foi revisado por um advogado e não deve ser publicado como versão definitiva antes dessa revisão. Os trechos marcados com [PREENCHER] dependem de dados ou decisões da empresa.
 
 Cookies são pequenos arquivos que um site grava no seu navegador. O armazenamento local (`localStorage` e `sessionStorage`) faz algo parecido, guardando informações no próprio navegador. Esta Política lista o que a Syndetis grava e por quê.
 
@@ -37,6 +36,7 @@ Alguns serviços que usamos gravam cookies nos próprios domínios, sob as polí
 - **Cloudflare**, que entrega o site, pode gravar cookies de segurança (como `__cf_bm`) para diferenciar pessoas de robôs. São necessários para proteger o site.
 - **Google e GitHub** gravam cookies nas próprias páginas quando você escolhe entrar com essas contas.
 - **Mercado Pago** grava cookies nas próprias páginas quando o Comprador paga um pedido.
+- **Google Fonts** e **Unsplash** entregam as fontes do site e as imagens de demonstração. Eles não gravam cookies pela Syndetis, mas recebem o endereço IP do seu navegador ao carregar esses arquivos.
 
 ## 5. Como controlar
 
@@ -44,4 +44,4 @@ Você pode apagar ou bloquear cookies e o armazenamento local nas configuraçõe
 
 ## 6. Contato
 
-Dúvidas sobre esta Política: [PREENCHER: e-mail do encarregado].
+Dúvidas sobre esta Política: contato@syndetis.online.

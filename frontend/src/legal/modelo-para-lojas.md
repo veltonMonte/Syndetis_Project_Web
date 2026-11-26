@@ -1,8 +1,8 @@
 # Modelo de termos e política para a sua loja
 
-Versão 2026-11-18
+Versão 2026-11-26
 
-> **Rascunho para revisão jurídica.** Este modelo ainda não foi revisado por um advogado. Ele é um ponto de partida: cada Lojista deve adaptá-lo ao seu negócio e, de preferência, revisá-lo com um advogado antes de publicar. A Syndetis não presta assessoria jurídica aos Lojistas.
+> **Este modelo é um ponto de partida.** Adapte-o ao seu negócio e, se puder, revise-o com um advogado antes de publicar. A Syndetis não presta assessoria jurídica aos Lojistas.
 
 ## Como usar este modelo
 
@@ -10,6 +10,7 @@ Versão 2026-11-18
 2. Troque cada campo entre colchetes, como [NOME DA LOJA], pelos dados da sua loja.
 3. Apague as seções que não se aplicam: a de **entregas** se você só vende ingressos, a de **ingressos** se você não vende eventos, a de **cardápio** se você não vende comida.
 4. Publique o texto na sua loja, em um lugar fácil de achar, e mantenha os dados atualizados.
+5. Se você vende comida preparada, confira como o direito de arrependimento se aplica ao seu caso: alimentos perecíveis têm regras próprias.
 
 O Decreto nº 7.962/2013 exige que a loja mostre, em destaque, o nome ou a razão social, o CPF ou CNPJ, o endereço físico e eletrônico e um canal de contato. Exige também um resumo do pedido antes da compra, a confirmação imediata do pedido e um atendimento que responda em até 5 dias.
 
@@ -58,14 +59,14 @@ A [NOME DA LOJA] usa a plataforma Syndetis para hospedar esta vitrine. A Syndeti
 
 1. Evento: [NOME, DATA, HORÁRIO E LOCAL]. Classificação indicativa: [CLASSIFICAÇÃO].
 2. **Meia-entrada:** estudantes, pessoas com deficiência e seu acompanhante, jovens de baixa renda de 15 a 29 anos e pessoas com 60 anos ou mais pagam meia-entrada, mediante comprovação na entrada (Lei nº 12.933/2013, Decreto nº 8.537/2015 e Estatuto da Pessoa Idosa). A cota de meia-entrada é de, no mínimo, 40% dos ingressos.
-3. **Desistência:** você pode desistir da compra em até 7 dias depois dela, com devolução integral, desde que [REVISAR: condição, por exemplo "o pedido seja feito até 48 horas antes do evento"].
+3. **Desistência:** você pode desistir da compra em até 7 dias depois dela, com devolução integral, desde que [CONDIÇÃO, por exemplo "o pedido seja feito até 48 horas antes do evento"].
 4. **Cancelamento ou adiamento:** se o evento for cancelado, devolvemos todo o valor. Se for adiado, você escolhe entre usar o ingresso na nova data ou receber o valor de volta.
 5. O ingresso é [NOMINAL / AO PORTADOR]. [REGRAS DE TRANSFERÊNCIA E MEIA-ENTRADA NA PORTARIA].
 
 ### 7. Cardápio e pedidos de comida (apague se não vender comida)
 
 1. Os ingredientes e possíveis **alérgenos** de cada prato estão na descrição. Em caso de alergia ou restrição, fale conosco antes de pedir.
-2. Pedidos são preparados na hora. Por isso, depois do início do preparo, o cancelamento depende de acordo com a loja. [REVISAR: a aplicação do direito de arrependimento a alimentos preparados e perecíveis deve ser analisada caso a caso.]
+2. Pedidos são preparados na hora. Por isso, depois do início do preparo, o cancelamento depende de acordo com a loja.
 3. Se o pedido chegar errado, incompleto ou em más condições, fale conosco em até [PRAZO] para trocar o item ou receber o valor de volta.
 
 ### 8. Atendimento

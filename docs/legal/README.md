@@ -1,22 +1,28 @@
 # Documentos legais
 
-> **Rascunho.** Nenhum destes textos foi revisado por um advogado. Eles foram escritos a partir do que o código
-> faz hoje e precisam dessa revisão, e dos dados marcados com `[PREENCHER]`, antes de valerem como versão definitiva.
+Versão em vigor: **2026-11-26**, publicada por decisão do responsável pelo projeto **sem revisão de um advogado**.
+Os textos foram escritos a partir do que o código faz hoje e descrevem a Syndetis como ela é: um projeto acadêmico
+em fase de testes, sem CNPJ nem endereço comercial, sem cobrança e com pagamentos só no ambiente de testes do
+Mercado Pago. Quando isso mudar, os textos precisam mudar antes (veja "O que obriga uma versão nova").
 
-Os textos ficam em `frontend/src/legal/`, em Markdown. O app os lê de lá, então a página pública e o arquivo que o
-advogado revisa são o mesmo.
+Os textos ficam em `frontend/src/legal/`, em Markdown. O app os lê de lá, então a página pública e o arquivo
+revisado são o mesmo.
 
 | Texto | Arquivo | Página |
 |---|---|---|
 | Termos de Uso (lojista), com o acordo de tratamento de dados (Syndetis operadora) | [termos-de-uso.md](../../frontend/src/legal/termos-de-uso.md) | `#/legal/termos-de-uso` |
 | Política de Privacidade (LGPD: controladora e operadora) | [privacidade.md](../../frontend/src/legal/privacidade.md) | `#/legal/privacidade` |
 | Política de Cookies | [cookies.md](../../frontend/src/legal/cookies.md) | `#/legal/cookies` |
-| Planos, teste grátis de 7 dias e assinatura (cancelamento, reembolso, CDC art. 49) | [assinatura.md](../../frontend/src/legal/assinatura.md) | `#/legal/assinatura` |
-| Selo Verificado Syndetis (CNPJ opcional) | [selo-verificado.md](../../frontend/src/legal/selo-verificado.md) | `#/legal/selo-verificado` |
+| Planos e assinatura (nada é cobrado na fase de testes) | [assinatura.md](../../frontend/src/legal/assinatura.md) | `#/legal/assinatura` |
 | Modelo de termos e política para as lojas (Decreto nº 7.962/2013) | [modelo-para-lojas.md](../../frontend/src/legal/modelo-para-lojas.md) | `#/legal/modelo-para-lojas` |
 
-`#/legal` lista todos. O rodapé tem os links, o cadastro tem a caixa de aceite, a página de planos aponta para as
-regras da assinatura e o checkout aponta para a Política de Privacidade.
+`#/legal` lista todos. O rodapé tem os links e a identificação (`SYNDETIS_COMPANY` em
+`frontend/src/lib/legal-versions.ts`), o cadastro tem a caixa de aceite, a página de planos aponta para as regras da
+assinatura e o checkout aponta para a Política de Privacidade.
+
+A regra de documento descrita é a do [ADR 0004](../architecture/adr/0004-documento-do-lojista-na-receita.md): CPF
+(com data de nascimento) ou CNPJ, obrigatório e ativo na Receita Federal. A página do selo "Verificado Syndetis" saiu
+desta versão porque pertence ao ADR 0007, que não está no `main`.
 
 ## Como o aceite é registrado
 
@@ -30,7 +36,7 @@ regras da assinatura e o checkout aponta para a Política de Privacidade.
 - **Versão nova.** Trocar as versões faz todo lojista ver a tela "Os Termos de Uso mudaram" no próximo acesso.
 - **O que é guardado.** Tabela `legal_acceptances` do auth-service (migração `V6__legal_acceptances.sql`): conta,
   versão dos Termos, versão da Política, origem (`SIGNUP` ou `IN_APP`) e data e hora. Uma linha por aceite; aceitar de
-  novo a mesma versão não duplica. Não guardamos IP nem navegador (minimização); veja as pendências.
+  novo a mesma versão não duplica. Não guardamos IP nem navegador (minimização).
 - **Cookies.** O site só usa cookies e armazenamento local necessários, então não há banner de consentimento. A
   decisão e o que muda se isso deixar de ser verdade estão no [ADR 0008](../architecture/adr/0008-aceite-dos-termos-e-cookies.md).
 
@@ -40,72 +46,41 @@ regras da assinatura e o checkout aponta para a Política de Privacidade.
 2. Troque a mesma data em `LEGAL_VERSIONS` (`frontend/src/lib/legal-versions.ts`) e em `auth.legal.*`
    (`services/auth-service/src/main/resources/application.properties`). O teste `npm run test:legal` falha se as
    três não baterem.
-3. Avise os lojistas com a antecedência que os Termos prometem (seção 15).
+3. Avise os lojistas com a antecedência que os Termos prometem: 15 dias (seção 14).
+4. Deixe todos os textos sem `[PREENCHER]` e sem aviso de rascunho: `npm run test:legal` também confere isso.
 
-## Pendências que dependem de uma decisão da empresa ou de um advogado
+## Compromissos que os textos assumem
 
-Os textos marcam cada uma com `[PREENCHER]` ou `[REVISAR]`. Os dados da empresa também ficam em
-`SYNDETIS_COMPANY` (`frontend/src/lib/legal-versions.ts`), que o rodapé mostra.
+Escolhidos nesta versão; mudar qualquer um exige uma versão nova dos textos.
 
-**Identificação e contatos**
+| Compromisso | Onde |
+|---|---|
+| Contato único `contato@syndetis.online` para atendimento, segurança, denúncias e privacidade | Todos os textos |
+| Resposta a pedidos de titulares em até 15 dias | Privacidade, seção 7 |
+| Aviso de incidente ao lojista em até 48 horas | Termos, seção 10 |
+| Eliminação dos dados em até 30 dias depois do encerramento da conta ou da loja | Termos, seções 10 e 13; Privacidade, seção 6 |
+| Encerramento da conta por e-mail, atendido em até 15 dias | Termos, seção 13 |
+| Aviso de 15 dias antes de mudar os Termos ou os suboperadores | Termos, seções 10 e 14 |
+| Aviso de 30 dias antes de começar a cobrar | Planos e assinatura, seção 1 |
+| Foro do domicílio do lojista | Termos, seção 15 |
+| Sem comissão sobre vendas | Termos, seção 8 |
 
-- Razão social, CNPJ e endereço da Syndetis (exigidos pelo Decreto nº 7.962/2013, art. 2º).
-- Encarregado pelo tratamento de dados (DPO): nome e e-mail (LGPD, art. 41). Se a empresa for de pequeno porte, a
-  Resolução CD/ANPD nº 2/2022 dispensa a indicação, mas exige um canal de comunicação com os titulares.
-- E-mails de atendimento, de segurança e de denúncias.
-- Data de publicação (início de vigência) de cada texto.
+## O que obriga uma versão nova
 
-**Termos de Uso**
+- **Antes de publicar:** criar a caixa `contato@syndetis.online` (por exemplo, com o Email Routing da Cloudflare,
+  onde o domínio já está). Sem ela, os pedidos dos titulares se perdem.
+- Abrir uma empresa (CNPJ e endereço): atualizar `SYNDETIS_COMPANY` e a seção 1 dos Termos e da Política.
+- Começar a cobrar a assinatura ou sair do sandbox do Mercado Pago: reescrever "Planos e assinatura" (preço,
+  pagamento, cancelamento, reembolso, CDC art. 49) e avisar com 30 dias.
+- Ligar um provedor de e-mail, WhatsApp ou IA, ou um frete real: incluir o fornecedor na Política de Privacidade.
+- Integrar o ADR 0007 (CNPJ opcional e selo): reescrever a seção 4 dos Termos e trazer de volta a página do selo.
 
-- Foro de eleição (comarca).
-- Lista final de produtos e serviços proibidos.
-- Cláusula de limitação de responsabilidade: validade se o lojista for considerado consumidor (CDC, art. 51).
-- Prazo de aviso antes de mudar os Termos (sugerido: 15 dias).
-- Prazo para o lojista exportar os dados depois do encerramento, e prazo de eliminação.
-- Prazo para avisar o lojista de um incidente de segurança (sugerido: 48 horas).
-- Prazo de aviso antes de trocar suboperadores.
-- Confirmar que não haverá taxa por venda.
-- Provedor de IA e se ele usa os dados enviados para treinar modelos.
-- Meta de disponibilidade e política de backup, se houver.
+## Limites conhecidos
 
-**Privacidade e cookies**
-
-- Provedores de e-mail, WhatsApp e IA (hoje o código só registra e-mails e mensagens em log).
-- Região de processamento do Mercado Pago e da BrasilAPI.
-- Mecanismo de transferência internacional (LGPD, art. 33): cláusulas-padrão da Resolução CD/ANPD nº 19/2024 com
-  AWS, Neon e Cloudflare, ou outro.
-- Prazos de retenção depois do encerramento da conta e da loja; prazo de guarda dos registros de aceite.
-- Onde são guardados os registros de acesso de 6 meses exigidos pelo art. 15 do Marco Civil (gateway, Cloudflare ou
-  outro). Hoje não há uma guarda definida.
-- Se o registro de aceite deve incluir IP e navegador como prova (hoje não inclui, por minimização).
-- O registro de aceite é apagado junto com a conta (`ON DELETE CASCADE`). Decidir se ele deve sobreviver à exclusão
-  pelo prazo de prescrição, como prova.
-
-**Assinatura e teste grátis**
-
-- Tributos incluídos no preço e emissão de NFS-e.
-- Formas de pagamento aceitas no Asaas (o código usa `billingType: UNDEFINED`, então o lojista escolhe na página do
-  Asaas). A página de planos fala em "Pix e cartão": alinhar.
-- Teste grátis: plano incluído (Standard ou Maker), se exige cartão, como o convite chega (DM no Instagram, código),
-  prazo de guarda dos dados depois do fim. **O core-service ainda não tem lógica de teste grátis**
-  (`docs/integrations/assinaturas-asaas.md` diz "sem teste gratuito"); a regra precisa existir no código antes de
-  4/1/2027.
-- Direito de arrependimento para empresas: concedido a todos por escolha comercial; confirmar.
-- Prazo do reembolso e regra para indisponibilidade da plataforma.
-- Prazo de aviso antes de reajuste de preço (sugerido: 30 dias).
-- Cancelamento pelo painel: confirmar que existe na interface (o backend tem a rota; a página de planos promete
-  "cancelamento diretamente pelo seu Painel da Loja").
-
-**Selo Verificado**
-
-- Periodicidade de nova consulta do CNPJ e fluxo para retirar o selo (hoje não existem).
-- Os textos assumem o CNPJ opcional e sem CPF, da [ADR 0007](../architecture/adr/README.md) (PR "CNPJ opcional com
-  selo Verificado Syndetis"). Até esse PR entrar, o cadastro ainda pede CPF ou CNPJ.
-
-**Lojas (modelo para compradores)**
-
-- Direito de arrependimento em alimentos preparados e em ingressos (até quando antes do evento).
+- Nenhum advogado revisou os textos. Pontos que um advogado olharia primeiro: a identificação do controlador só como
+  "Projeto Syndetis" (LGPD, art. 9º), a falta de CNPJ e endereço (Decreto nº 7.962/2013, art. 2º) e a base da
+  transferência internacional (LGPD, art. 33).
+- O registro de aceite é apagado junto com a conta (`ON DELETE CASCADE`), então não serve de prova depois disso.
 - O app ainda não mostra os dados do vendedor nem os termos de cada loja na vitrine: o lojista não tem onde colar o
-  modelo. Essa é a próxima entrega para cumprir o Decreto nº 7.962/2013 nas vitrines.
-- Compradores que criam conta no checkout (`/api/auth/register`) não marcam aceite: eles compram sob os termos da
-  loja. Decidir se a conta de comprador precisa de um aceite próprio.
+  modelo para lojas.
+- Compradores que criam conta no checkout (`/api/auth/register`) não marcam aceite: eles compram sob os termos da loja.

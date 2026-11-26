@@ -2,7 +2,6 @@ import termsOfUse from '@/legal/termos-de-uso.md?raw'
 import privacy from '@/legal/privacidade.md?raw'
 import cookies from '@/legal/cookies.md?raw'
 import subscription from '@/legal/assinatura.md?raw'
-import verifiedBadge from '@/legal/selo-verificado.md?raw'
 import storeTemplate from '@/legal/modelo-para-lojas.md?raw'
 import type { LegalSlug } from './legal-versions'
 
@@ -36,15 +35,9 @@ export const LEGAL_DOCUMENTS: Record<LegalSlug, LegalDocument> = {
   },
   assinatura: {
     slug: 'assinatura',
-    title: 'Planos, teste grátis e assinatura',
-    summary: 'Preços, teste de 7 dias, cobrança, cancelamento, reembolso e direito de arrependimento.',
+    title: 'Planos e assinatura',
+    summary: 'O que cada plano libera. Nesta fase de testes, nada é cobrado.',
     source: subscription,
-  },
-  'selo-verificado': {
-    slug: 'selo-verificado',
-    title: 'Selo Verificado Syndetis',
-    summary: 'O que o selo garante, o que não garante e quando ele é retirado.',
-    source: verifiedBadge,
   },
   'modelo-para-lojas': {
     slug: 'modelo-para-lojas',

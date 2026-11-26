@@ -524,12 +524,12 @@ export const BILLING_PLANS: BillingPlanInfo[] = [
     priceMonthly: 49,
     priceInCents: 4900,
     description:
-      'Liberdade estrutural completa na Sessão Maker, até 500 produtos ativos e IA integrada.',
+      'Liberdade estrutural completa na Sessão Maker e até 500 produtos ativos.',
     features: [
       'Até 500 produtos ativos',
       'Mover, adicionar, remover e configurar componentes livremente',
       'Textos, fontes, cores, logo e imagens dos templates',
-      '30 requisições diárias compartilhadas de IA para layout e imagens',
+      'IA para layout e imagens (em breve): 30 pedidos por dia',
     ],
     activeProductLimit: 500,
     structuralEditing: true,

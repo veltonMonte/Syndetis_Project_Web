@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import {
   Check,
-  Sparkles,
   Zap,
   ArrowRight,
   ShieldCheck,
@@ -49,29 +48,23 @@ interface FaqItem {
 
 const FAQS: FaqItem[] = [
   {
-    question: 'Existe cobrança de comissão ou porcentagem sobre as minhas vendas?',
+    question: 'A Syndetis cobra alguma coisa agora?',
     answer:
-      'Não. A Syndetis não cobra nenhuma comissão sobre seu faturamento. O valor das suas vendas é 100% seu (descontando apenas a taxa de processamento padrão do meio de pagamento escolhido, como Pix ou cartão).',
+      'Não. A Syndetis está em fase de testes: nenhuma assinatura é cobrada e os pagamentos das lojas usam o ambiente de testes do Mercado Pago. Antes de começar a cobrar, avisaremos no painel com pelo menos 30 dias de antecedência.',
   },
   {
-    question: 'Posso criar uma conta e testar a plataforma antes de assinar?',
-    answer:
-      'Com certeza! Você pode se cadastrar gratuitamente, explorar o construtor da Sessão Maker, configurar produtos e visualizar sua loja antes de contratar qualquer plano.',
+    question: 'Existe comissão sobre as minhas vendas?',
+    answer: 'Não. A Syndetis não cobra comissão sobre as vendas da sua loja.',
   },
   {
-    question: 'Como funciona a cota de Inteligência Artificial do plano Maker?',
+    question: 'Preciso ter CNPJ?',
     answer:
-      'O plano Maker inclui 30 gerações diárias de IA para criar textos atraentes de produtos, slogans e sugestões automáticas de layout validadas. A cota renova a cada 24 horas.',
+      'Não. Você pode abrir a loja com o seu CPF (com a data de nascimento) ou com um CNPJ. O documento precisa estar ativo na Receita Federal.',
   },
   {
-    question: 'Posso mudar de plano ou cancelar a qualquer momento?',
+    question: 'Como vai funcionar a IA do plano Maker?',
     answer:
-      'Sim. Você pode fazer upgrade, downgrade ou cancelamento da assinatura diretamente pelo seu Painel da Loja, sem multas contratuais e sem fidelidade.',
-  },
-  {
-    question: 'Quais formas de pagamento são aceitas para a assinatura?',
-    answer:
-      'Aceitamos Pix com ativação imediata e cartões de crédito das principais bandeiras.',
+      'Os recursos de IA ainda estão em desenvolvimento e não enviam seus dados a nenhum serviço externo. Quando forem lançados, o plano Maker terá 30 pedidos por dia.',
   },
 ]
 
@@ -117,7 +110,7 @@ export function PlansPage({ isAuthenticated }: PlansPageProps) {
                         <span className="plans-card-name">{plan.name}</span>
                         {isMaker ? (
                           <span className="plans-badge plans-badge-highlight">
-                            <Sparkles size={11} /> Mais Escolhido
+                            Mais completo
                           </span>
                         ) : (
                           <span className="plans-badge">Início Rápido</span>
@@ -141,7 +134,7 @@ export function PlansPage({ isAuthenticated }: PlansPageProps) {
                               : 'Começar com Standard'}
                         </HardwareButton>
                         <small className="plans-card-guarantee">
-                          <ShieldCheck size={13} /> Cancelamento simples a qualquer momento
+                          <ShieldCheck size={13} /> Gratuito durante a fase de testes
                         </small>
                       </div>
                     }
@@ -152,7 +145,7 @@ export function PlansPage({ isAuthenticated }: PlansPageProps) {
                         <span className="plans-price-amount">{plan.priceMonthly}</span>
                         <span className="plans-period">/mês</span>
                       </div>
-                      <span className="plans-billing-cycle">Cobrança mensal fixa</span>
+                      <span className="plans-billing-cycle">Preço previsto · nada é cobrado nos testes</span>
                     </div>
 
                     <div className="plans-divider" />
@@ -174,7 +167,7 @@ export function PlansPage({ isAuthenticated }: PlansPageProps) {
                               <span className="plans-check-icon">
                                 <Bot size={14} />
                               </span>
-                              <span>IA com 30 requisições diárias para textos e layouts</span>
+                              <span>IA para textos e layouts (em breve): 30 pedidos por dia</span>
                             </li>
                             <li>
                               <span className="plans-check-icon">
@@ -324,8 +317,8 @@ export function PlansPage({ isAuthenticated }: PlansPageProps) {
             })}
           </div>
           <p className="section-footnote">
-            Teste grátis, cancelamento, reembolso e direito de arrependimento de 7 dias:{' '}
-            <a href="#/legal/assinatura">veja as regras da assinatura</a>.
+            Nesta fase de testes, nada é cobrado.{' '}
+            <a href="#/legal/assinatura">Veja as regras da assinatura</a>.
           </p>
         </Reveal>
       </section>
