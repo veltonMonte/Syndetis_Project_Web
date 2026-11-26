@@ -26,4 +26,4 @@ Versão: `0.1.0-homologation.1`. Base de desenvolvimento: `origin/dev` no commit
 - Não foi feita uma compra na aplicação de teste do Mercado Pago: faltam as credenciais de teste e a configuração do webhook no ambiente publicado. Os testes do provedor usam respostas controladas, sem cobrança.
 - Não foi publicado `syndetis-web.com`: faltam confirmação/acesso ao servidor, DNS e configuração dos segredos.
 
-Os resultados locais não substituem essas verificações pendentes. O guia de execução e aceitação está em [homologacao.md](homologacao.md).
+Os resultados locais não substituem essas verificações pendentes. O guia de execução e aceitação está em [homologacao.md](../operations/homologacao.md).

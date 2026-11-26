@@ -41,6 +41,10 @@ O ambiente de demonstração da SERPRO só conhece os CPFs de teste da documenta
 404.428.201-35 (nascido em 14/11/1970, regular) e 405.321.768-71 (22/03/1982, suspenso). CPFs reais exigem
 contrato.
 
+> **O CNPJ não é obrigatório, mas o CPF depende da SERPRO.** Sem as variáveis `SERPRO_*`, ou só com o ambiente de
+> demonstração, nenhum CPF real é aceito, e na prática só quem tem CNPJ abre loja. Riscos e correções sugeridas
+> estão na [verificação de 26/11/2026](../reports/2026-11-26-verificacao-cpf-cnpj.md).
+
 ## Endpoints
 
 | Rota | Quem | Observação |
