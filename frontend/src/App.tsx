@@ -413,22 +413,16 @@ function Footer({ session }: { session: AuthSession | null }) {
           </>
         )}
       </nav>
-      <span>
-        Ecossistema Syndetis · 2026
-        <br />
-        Plataforma de E-commerce Autoral
-      </span>
       <div className="footer-legal">
         <nav aria-label="Documentos legais">
           <a href="#/legal/termos-de-uso">Termos de Uso</a>
           <a href="#/legal/privacidade">Privacidade</a>
           <a href="#/legal/cookies">Cookies</a>
-          <a href="#/legal/assinatura">Assinatura e reembolso</a>
-          <a href="#/legal/selo-verificado">Selo Verificado</a>
+          <a href="#/legal/assinatura">Planos e assinatura</a>
           <a href="#/legal">Todos os documentos</a>
         </nav>
         <p>
-          {SYNDETIS_COMPANY.legalName} · CNPJ {SYNDETIS_COMPANY.cnpj} · {SYNDETIS_COMPANY.address} · {SYNDETIS_COMPANY.email}
+          {SYNDETIS_COMPANY.name} · {SYNDETIS_COMPANY.status} · {SYNDETIS_COMPANY.email}
         </p>
       </div>
     </footer>

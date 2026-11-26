@@ -54,7 +54,7 @@ export function MerchantDocumentFields({ document, birthDate, onDocumentChange, 
         ref={documentRef}
         disabled={disabled}
         label="CPF ou CNPJ"
-        placeholder="000.000.000-00 ou 00.000.000/0000-00"
+        placeholder="Só os números"
         inputMode="numeric"
         autoComplete="off"
         maxLength={18}

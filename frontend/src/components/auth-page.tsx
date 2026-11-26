@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import {
   ArrowRight,
-  Check,
   Eye,
   EyeOff,
   Lock,
@@ -12,7 +11,6 @@ import {
   User,
 } from 'lucide-react'
 import { HardwareButton } from '@/components/echo/hardware-button'
-import { SyndetisSymbol } from '@/components/syndetis-logo'
 import { MerchantDocumentFields } from '@/components/merchant-document-fields'
 import { LEGAL_CONSENT_REQUIRED, LegalConsent } from '@/components/legal-acceptance'
 import { rememberLegalIntent } from '@/lib/legal-api'
@@ -250,7 +248,6 @@ export function AuthPage({ mode, notice, onAuthenticated }: AuthPageProps) {
     <section className="shell auth-section">
       <div className="auth-grid">
         <div className="auth-pitch">
-          <span className="eyebrow">Ecossistema Syndetis · Acesso do Criador</span>
           <h1>
             {isRegister ? (
               <>
@@ -268,78 +265,31 @@ export function AuthPage({ mode, notice, onAuthenticated }: AuthPageProps) {
           </h1>
           <p>
             {isRegister
-              ? 'Crie sua conta para começar e acompanhe os recursos disponíveis para o seu perfil.'
-              : 'Volte ao Maker para personalizar sua loja ou acompanhe os pedidos e os limites do seu plano.'}
+              ? 'Grátis durante a fase de testes. Você só precisa de um CPF ou CNPJ ativo: ter empresa não é obrigatório.'
+              : 'Volte ao Maker ou acompanhe os pedidos da sua loja.'}
           </p>
 
-          <div className="auth-highlights">
-            <div>
-              <Layers3 size={16} />
-              <div>
-                <strong>Maker Visual Drag & Drop</strong>
-                <span>Personalize sua vitrine com os recursos disponíveis no seu plano.</span>
-              </div>
-            </div>
-            <div>
-              <Store size={16} />
-              <div>
-                <strong>Sua loja em um só painel</strong>
-                <span>Consulte pedidos, confira os itens e acompanhe as entregas da sua loja.</span>
-              </div>
-            </div>
-            <div>
-              <ShieldCheck size={16} />
-              <div>
-                <strong>Seu acesso, do seu jeito</strong>
-                <span>Entre com e-mail e senha ou com uma conta Google ou GitHub.</span>
-              </div>
-            </div>
-          </div>
-
-          <div className="auth-flow-steps">
-            <span>
-              <Check size={12} /> 01 · Conta & OAuth
-            </span>
-            <span>
-              <Check size={12} /> 02 · Sessão Maker
-            </span>
-            <span>
-              <Check size={12} /> 03 · Painel da loja
-            </span>
-          </div>
+          {isRegister && (
+            <ul className="auth-highlights">
+              <li>
+                <Layers3 size={16} />
+                <span><strong>Maker visual.</strong> Monte a vitrine a partir de um modelo.</span>
+              </li>
+              <li>
+                <Store size={16} />
+                <span><strong>Um só painel.</strong> Produtos, estoque e pedidos no mesmo lugar.</span>
+              </li>
+              <li>
+                <ShieldCheck size={16} />
+                <span><strong>Sem comissão.</strong> A Syndetis não cobra nada sobre as suas vendas.</span>
+              </li>
+            </ul>
+          )}
         </div>
 
         <Panel variant="raised" className="auth-card">
-          <div className="auth-card-header">
-            <div className="auth-brand-pill">
-              <SyndetisSymbol size={15} />
-              <span>syndetis.id</span>
-            </div>
-            <div
-              className="auth-mode-switch"
-              role="group"
-              aria-label="Alternar entre entrar e criar conta"
-            >
-              <HardwareButton size="sm" variant={!isRegister ? 'primary' : 'ghost'} href="#/entrar">
-                Entrar
-              </HardwareButton>
-              <HardwareButton
-                size="sm"
-                variant={isRegister ? 'primary' : 'ghost'}
-                href="#/cadastro"
-              >
-                Criar conta
-              </HardwareButton>
-            </div>
-          </div>
-
           <div className="auth-card-title">
             <h2>{isRegister ? 'Começar na Syndetis' : 'Entrar na sua conta'}</h2>
-            <p>
-              {isRegister
-                ? 'Preencha seus dados ou use uma das opções de login social.'
-                : 'Entre com seu e-mail e senha ou use o login social.'}
-            </p>
           </div>
 
           {providers && providers.length > 0 && <>
