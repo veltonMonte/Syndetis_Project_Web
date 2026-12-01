@@ -24,9 +24,6 @@
   gap: var(--echo-space-8);
 }
 .maker-plan-label {
-  padding: var(--echo-space-4) var(--echo-space-8);
-  border-radius: var(--echo-radius-full);
-  border: 1px solid var(--echo-cap-highlight);
   color: var(--echo-text);
 }
 .maker-entry-notice {
@@ -34,53 +31,6 @@
   padding: var(--echo-space-8);
   border-radius: var(--echo-radius-lg);
   background: var(--echo-surface);
-}
-.maker-option-art {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--echo-space-9);
-  min-height: 7rem;
-  color: var(--echo-accent-ink);
-}
-.maker-art-lines,
-.maker-art-canvas,
-.maker-art-template {
-  width: 45%;
-  padding: var(--echo-space-8);
-  border: 1px solid var(--echo-cap-highlight);
-  border-radius: var(--echo-radius-lg);
-}
-.maker-art-lines {
-  display: grid;
-  gap: var(--echo-space-6);
-}
-.maker-art-lines i {
-  height: var(--echo-space-3);
-  background: var(--echo-cap-highlight);
-  border-radius: var(--echo-radius-full);
-}
-.maker-art-lines i:last-child {
-  width: 60%;
-}
-.maker-art-canvas {
-  aspect-ratio: 4 / 3;
-  display: grid;
-  place-items: center;
-  border-style: dashed;
-}
-.maker-art-template {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--echo-space-4);
-}
-.maker-art-template i {
-  height: var(--echo-space-10);
-  background: var(--echo-cap);
-  border-radius: var(--echo-radius-xs);
-}
-.maker-art-template i:first-child {
-  grid-column: 1 / -1;
 }
 .maker-template-sample {
   position: relative;

@@ -17,7 +17,7 @@ import {
   MousePointer2,
   Palette,
   ShoppingBag,
-  Sparkles,
+  UserPlus,
   User,
   Wand2,
 } from 'lucide-react'
@@ -294,7 +294,7 @@ function About({ isAuthenticated }: { isAuthenticated: boolean }) {
     {
       title: 'Crie sua conta.',
       text: 'Cadastre-se com e-mail e senha para acessar os recursos disponíveis para o seu perfil.',
-      icon: Sparkles,
+      icon: UserPlus,
     },
     {
       title: 'Monte sua vitrine no Maker.',
@@ -598,9 +598,8 @@ export default function App() {
             <MerchantDocumentPage session={session} onConfirmed={setSession} />
           ) : route === '/configuracoes' ? (
             <section className="shell dashboard-page appearance-page">
-              <header className="appearance-page-heading">
+              <header className="dashboard-header">
                 <h1>Configurações</h1>
-                <p>Deixe o painel confortável para o seu dia a dia.</p>
               </header>
               <AppearanceSettings />
             </section>

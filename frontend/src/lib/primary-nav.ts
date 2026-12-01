@@ -25,7 +25,7 @@ export function primaryNav(route: string, signedIn: boolean): NavItem[] {
     return [
       { href: '#/criar', label: 'Maker', icon: Blocks, current: route === '/criar' || route === '/' },
       { href: '#/modelos', label: 'Modelos', icon: LayoutTemplate, current: route === '/modelos' },
-      { href: '#/dashboard', label: 'Dashboard', icon: LayoutDashboard, current: route === '/dashboard' },
+      { href: '#/dashboard', label: 'Painel', icon: LayoutDashboard, current: route === '/dashboard' },
       { href: '#/planos', label: 'Planos', icon: CreditCard, current: route === '/planos' },
     ]
   }
