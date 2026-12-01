@@ -45,14 +45,14 @@ class LegalAcceptanceIntegrationTest {
         val postgres = PostgreSQLContainer("postgres:16-alpine")
 
         var receitaCalls = 0
-        const val VERSION = "2026-11-26"
+        const val VERSION = "2026-12-01"
     }
 
     @TestConfiguration
     class FakeReceita {
         @Bean
         @Primary
-        fun fakeTaxIdVerifier() = TaxIdVerifier { digits, _ ->
+        fun fakeTaxIdVerifier() = TaxIdVerifier { digits ->
             receitaCalls++
             TaxIdRecord(type = "CNPJ", document = digits, status = "ACTIVE", name = "LOJA ME")
         }

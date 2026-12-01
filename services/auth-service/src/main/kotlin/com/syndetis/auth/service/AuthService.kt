@@ -51,7 +51,6 @@ class AuthService(
         document: ConfirmedDocument? = null,
         legalAcceptance: LegalAcceptanceRequestDto? = null,
     ): RegisterResponseDto {
-        require(role != Role.SELLER || document != null) { "Lojistas precisam de um CPF ou CNPJ confirmado" }
         require(role != Role.SELLER || legalAcceptance != null) { "Lojistas aceitam os Termos de Uso no cadastro" }
         require(role == Role.CUSTOMER || role == Role.SELLER) { "Cadastro público não cria administradores" }
         val email = dto.email.trim().lowercase(Locale.ROOT)
@@ -70,7 +69,7 @@ class AuthService(
         val savedUser = try {
             userRepository.saveAndFlush(newUser)
         } catch (exception: DataIntegrityViolationException) {
-            // Two signups racing for the same CPF/CNPJ hit the unique index on the document hash.
+            // Two signups racing for the same CNPJ hit the unique index on the document hash.
             if (exception.mostSpecificCause.message?.contains("ux_users_document_hash") == true) throw DuplicateDocumentException()
             throw DuplicateEmailException()
         }

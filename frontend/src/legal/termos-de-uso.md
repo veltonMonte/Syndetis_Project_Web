@@ -1,6 +1,6 @@
 # Termos de Uso da Plataforma Syndetis
 
-Versão 2026-11-26 · Em vigor a partir da publicação em https://syndetis.online
+Versão 2026-12-01 · Em vigor a partir da publicação em https://syndetis.online
 
 > **A Syndetis está em fase de testes.** É um projeto acadêmico, ainda sem empresa constituída. Nesta fase nenhum valor real é cobrado: nem a assinatura do Lojista, nem os pagamentos dos Compradores, que passam pelo ambiente de testes do Mercado Pago. Não use a Plataforma para vendas reais.
 
@@ -31,13 +31,13 @@ Contato para atendimento, segurança, denúncias e privacidade: **contato@syndet
 3. Quem entra pela primeira vez com Google ou GitHub aceita estes Termos antes de usar o painel.
 4. Quando uma nova versão for publicada, o Lojista precisará aceitá-la para continuar usando o painel (seção 14).
 
-## 4. CPF ou CNPJ
+## 4. CNPJ e selo "Verificado Syndetis"
 
-1. Para abrir uma Loja, o Lojista informa **um CPF ou um CNPJ**. Ter CNPJ não é obrigatório: quem não tem empresa usa o próprio CPF.
-2. O documento precisa estar ativo na Receita Federal. O CNPJ é consultado nos dados abertos da Receita, pela BrasilAPI, e precisa estar com a situação ATIVA (MEI é aceito). O CPF é consultado na SERPRO junto com a data de nascimento do titular e precisa estar REGULAR.
-3. A conta não é criada se a consulta recusar o documento ou não puder ser feita.
-4. Cada CPF ou CNPJ pode estar ligado a uma única conta de Lojista.
-5. Do CPF guardamos apenas uma forma mascarada e um código que impede o uso repetido, sem a data de nascimento (veja a [Política de Privacidade](#/legal/privacidade)).
+1. Para abrir uma Loja não é preciso informar documento. O cadastro de Lojista não pede nem aceita CPF.
+2. O Lojista pode informar o CNPJ da Loja no cadastro ou depois, pelo painel. O CNPJ é consultado nos dados abertos da Receita Federal, pela BrasilAPI, e precisa estar com a situação ATIVA (MEI é aceito).
+3. Um CNPJ confirmado dá à Loja o selo **"Verificado Syndetis"**, mostrado na vitrine e no painel. O selo indica apenas que o CNPJ estava ativo na Receita Federal quando foi consultado. Não é uma garantia da Syndetis sobre os produtos, as entregas ou o atendimento do Lojista.
+4. Se a consulta recusar o CNPJ ou não puder ser feita, o CNPJ não é salvo e a Loja fica sem o selo. O Lojista pode corrigir o número, tentar de novo mais tarde ou seguir sem CNPJ.
+5. Cada CNPJ pode estar ligado a uma única conta de Lojista.
 
 ## 5. Conta e segurança
 

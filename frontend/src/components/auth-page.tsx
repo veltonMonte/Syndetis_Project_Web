@@ -87,7 +87,6 @@ export function AuthPage({ mode, notice, onAuthenticated }: AuthPageProps) {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [taxDocument, setTaxDocument] = useState('')
-  const [birthDate, setBirthDate] = useState('')
   const documentInput = useRef<HTMLInputElement>(null)
   const [showPassword, setShowPassword] = useState(false)
   const [acceptedLegal, setAcceptedLegal] = useState(false)
@@ -161,7 +160,7 @@ export function AuthPage({ mode, notice, onAuthenticated }: AuthPageProps) {
       email?: string
       password?: string
       legal?: string
-    } & DocumentErrors = mode === 'register' ? validateDocument(taxDocument, birthDate) : {}
+    } & DocumentErrors = mode === 'register' ? validateDocument(taxDocument) : {}
     if (mode === 'register' && firstName.trim().length < 2) {
       nextErrors.firstName = 'Informe seu nome ou nome do responsável (mínimo 2 caracteres).'
     }
@@ -193,7 +192,7 @@ export function AuthPage({ mode, notice, onAuthenticated }: AuthPageProps) {
     setLoading(true)
     try {
       if (mode === 'register') {
-        const session = await registerUserAccount(firstName, email, password, storeName, 'seller', { document: taxDocument, birthDate }, LEGAL_VERSIONS)
+        const session = await registerUserAccount(firstName, email, password, storeName, 'seller', taxDocument ? { document: taxDocument } : undefined, LEGAL_VERSIONS)
         toast({
           title: 'Conta criada com sucesso',
           body: `Conta criada, ${session.user.firstName}. Seus acessos estão no painel.`,
@@ -265,7 +264,7 @@ export function AuthPage({ mode, notice, onAuthenticated }: AuthPageProps) {
           </h1>
           <p>
             {isRegister
-              ? 'Grátis durante a fase de testes. Você só precisa de um CPF ou CNPJ ativo: ter empresa não é obrigatório.'
+              ? 'Grátis durante a fase de testes. O CNPJ é opcional e dá à loja o selo Verificado Syndetis.'
               : 'Volte ao Maker ou acompanhe os pedidos da sua loja.'}
           </p>
 
@@ -360,18 +359,14 @@ export function AuthPage({ mode, notice, onAuthenticated }: AuthPageProps) {
                   />
                   <MerchantDocumentFields
                     document={taxDocument}
-                    birthDate={birthDate}
                     onDocumentChange={(v) => {
                       setTaxDocument(v)
                       if (errors.document) setErrors({ ...errors, document: undefined })
                     }}
-                    onBirthDateChange={(v) => {
-                      setBirthDate(v)
-                      if (errors.birthDate) setErrors({ ...errors, birthDate: undefined })
-                    }}
                     errors={errors}
                     disabled={loading}
                     documentRef={documentInput}
+                    optional
                   />
                 </>
               )}

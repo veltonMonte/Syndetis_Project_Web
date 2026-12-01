@@ -2,7 +2,7 @@ import { createRequire } from 'node:module'
 import { test, expect, type Page } from '@playwright/test'
 
 // Legal texts (docs/legal/README.md): public pages, acceptance at signup and inside the app.
-const VERSIONS = { termsVersion: '2026-11-26', privacyVersion: '2026-11-26' }
+const VERSIONS = { termsVersion: '2026-12-01', privacyVersion: '2026-12-01' }
 const userId = 'c1d2e3f4-0000-4c55-9a2e-1f0c8f9b2a33'
 
 function tokens() {
@@ -75,7 +75,6 @@ test('o cadastro só cria a conta com o aceite e envia as versões aceitas', asy
   const calls = await api(page, { pending: false, acceptedAt: null })
   await page.goto('/#/cadastro')
   await page.getByLabel('Seu nome', { exact: true }).fill('Marina')
-  await page.getByLabel('CPF ou CNPJ').fill('33000167000101')
   await page.getByLabel('E-mail profissional').fill('marina@example.test')
   await page.getByLabel('Senha de acesso').fill('Teste123!')
   await page.getByRole('button', { name: 'Criar minha conta', exact: true }).click()
