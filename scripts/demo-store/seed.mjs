@@ -69,9 +69,13 @@ async function waitForServices() {
   throw new Error(`O core-service não respondeu em ${coreRoot}. Suba o ambiente com "docker compose up -d".`)
 }
 
+// The demo merchant accepts the Terms of Use in force, like the signup checkbox (docs/legal/README.md).
+const LEGAL_ACCEPTANCE = { acceptedTermsVersion: '2026-11-26', acceptedPrivacyVersion: '2026-11-26' }
+
 async function account({ email, password, firstName, document }, path, merchant = false) {
   try { return await confirmed((await auth('/login', { body: { email, password } })).accessToken, document) } catch (error) { if (error.status !== 401 && error.status !== 404) throw error }
-  await auth(path, { body: { firstName, email, password, ...(merchant && document ? { document } : {}) }, expect: [200, 201] })
+  const merchantFields = merchant ? { ...(document ? { document } : {}), ...LEGAL_ACCEPTANCE } : {}
+  await auth(path, { body: { firstName, email, password, ...merchantFields }, expect: [200, 201] })
   return (await auth('/login', { body: { email, password } })).accessToken
 }
 

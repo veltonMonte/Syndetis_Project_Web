@@ -1,5 +1,10 @@
 # Testando o backend na AWS (EC2)
 
+> **Arquivado em 26/11/2026: não use como guia.** Este texto descreve a primeira instância de testes
+> (`us-east-2`, `auth-service` exposto na porta 8081). Hoje a homologação roda atrás da Cloudflare, e a AWS só
+> aceita o Worker ([AWS e Cloudflare](../deployment/deploy-aws-cloudflare.md)). Vários comportamentos citados
+> aqui mudaram: e-mail duplicado responde `409`, e lojistas se cadastram por `POST /api/auth/register/seller`.
+
 Guia para testar o `auth-service` que está rodando na instância EC2 de testes.
 
 > **Ambiente de testes.** Não use senhas reais nem dados pessoais verdadeiros.

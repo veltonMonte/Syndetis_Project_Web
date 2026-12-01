@@ -40,6 +40,10 @@ chave nem de contrato.
 | `DOCUMENT_HASH_KEY` | auth-service | Chave do HMAC do CNPJ; obrigatória fora do ambiente local e nunca trocada depois |
 | `BRASILAPI_URL` | integration-hub | Padrão `https://brasilapi.com.br/api` |
 
+> A [verificação de 26/11/2026](../reports/2026-11-26-verificacao-cpf-cnpj.md) apontou que, sem a SERPRO, nenhum CPF
+> real era aceito. O [ADR 0006](../architecture/adr/0006-lojista-somente-cnpj.md) resolve isso tirando o CPF: o CNPJ é
+> opcional e só dá o selo.
+
 ## Endpoints
 
 | Rota | Quem | Observação |

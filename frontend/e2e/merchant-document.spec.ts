@@ -63,6 +63,7 @@ async function signUp(page: Page, document?: string) {
     await page.getByLabel('CNPJ da loja (opcional)').fill(document)
     await expect(page.getByRole('status', { name: 'Empresa encontrada na Receita Federal' })).toBeVisible()
   }
+  await page.getByRole('checkbox', { name: /Li e aceito os Termos de Uso/ }).click()
   await page.getByRole('button', { name: 'Criar minha conta', exact: true }).click()
 }
 
@@ -139,6 +140,7 @@ test('CNPJ baixado ou inapto é recusado; dá para corrigir ou seguir sem CNPJ',
   await page.getByLabel('E-mail profissional').fill('ana@example.test')
   await page.getByLabel('Senha de acesso').fill('Teste123!')
   await page.getByLabel('CNPJ da loja (opcional)').fill('11444777000161')
+  await page.getByRole('checkbox', { name: /Li e aceito os Termos de Uso/ }).click()
   await page.getByRole('button', { name: 'Criar minha conta', exact: true }).click()
   await expect(page.getByRole('alert').filter({ hasText: 'situação inapta' })).toBeVisible()
   await expect(page).toHaveURL(/#\/cadastro$/)

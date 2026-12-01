@@ -8,22 +8,22 @@ import { useEffect, useRef, useState } from 'react'
 import {
   ArrowDown,
   ArrowUpRight,
-  Command,
   Globe2,
   LayoutTemplate,
   LogOut,
   Package,
   Settings2,
-  Menu,
   MousePointer2,
   Palette,
   ShoppingBag,
   Sparkles,
   User,
   Wand2,
-  X,
 } from 'lucide-react'
 import { HardwareButton } from '@/components/echo/hardware-button'
+import { SyndetisLogo } from '@/components/syndetis-logo'
+import { TabBar } from '@/components/tab-bar'
+import { primaryNav } from '@/lib/primary-nav'
 import { Grid } from '@/components/echo/layout'
 import { useToast } from '@/components/echo/toast'
 import { MacbookPro } from '@/components/ui/macbook-pro'
@@ -34,6 +34,11 @@ import { AppearanceSettings } from '@/components/appearance-settings'
 import { MakerEntry } from '@/components/maker-entry'
 import { StoreDashboard } from '@/components/store-dashboard'
 import { PlansPage } from '@/components/plans-page'
+import { LegalIndex, LegalPage } from '@/components/legal-page'
+import { LegalAcceptancePage } from '@/components/legal-acceptance'
+import { LEGAL_DOCUMENTS } from '@/lib/legal-documents'
+import { acceptLegalTerms, clearLegalIntent, fetchLegalStatus, hasLegalIntent } from '@/lib/legal-api'
+import { isLegalSlug, SYNDETIS_COMPANY } from '@/lib/legal-versions'
 import { templateCollections, type LayoutConfig } from '@/lib/maker'
 import { logoutSession, readSession, type AuthSession } from '@/lib/api'
 import './App.css'
@@ -42,10 +47,7 @@ import './components/ui/device-hardware.css'
 function Brand({ session }: { session?: AuthSession | null }) {
   return (
     <a href={session ? '#/criar' : '#/'} className="brand" aria-label="Syndetis">
-      <Command aria-hidden="true" />
-      <span>
-        syndetis<span className="brand-dot">.</span>
-      </span>
+      <SyndetisLogo />
     </a>
   )
 }
@@ -59,49 +61,21 @@ function Header({
   session: AuthSession | null
   onLogout: () => void
 }) {
-  const [open, setOpen] = useState(false)
+  const items = primaryNav(route, Boolean(session))
   return (
     <header className="header">
       <div className="shell header-inner">
         <Brand session={session} />
-        <nav
-          className={open ? 'navigation navigation-open' : 'navigation'}
-          aria-label="Navegação principal"
-        >
-          {!session ? (
-            <>
-              <a href="#/" aria-current={route === '/' ? 'page' : undefined}>
-                Início
-              </a>
-              <a href="#/modelos" aria-current={route === '/modelos' ? 'page' : undefined}>
-                Modelos
-              </a>
-              <a href="#/sobre" aria-current={route === '/sobre' ? 'page' : undefined}>
-                Sobre
-              </a>
-              <a href="#/planos" aria-current={route === '/planos' ? 'page' : undefined}>
-                Planos
-              </a>
-            </>
-          ) : (
-            <>
-              <a
-                href="#/criar"
-                aria-current={route === '/criar' || route === '/' ? 'page' : undefined}
-              >
-                Maker
-              </a>
-              <a href="#/modelos" aria-current={route === '/modelos' ? 'page' : undefined}>
-                Modelos
-              </a>
-              <a href="#/dashboard" aria-current={route === '/dashboard' ? 'page' : undefined}>
-                Dashboard
-              </a>
-              <a href="#/planos" aria-current={route === '/planos' ? 'page' : undefined}>
-                Planos
-              </a>
-            </>
-          )}
+        <div className="header-end">
+          <nav className="navigation" aria-label="Navegação principal">
+            {items
+              .filter((item) => !item.tabOnly)
+              .map((item) => (
+                <a key={item.href} href={item.href} aria-current={item.current ? 'page' : undefined}>
+                  {item.label}
+                </a>
+              ))}
+          </nav>
           <span className="nav-divider" />
           {session ? (
             <div className="nav-auth-cluster">
@@ -109,9 +83,12 @@ function Header({
                 <User size={13} />
                 <span>{session.user.firstName}</span>
               </a>
-              <HardwareButton href="#/criar" size="sm" variant="primary">
-                Abrir o Maker
-              </HardwareButton>
+              {/* The tab bar already leads to the Maker on small screens. */}
+              <span className="header-wide-only">
+                <HardwareButton href="#/criar" size="sm" variant="primary">
+                  Abrir o Maker
+                </HardwareButton>
+              </span>
               <HardwareButton
                 href="#/configuracoes"
                 size="sm"
@@ -131,22 +108,17 @@ function Header({
             </div>
           ) : (
             <div className="nav-auth-cluster">
-              <HardwareButton href="#/entrar" size="sm" variant="ghost">
-                Entrar
-              </HardwareButton>
+              {/* On small screens "Entrar" is a tab of the tab bar. */}
+              <span className="header-wide-only">
+                <HardwareButton href="#/entrar" size="sm" variant="ghost">
+                  Entrar
+                </HardwareButton>
+              </span>
               <HardwareButton href="#/cadastro" size="sm" variant="primary">
                 Criar conta
               </HardwareButton>
             </div>
           )}
-        </nav>
-        <div className="mobile-menu">
-          <HardwareButton
-            iconOnly
-            aria-label={open ? 'Fechar navegação' : 'Abrir navegação'}
-            icon={open ? <X size={18} /> : <Menu size={18} />}
-            onClick={() => setOpen(!open)}
-          />
         </div>
       </div>
     </header>
@@ -440,11 +412,18 @@ function Footer({ session }: { session: AuthSession | null }) {
           </>
         )}
       </nav>
-      <span>
-        Ecossistema Syndetis · 2026
-        <br />
-        Plataforma de E-commerce Autoral
-      </span>
+      <div className="footer-legal">
+        <nav aria-label="Documentos legais">
+          <a href="#/legal/termos-de-uso">Termos de Uso</a>
+          <a href="#/legal/privacidade">Privacidade</a>
+          <a href="#/legal/cookies">Cookies</a>
+          <a href="#/legal/assinatura">Planos e assinatura</a>
+          <a href="#/legal">Todos os documentos</a>
+        </nav>
+        <p>
+          {SYNDETIS_COMPANY.name} · {SYNDETIS_COMPANY.status} · {SYNDETIS_COMPANY.email}
+        </p>
+      </div>
     </footer>
   )
 }
@@ -462,7 +441,26 @@ export default function App() {
   const [session, setSession] = useState<AuthSession | null>(() => readMerchantSession())
   const [pendingRedirect, setPendingRedirect] = useState<string | null>(null)
   const [authNotice, setAuthNotice] = useState('')
+  // Whether the merchant still has to accept the Terms of Use in force (docs/legal/README.md).
+  const [legalGate, setLegalGate] = useState<'ok' | 'first' | 'update'>('ok')
   const toast = useToast()
+  const sellerId = session?.user.role === 'SELLER' ? session.user.id : null
+
+  useEffect(() => {
+    if (!sellerId) return
+    let alive = true
+    fetchLegalStatus()
+      .then(async (status): Promise<'ok' | 'first' | 'update'> => {
+        if (!status.pending) { clearLegalIntent(); return 'ok' }
+        // Ticked on the signup page before leaving for Google or GitHub.
+        if (hasLegalIntent()) { await acceptLegalTerms(); clearLegalIntent(); return 'ok' }
+        return status.acceptedAt ? 'update' : 'first'
+      })
+      // The check never locks a merchant out: signup already requires the acceptance.
+      .catch((): 'ok' => 'ok')
+      .then(next => { if (alive) setLegalGate(next) })
+    return () => { alive = false; setLegalGate('ok') }
+  }, [sellerId])
 
   useEffect(() => {
     const change = () => {
@@ -496,7 +494,10 @@ export default function App() {
       '/sobre/tutorial': 'Como funciona o Maker',
       '/planos': 'Planos e Preços',
       '/auth/callback': 'Concluindo o login',
+      '/legal': 'Documentos legais',
     }
+    const legalSlug = route.slice('/legal/'.length)
+    if (route.startsWith('/legal/') && isLegalSlug(legalSlug)) titles[route] = LEGAL_DOCUMENTS[legalSlug].title
     // Public stores and order pages name their own tab.
     if (!route.startsWith('/lojas/') && route !== '/pedidos' && !route.startsWith('/pedidos/'))
       document.title = `Syndetis — ${titles[route] || 'Página não encontrada'}`
@@ -557,6 +558,9 @@ export default function App() {
   const publicStoreRoute = route.startsWith('/lojas/') || route === '/pedidos' || route.startsWith('/pedidos/')
   if (publicStoreRoute) return <HashRouter><Routes><Route path="/lojas/:slug" element={<StorePage />} /><Route path="/lojas/:slug/pedidos" element={<StoreOrdersPage />} /><Route path="/pedidos" element={<OrdersPage />} /><Route path="/pedidos/:orderId" element={<OrderPage />} /></Routes></HashRouter>
 
+  const legalSlug = route.startsWith('/legal/') ? route.slice('/legal/'.length) : ''
+  const legalRoute = route === '/legal' || isLegalSlug(legalSlug)
+
   const isProtectedRoute =
     route === '/criar' || route === '/dashboard' || route === '/configuracoes'
 
@@ -578,9 +582,15 @@ export default function App() {
         session={session}
         onLogout={handleLogout}
       />
+      {/* Outside the Header, which remounts on every route: the bar stays, so its marker can travel between tabs. */}
+      <TabBar items={primaryNav(route, Boolean(session))} />
       <main id="main" tabIndex={-1}>
         {route === '/planos' ? (
           <PlansPage isAuthenticated={Boolean(session)} />
+        ) : legalRoute ? (
+          isLegalSlug(legalSlug) ? <LegalPage key={legalSlug} slug={legalSlug} /> : <LegalIndex />
+        ) : session && legalGate !== 'ok' ? (
+          <LegalAcceptancePage firstTime={legalGate === 'first'} onAccepted={() => setLegalGate('ok')} />
         ) : session ? (
           route === '/configuracoes' ? (
             <section className="shell dashboard-page appearance-page">
