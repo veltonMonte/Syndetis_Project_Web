@@ -1,6 +1,6 @@
 # Política de Privacidade da Syndetis
 
-Versão 2026-11-26 · Em vigor a partir da publicação em https://syndetis.online
+Versão 2026-12-01 · Em vigor a partir da publicação em https://syndetis.online
 
 Esta Política explica quais dados pessoais a Syndetis trata, por quê, com quem os compartilha e como você exerce seus direitos, conforme a Lei Geral de Proteção de Dados (Lei nº 13.709/2018, a LGPD) e o Marco Civil da Internet (Lei nº 12.965/2014).
 
@@ -23,15 +23,15 @@ A Syndetis tem **dois papéis diferentes**, conforme quem você é:
 | --- | --- | --- |
 | Nome, e-mail e senha (a senha é guardada apenas como hash BCrypt) | Criar e manter a conta, autenticar o acesso | Execução de contrato (inciso V) |
 | Identificador da conta Google ou GitHub, quando você entra com login social | Permitir o login social | Execução de contrato (inciso V) |
-| CNPJ, razão social, situação cadastral e se é MEI, obtidos na Receita Federal pela BrasilAPI | Confirmar que o documento está ativo e impedir que ele abra várias contas | Execução de contrato (inciso V) e legítimo interesse na prevenção a fraudes (inciso IX) |
-| CPF e data de nascimento, enviados à SERPRO para a consulta. Depois dela, guardamos só o CPF mascarado (`***.428.201-**`) e um código criptográfico (HMAC) que não permite recuperar o número. A data de nascimento não é guardada | Confirmar que o CPF está regular e impedir que ele abra várias contas | Execução de contrato (inciso V) e legítimo interesse na prevenção a fraudes (inciso IX) |
+| CNPJ, quando você o informa, e a razão social, a situação cadastral e se é MEI, obtidos na Receita Federal pela BrasilAPI. Guardamos o CNPJ e um código criptográfico (HMAC) que impede o uso repetido | Confirmar que o CNPJ está ativo, mostrar o selo "Verificado Syndetis" e impedir que o mesmo CNPJ abra várias contas | Execução de contrato (inciso V) e legítimo interesse na prevenção a fraudes (inciso IX) |
+| CPF mascarado (`***.428.201-**`) e código criptográfico (HMAC), apenas em contas criadas com CPF antes de 1º de dezembro de 2026. A Syndetis não pede mais CPF, não usa esses dados e os elimina a pedido | Nenhuma: não são usados desde 1º de dezembro de 2026 | Nenhuma: aguardam eliminação |
 | Versão dos Termos e da Política aceita, data, hora e meio do aceite | Comprovar o aceite | Exercício regular de direitos (inciso VI) |
 | Tokens de sessão (guardados apenas como hash) | Manter você conectado com segurança | Execução de contrato (inciso V) |
 | Identificador e apelido da conta Mercado Pago e tokens de acesso (criptografados com AES-256-GCM) | Ligar a loja à conta Mercado Pago do Lojista | Execução de contrato (inciso V) |
 | Nome da loja, layout, produtos, imagens e textos | Exibir a loja | Execução de contrato (inciso V) |
 | Mensagens enviadas para contato@syndetis.online | Responder e registrar o atendimento | Execução de contrato (inciso V) e legítimo interesse (inciso IX) |
 
-Não usamos dados pessoais para publicidade, não vendemos dados e não tomamos decisões exclusivamente automatizadas que afetem seus interesses (art. 20 da LGPD). A consulta à Receita Federal só confirma se o documento está ativo; se ela recusar o seu documento, você pode pedir uma revisão por contato@syndetis.online.
+Não usamos dados pessoais para publicidade, não vendemos dados e não tomamos decisões exclusivamente automatizadas que afetem seus interesses (art. 20 da LGPD). A consulta à Receita Federal só confirma se o CNPJ está ativo; se ela recusar o seu CNPJ, você pode pedir uma revisão por contato@syndetis.online.
 
 ## 3. Dados dos Compradores (Syndetis como operadora)
 
@@ -53,7 +53,6 @@ Compartilhamos dados somente com os fornecedores necessários para a Plataforma 
 | Cloudflare | Entrega do site e proteção contra ataques | Endereço IP e dados técnicos da requisição | Rede global, incluindo os EUA |
 | Amazon Web Services (AWS) | Servidores da Plataforma | Todos os dados tratados pela Plataforma | EUA (região us-east-1) |
 | Neon | Banco de dados | Todos os dados guardados pela Plataforma | EUA (região us-east-2) |
-| SERPRO | Consulta do CPF na Receita Federal | CPF e data de nascimento | Brasil |
 | BrasilAPI | Consulta do CNPJ na Receita Federal | Apenas o número do CNPJ | Serviço público na internet |
 | Mercado Pago | Pagamento das compras nas lojas (ambiente de testes) | Dados do pedido e do Comprador necessários ao pagamento | Conforme a política do Mercado Pago |
 | Asaas | Cobrança da assinatura, apenas em ambiente de testes | Nome, e-mail e documento do Lojista | Brasil |

@@ -4,12 +4,12 @@ Kotlin + Spring Boot. Contas, login, tokens e identidade dos lojistas. Porta loc
 
 ## Responsabilidades
 
-- Cadastro de compradores (`/api/auth/register`) e de lojistas (`/api/auth/register/seller`, só com CPF/CNPJ
-  ativo na Receita Federal).
+- Cadastro de compradores (`/api/auth/register`) e de lojistas (`/api/auth/register/seller`, com CNPJ
+  opcional; um CNPJ ativo confirmado na Receita Federal dá o selo Verificado Syndetis).
 - Login com e-mail e senha (BCrypt) e com Google ou GitHub (perfis `oauth-google`, `oauth-github`).
 - Access token JWT RS256 curto e refresh token opaco, rotacionado a cada uso; chave pública em
   `/.well-known/jwks.json`.
-- Confirmação de documento para lojistas vindos do login social (`/api/auth/me/document`).
+- Cadastro do CNPJ depois da conta criada (`/api/auth/me/document`), pelo painel.
 - Aceite dos Termos de Uso e da Política de Privacidade, com versão e data (`legal_acceptances`, migração V6):
   obrigatório no cadastro de lojista; `GET /api/auth/legal` dá as versões em vigor e `GET|POST /api/auth/me/legal`
   consulta e registra o aceite de quem entrou com Google ou GitHub. Ver [documentos legais](../../docs/legal/README.md).
@@ -29,7 +29,7 @@ Os testes de integração usam Testcontainers e precisam do Docker; sem ele, sã
 ## Documentação
 
 - [Login com Google e GitHub](../../docs/integrations/oauth-google-github.md)
-- [Receita Federal: CPF, CNPJ e MEI](../../docs/integrations/receita-federal.md)
+- [Receita Federal: CNPJ e MEI](../../docs/integrations/receita-federal.md)
 - [ADR 0001: JWT validado localmente](../../docs/architecture/adr/0001-jwt-validado-localmente.md)
 
 ## Estrutura

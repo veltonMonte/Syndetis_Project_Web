@@ -1,6 +1,6 @@
 # Documentos legais
 
-Versão em vigor: **2026-11-26**, publicada por decisão do responsável pelo projeto **sem revisão de um advogado**.
+Versão em vigor: **2026-12-01**, publicada por decisão do responsável pelo projeto **sem revisão de um advogado**.
 Os textos foram escritos a partir do que o código faz hoje e descrevem a Syndetis como ela é: um projeto acadêmico
 em fase de testes, sem CNPJ nem endereço comercial, sem cobrança e com pagamentos só no ambiente de testes do
 Mercado Pago. Quando isso mudar, os textos precisam mudar antes (veja "O que obriga uma versão nova").
@@ -20,9 +20,16 @@ revisado são o mesmo.
 `frontend/src/lib/legal-versions.ts`), o cadastro tem a caixa de aceite, a página de planos aponta para as regras da
 assinatura e o checkout aponta para a Política de Privacidade.
 
-A regra de documento descrita é a do [ADR 0004](../architecture/adr/0004-documento-do-lojista-na-receita.md): CPF
-(com data de nascimento) ou CNPJ, obrigatório e ativo na Receita Federal. A página do selo "Verificado Syndetis" saiu
-desta versão porque pertence ao ADR 0007, que não está no `main`.
+A regra de documento descrita é a dos ADRs [0006](../architecture/adr/0006-lojista-somente-cnpj.md) e
+[0007](../architecture/adr/0007-selo-verificado-syndetis.md): nenhum CPF; CNPJ opcional, que, ativo na Receita Federal,
+dá o selo "Verificado Syndetis" (Termos, seção 4).
+
+### Histórico de versões
+
+| Versão | O que mudou |
+|---|---|
+| 2026-12-01 | Termos, seção 4: sai o CPF, o CNPJ fica opcional e entra o selo "Verificado Syndetis". Política, seção 2: sai a consulta do CPF na SERPRO (e a SERPRO da lista de fornecedores); o CPF mascarado das contas antigas aparece como dado sem uso, aguardando eliminação. |
+| 2026-11-26 | Primeira versão publicada (CPF ou CNPJ obrigatório, ADR 0004). |
 
 ## Como o aceite é registrado
 
@@ -73,7 +80,6 @@ Escolhidos nesta versão; mudar qualquer um exige uma versão nova dos textos.
 - Começar a cobrar a assinatura ou sair do sandbox do Mercado Pago: reescrever "Planos e assinatura" (preço,
   pagamento, cancelamento, reembolso, CDC art. 49) e avisar com 30 dias.
 - Ligar um provedor de e-mail, WhatsApp ou IA, ou um frete real: incluir o fornecedor na Política de Privacidade.
-- Integrar o ADR 0007 (CNPJ opcional e selo): reescrever a seção 4 dos Termos e trazer de volta a página do selo.
 
 ## Limites conhecidos
 
