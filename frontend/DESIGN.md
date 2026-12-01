@@ -139,7 +139,7 @@ Installed here: accordion, card, checkbox, field, hardware-button, layout, modal
 
 ## Product — presença do fundo fluido
 
-- Após a revisão do usuário, a presença foi ampliada além dos 50%: opacidade de 62% nas telas e 82% no destaque da página inicial. As máscaras mantêm a borda suave; no tema claro, degradês protegem os textos e a base da composição.
+- Decisão do usuário em 01/12/2026, substituindo a de 62%/82%: todas as telas com fundo (início, Maker, Modelos, Sobre, Planos) usam a mesma fotografia da página inicial, de uma borda à outra da janela, por trás do cabeçalho e com a mesma intensidade (opacidade 100%). Um véu na cor da superfície protege o texto: lateral onde o texto fica à esquerda, central em Sobre e Planos, cujo texto é centralizado. A base se dissolve na página. Na galeria de modelos, a descrição fica sob o título, do lado do véu.
 - A entrada do Maker, a galeria de modelos e a página Sobre compartilham esse fundo, além das telas que já o utilizavam.
 
 - A área de abertura da página inicial estabelece um contexto próprio de empilhamento para manter o líquido atrás do conteúdo e acima do fundo da página. A textura é mais ampla, com maior presença à direita dos textos.
@@ -219,3 +219,7 @@ Installed here: accordion, card, checkbox, field, hardware-button, layout, modal
 - As áreas do painel (Pedidos, Produtos e estoque, Recebimentos, Plano e limites, Minha conta) usam o Tabs do Echo, com o trilho aceso na área aberta. No celular a lista rola para o lado.
 - Filtro de status e Atualizar pedidos ficam na mesma linha do título da tabela. A legenda da tabela é só para leitores de tela.
 - Entrada do Maker: os três cards de escolha não levam ilustrações de exemplo; o contexto (plano, loja, limite de produtos) é texto, sem pílulas.
+
+## Product — barras de rolagem
+
+- Decisão do usuário em 01/12/2026: nenhuma barra de rolagem visível no app, nos templates de loja ou nos cards de template. A rolagem continua funcionando por roda do mouse, toque, trackpad e teclado. Regra global em `src/index.css`.

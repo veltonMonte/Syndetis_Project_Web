@@ -436,7 +436,7 @@ h1 em, h2 em { color: color-mix(in srgb, var(--echo-accent-ink) 45%, var(--echo-
 }
 
 /* --- Dynamic StorePreview Sections --- */
-.store-preview { display: flex; flex-direction: column; overflow-y: auto; scrollbar-width: thin; }
+.store-preview { display: flex; flex-direction: column; overflow-y: auto; }
 .store-body-scroll { display: flex; flex-direction: column; flex: 1; }
 .store-section-item[data-selectable="true"] { cursor: pointer; position: relative; transition: outline-color .18s ease; }
 .store-section-item[data-selectable="true"]:hover { outline: 1px dashed var(--store-accent); outline-offset: -1px; }

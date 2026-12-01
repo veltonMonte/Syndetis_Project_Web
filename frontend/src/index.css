@@ -10,6 +10,12 @@
   --color-muted-foreground: var(--echo-text-dim);
 }
 * { box-sizing: border-box; }
+/*
+ * Product decision (01/12/2026): no scrollbar is drawn anywhere, in the app, the storefront templates or the
+ * template cards. Scrolling by wheel, touch, trackpad and keyboard keeps working.
+ */
+* { scrollbar-width: none; }
+*::-webkit-scrollbar { display: none; }
 html { scroll-behavior: smooth; scroll-padding-top: 100px; }
 body {
   overflow-x: clip;
