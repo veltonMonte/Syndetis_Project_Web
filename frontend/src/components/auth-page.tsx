@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import {
   ArrowRight,
-  Check,
   Eye,
   EyeOff,
   Lock,
@@ -12,8 +11,10 @@ import {
   User,
 } from 'lucide-react'
 import { HardwareButton } from '@/components/echo/hardware-button'
-import { SyndetisSymbol } from '@/components/syndetis-logo'
 import { MerchantDocumentFields } from '@/components/merchant-document-fields'
+import { LEGAL_CONSENT_REQUIRED, LegalConsent } from '@/components/legal-acceptance'
+import { rememberLegalIntent } from '@/lib/legal-api'
+import { LEGAL_VERSIONS } from '@/lib/legal-versions'
 import { validateDocument, type DocumentErrors } from '@/lib/tax-id'
 import { Field } from '@/components/echo/field'
 import { Panel } from '@/components/echo/panel'
@@ -86,9 +87,9 @@ export function AuthPage({ mode, notice, onAuthenticated }: AuthPageProps) {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [taxDocument, setTaxDocument] = useState('')
-  const [birthDate, setBirthDate] = useState('')
   const documentInput = useRef<HTMLInputElement>(null)
   const [showPassword, setShowPassword] = useState(false)
+  const [acceptedLegal, setAcceptedLegal] = useState(false)
   const [loading, setLoading] = useState(false)
   const [oauthLoading, setOauthLoading] = useState<'github' | 'google' | null>(null)
   // Only the social logins this deployment configured; null while asking.
@@ -106,6 +107,7 @@ export function AuthPage({ mode, notice, onAuthenticated }: AuthPageProps) {
     firstName?: string
     email?: string
     password?: string
+    legal?: string
   } & DocumentErrors>({})
 
   useEffect(() => {
@@ -137,6 +139,14 @@ export function AuthPage({ mode, notice, onAuthenticated }: AuthPageProps) {
   }, [mode, onAuthenticated, toast])
 
   function handleOAuth(provider: 'github' | 'google') {
+    // Creating an account with Google or GitHub accepts the same texts as the form below.
+    if (mode === 'register') {
+      if (!acceptedLegal) {
+        setErrors(current => ({ ...current, legal: LEGAL_CONSENT_REQUIRED }))
+        return
+      }
+      rememberLegalIntent()
+    }
     setOauthLoading(provider)
     startOAuthRedirect(provider)
   }
@@ -149,7 +159,8 @@ export function AuthPage({ mode, notice, onAuthenticated }: AuthPageProps) {
       firstName?: string
       email?: string
       password?: string
-    } & DocumentErrors = mode === 'register' ? validateDocument(taxDocument, birthDate) : {}
+      legal?: string
+    } & DocumentErrors = mode === 'register' ? validateDocument(taxDocument) : {}
     if (mode === 'register' && firstName.trim().length < 2) {
       nextErrors.firstName = 'Informe seu nome ou nome do responsável (mínimo 2 caracteres).'
     }
@@ -165,6 +176,9 @@ export function AuthPage({ mode, notice, onAuthenticated }: AuthPageProps) {
     } else if (mode === 'login' && password.length < 1) {
       nextErrors.password = 'Informe sua senha.'
     }
+    if (mode === 'register' && !acceptedLegal) {
+      nextErrors.legal = LEGAL_CONSENT_REQUIRED
+    }
     if (Object.keys(nextErrors).length > 0) {
       setErrors(nextErrors)
       if (nextErrors.firstName) nameInput.current?.focus()
@@ -178,7 +192,7 @@ export function AuthPage({ mode, notice, onAuthenticated }: AuthPageProps) {
     setLoading(true)
     try {
       if (mode === 'register') {
-        const session = await registerUserAccount(firstName, email, password, storeName, 'seller', { document: taxDocument, birthDate })
+        const session = await registerUserAccount(firstName, email, password, storeName, 'seller', taxDocument ? { document: taxDocument } : undefined, LEGAL_VERSIONS)
         toast({
           title: 'Conta criada com sucesso',
           body: `Bem-vindo à Syndetis, ${session.user.firstName}! Confira seus acessos no painel.`,
@@ -233,7 +247,6 @@ export function AuthPage({ mode, notice, onAuthenticated }: AuthPageProps) {
     <section className="shell auth-section">
       <div className="auth-grid">
         <div className="auth-pitch">
-          <span className="eyebrow">Ecossistema Syndetis · Acesso do Criador</span>
           <h1>
             {isRegister ? (
               <>
@@ -251,78 +264,31 @@ export function AuthPage({ mode, notice, onAuthenticated }: AuthPageProps) {
           </h1>
           <p>
             {isRegister
-              ? 'Crie sua conta para começar e acompanhe os recursos disponíveis para o seu perfil.'
-              : 'Volte ao Maker para personalizar sua loja ou acompanhe os pedidos e os limites do seu plano.'}
+              ? 'Grátis durante a fase de testes. O CNPJ é opcional e dá à loja o selo Verificado Syndetis.'
+              : 'Volte ao Maker ou acompanhe os pedidos da sua loja.'}
           </p>
 
-          <div className="auth-highlights">
-            <div>
-              <Layers3 size={16} />
-              <div>
-                <strong>Maker Visual Drag & Drop</strong>
-                <span>Personalize sua vitrine com os recursos disponíveis no seu plano.</span>
-              </div>
-            </div>
-            <div>
-              <Store size={16} />
-              <div>
-                <strong>Sua loja em um só painel</strong>
-                <span>Consulte pedidos, confira os itens e acompanhe as entregas da sua loja.</span>
-              </div>
-            </div>
-            <div>
-              <ShieldCheck size={16} />
-              <div>
-                <strong>Seu acesso, do seu jeito</strong>
-                <span>Entre com e-mail e senha ou com uma conta Google ou GitHub.</span>
-              </div>
-            </div>
-          </div>
-
-          <div className="auth-flow-steps">
-            <span>
-              <Check size={12} /> 01 · Conta & OAuth
-            </span>
-            <span>
-              <Check size={12} /> 02 · Sessão Maker
-            </span>
-            <span>
-              <Check size={12} /> 03 · Painel da loja
-            </span>
-          </div>
+          {isRegister && (
+            <ul className="auth-highlights">
+              <li>
+                <Layers3 size={16} />
+                <span><strong>Maker visual.</strong> Monte a vitrine a partir de um modelo.</span>
+              </li>
+              <li>
+                <Store size={16} />
+                <span><strong>Um só painel.</strong> Produtos, estoque e pedidos no mesmo lugar.</span>
+              </li>
+              <li>
+                <ShieldCheck size={16} />
+                <span><strong>Sem comissão.</strong> A Syndetis não cobra nada sobre as suas vendas.</span>
+              </li>
+            </ul>
+          )}
         </div>
 
         <Panel variant="raised" className="auth-card">
-          <div className="auth-card-header">
-            <div className="auth-brand-pill">
-              <SyndetisSymbol size={15} />
-              <span>syndetis.id</span>
-            </div>
-            <div
-              className="auth-mode-switch"
-              role="group"
-              aria-label="Alternar entre entrar e criar conta"
-            >
-              <HardwareButton size="sm" variant={!isRegister ? 'primary' : 'ghost'} href="#/entrar">
-                Entrar
-              </HardwareButton>
-              <HardwareButton
-                size="sm"
-                variant={isRegister ? 'primary' : 'ghost'}
-                href="#/cadastro"
-              >
-                Criar conta
-              </HardwareButton>
-            </div>
-          </div>
-
           <div className="auth-card-title">
             <h2>{isRegister ? 'Começar na Syndetis' : 'Entrar na sua conta'}</h2>
-            <p>
-              {isRegister
-                ? 'Preencha seus dados ou use uma das opções de login social.'
-                : 'Entre com seu e-mail e senha ou use o login social.'}
-            </p>
           </div>
 
           {providers && providers.length > 0 && <>
@@ -393,18 +359,14 @@ export function AuthPage({ mode, notice, onAuthenticated }: AuthPageProps) {
                   />
                   <MerchantDocumentFields
                     document={taxDocument}
-                    birthDate={birthDate}
                     onDocumentChange={(v) => {
                       setTaxDocument(v)
                       if (errors.document) setErrors({ ...errors, document: undefined })
                     }}
-                    onBirthDateChange={(v) => {
-                      setBirthDate(v)
-                      if (errors.birthDate) setErrors({ ...errors, birthDate: undefined })
-                    }}
                     errors={errors}
                     disabled={loading}
                     documentRef={documentInput}
+                    optional
                   />
                 </>
               )}
@@ -450,6 +412,18 @@ export function AuthPage({ mode, notice, onAuthenticated }: AuthPageProps) {
                 }}
                 error={errors.password}
               />
+
+              {isRegister && (
+                <LegalConsent
+                  checked={acceptedLegal}
+                  onCheckedChange={(next) => {
+                    setAcceptedLegal(next)
+                    if (next && errors.legal) setErrors({ ...errors, legal: undefined })
+                  }}
+                  error={errors.legal}
+                  disabled={loading}
+                />
+              )}
 
               <div className="auth-submit-row">
                 <HardwareButton

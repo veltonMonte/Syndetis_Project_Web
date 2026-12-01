@@ -412,19 +412,25 @@ test('cadastro novo entra no início do Maker sem herdar rascunho de outra conta
   await page.goto('/#/cadastro')
   await page.getByLabel('Seu nome', { exact: true }).fill('Marina')
   await page.getByLabel('Nome da sua loja (opcional)').fill('Marca Nova')
-  // A merchant account needs a CPF or CNPJ: a complete CNPJ shows the company the Receita Federal knows.
-  await page.getByLabel('CPF ou CNPJ').fill('33000167000101')
-  await expect(page.getByLabel('CPF ou CNPJ')).toHaveValue('33.000.167/0001-01')
+  // A merchant account needs the store's CNPJ: a complete one shows the company the Receita Federal knows.
+  await page.getByLabel('CNPJ da loja (opcional)').fill('33000167000101')
+  await expect(page.getByLabel('CNPJ da loja (opcional)')).toHaveValue('33.000.167/0001-01')
   const company = page.getByRole('status', { name: 'Empresa encontrada na Receita Federal' })
   await expect(company).toContainText('MARCA NOVA LTDA')
   await expect(company).toContainText('MEI (microempreendedor individual)')
   await page.getByLabel('E-mail profissional').fill('nova@example.test')
   await page.getByLabel('Senha de acesso').fill('Teste123!')
+  await page.getByRole('checkbox', { name: /Li e aceito os Termos de Uso/ }).click()
   await page
     .getByRole('button', { name: 'Criar minha conta', exact: true })
     .click()
   await expect(page).toHaveURL(/#\/criar$/)
-  expect(state.signup).toMatchObject({ document: '33000167000101', email: 'nova@example.test' })
+  expect(state.signup).toMatchObject({
+    document: '33000167000101',
+    email: 'nova@example.test',
+    acceptedTermsVersion: '2026-12-01',
+    acceptedPrivacyVersion: '2026-12-01',
+  })
   expect(state.signup).not.toHaveProperty('birthDate')
   await expect(
     page.getByRole('heading', { name: 'Como você quer criar sua loja?' }),

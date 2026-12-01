@@ -6,9 +6,13 @@ import jakarta.validation.constraints.Email
 import jakarta.validation.constraints.NotBlank
 import jakarta.validation.constraints.Pattern
 import jakarta.validation.constraints.Size
-import java.time.LocalDate
 
-/** Merchant signup: the account fields plus the CPF or CNPJ the Receita Federal must confirm. */
+private const val LEGAL_REQUIRED = "Aceite os Termos de Uso e a Política de Privacidade para criar a conta."
+
+/**
+ * Merchant signup: the account fields, the legal acceptance and, optionally, the store's CNPJ. When it is sent, the
+ * Receita Federal must confirm it as active; a confirmed CNPJ earns the "Verificado Syndetis" badge (ADR 0007).
+ */
 @JsonIgnoreProperties(ignoreUnknown = true)
 data class RegisterSellerRequestDto(
     @field:NotBlank(message = "O primeiro nome é obrigatório")
@@ -23,12 +27,19 @@ data class RegisterSellerRequestDto(
     @field:BcryptLength
     val password: String,
 
-    @field:NotBlank(message = "Informe o CPF ou o CNPJ")
-    @field:Pattern(regexp = "^[0-9./ -]{11,20}$", message = "Informe um CPF ou CNPJ com 11 ou 14 dígitos")
-    val document: String,
+    @field:Pattern(regexp = "^([0-9./ -]{11,20})?$", message = "Informe o CNPJ da loja com 14 dígitos")
+    val document: String? = null,
 
-    val birthDate: LocalDate? = null,
+    /** The Terms of Use version the merchant accepted with the signup checkbox (docs/legal/README.md). */
+    @field:NotBlank(message = LEGAL_REQUIRED)
+    val acceptedTermsVersion: String? = null,
+
+    /** The Privacy Policy version shown next to the same checkbox. */
+    @field:NotBlank(message = LEGAL_REQUIRED)
+    val acceptedPrivacyVersion: String? = null,
 ) {
+    fun legal() = LegalAcceptanceRequestDto(termsVersion = acceptedTermsVersion.orEmpty(), privacyVersion = acceptedPrivacyVersion.orEmpty())
     fun account() = RegisterRequestDto(firstName = firstName, email = email, password = password)
-    fun document() = DocumentRequestDto(document = document, birthDate = birthDate)
+    /** The CNPJ to confirm, or null when the merchant left it empty. */
+    fun document() = document?.takeIf { it.isNotBlank() }?.let { DocumentRequestDto(document = it) }
 }

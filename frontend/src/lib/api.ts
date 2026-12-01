@@ -67,7 +67,8 @@ export async function request<T>(
   options: RequestInit = {},
   retry = true,
 ): Promise<T> {
-  const protectedRequest = path.startsWith('/api/core/') && !path.startsWith('/api/core/public/')
+  const protectedRequest = (path.startsWith('/api/core/') && !path.startsWith('/api/core/public/')) ||
+    path === '/api/auth/me/legal'
   if (protectedRequest && getSession() && isSessionExpiring()) await renewSession()
   const headers = new Headers(options.headers)
   if (options.body) headers.set('Content-Type', 'application/json')
@@ -147,7 +148,7 @@ export interface AuthUser {
   provider?: 'local' | 'github' | 'google'
   avatarUrl?: string
   storeId?: string
-  /** False for a merchant who still has to confirm a CPF/CNPJ with the Receita Federal. */
+  /** False for a merchant who still has to confirm the store's CNPJ with the Receita Federal. */
   documentVerified?: boolean
 }
 
@@ -283,6 +284,7 @@ export async function registerUserAccount(
   storeName?: string,
   account: 'seller' | 'buyer' = 'seller',
   document?: MerchantDocument,
+  legal?: { termsVersion: string; privacyVersion: string },
 ): Promise<AuthSession> {
   const normalizedEmail = email.trim().toLowerCase()
   const cleanName = firstName.trim()
@@ -295,6 +297,10 @@ export async function registerUserAccount(
         email: normalizedEmail,
         password,
         ...(account === 'seller' && document ? merchantDocumentBody(document) : {}),
+        // The versions of the Terms of Use and Privacy Policy the merchant accepted (docs/legal/README.md).
+        ...(account === 'seller' && legal
+          ? { acceptedTermsVersion: legal.termsVersion, acceptedPrivacyVersion: legal.privacyVersion }
+          : {}),
       }),
     },
     false,
@@ -319,15 +325,13 @@ export async function registerUserAccount(
   return session
 }
 
-/** A merchant's CPF (with the holder's date of birth, YYYY-MM-DD) or CNPJ. */
+/** The store's CNPJ (merchant accounts are CNPJ only). */
 export interface MerchantDocument {
   document: string
-  birthDate?: string
 }
 
-function merchantDocumentBody({ document, birthDate }: MerchantDocument) {
-  const digits = document.replace(/\D/g, '')
-  return digits.length === 11 ? { document: digits, birthDate } : { document: digits }
+function merchantDocumentBody({ document }: MerchantDocument) {
+  return { document: document.replace(/\D/g, '') }
 }
 
 /** The Receita Federal's public record of a CNPJ, as the integration-hub returns it. */
@@ -349,7 +353,7 @@ export function lookupCnpj(cnpj: string, signal?: AbortSignal): Promise<CnpjReco
 }
 
 /**
- * A merchant who signed up with Google or GitHub confirms a CPF or CNPJ. The auth-service answers with new
+ * A merchant who signed up with Google or GitHub confirms the store's CNPJ. The auth-service answers with new
  * tokens that carry the confirmation, so the session is replaced.
  */
 export async function confirmMerchantDocument(session: AuthSession, document: MerchantDocument): Promise<AuthSession> {
@@ -518,12 +522,12 @@ export const BILLING_PLANS: BillingPlanInfo[] = [
     priceMonthly: 49,
     priceInCents: 4900,
     description:
-      'Liberdade estrutural completa na Sessão Maker, até 500 produtos ativos e IA integrada.',
+      'Liberdade estrutural completa na Sessão Maker e até 500 produtos ativos.',
     features: [
       'Até 500 produtos ativos',
       'Mover, adicionar, remover e configurar componentes livremente',
       'Textos, fontes, cores, logo e imagens dos templates',
-      '30 requisições diárias compartilhadas de IA para layout e imagens',
+      'IA para layout e imagens (em breve): 30 pedidos por dia',
     ],
     activeProductLimit: 500,
     structuralEditing: true,

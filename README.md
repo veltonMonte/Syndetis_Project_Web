@@ -42,11 +42,11 @@ graph TD
 
 | Serviço | Stack | Porta | Descrição |
 |---|---|---|---|
-| **[frontend/](file:///frontend)** | React + TypeScript + Vite | `5173` | SPA para vitrine, checkout e Sessão Maker |
-| **[gateway/](file:///gateway)** | API Gateway | `8080` | Ponto único de entrada, roteador e validação de tokens via JWKS |
-| **[services/auth-service/](file:///services/auth-service)** | Kotlin + Spring Boot | `8081` | Autenticação local, OAuth2 (Google/GitHub) e emissão de JWT (RS256) |
-| **[services/core-service/](file:///services/core-service)** | Kotlin + Spring Boot | `8082` | Regras de negócio, catálogo, pedidos, estoque e layouts JSONB |
-| **[services/integration-hub/](file:///services/integration-hub)** | TypeScript + Node.js | `3001` | Hub assíncrono para Correios, WhatsApp, Gmail e webhooks |
+| **[frontend/](frontend/)** | React + TypeScript + Vite | `5173` | SPA para vitrine, checkout e Sessão Maker |
+| **[gateway/](gateway/)** | API Gateway | `8080` | Ponto único de entrada, roteador e validação de tokens via JWKS |
+| **[services/auth-service/](services/auth-service/)** | Kotlin + Spring Boot | `8081` | Autenticação local, OAuth2 (Google/GitHub) e emissão de JWT (RS256) |
+| **[services/core-service/](services/core-service/)** | Kotlin + Spring Boot | `8082` | Regras de negócio, catálogo, pedidos, estoque e layouts JSONB |
+| **[services/integration-hub/](services/integration-hub/)** | TypeScript + Node.js | `3001` | Hub assíncrono para Correios, WhatsApp, Gmail e webhooks |
 
 ---
 
@@ -65,7 +65,7 @@ Syndetis_Project_Web/
 ├── frontend/                     # SPA React (Maker, vitrine, painel)
 ├── gateway/                      # API Gateway (Node): rotas, JWT, limites
 ├── services/
-│   ├── auth-service/             # Kotlin: contas, JWT/JWKS, OAuth, CPF/CNPJ dos lojistas
+│   ├── auth-service/             # Kotlin: contas, JWT/JWKS, OAuth, CNPJ dos lojistas
 │   ├── core-service/             # Kotlin: lojas, catálogo, pedidos, layout do Maker, pagamentos
 │   └── integration-hub/          # TypeScript: Mercado Pago, Receita Federal, e-mail, frete, filas
 ├── packages/

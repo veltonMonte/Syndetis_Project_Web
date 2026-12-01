@@ -72,9 +72,9 @@ class GlobalExceptionHandler {
             mapOf(
                 "status" to HttpStatus.CONFLICT.value(),
                 "error" to "Conflict",
-                "message" to "Este CPF ou CNPJ já tem uma conta de lojista",
-                "detail" to "Este CPF ou CNPJ já tem uma conta de lojista. Entre com a conta que já usa este documento.",
-                "errors" to mapOf("document" to "Este CPF ou CNPJ já tem uma conta de lojista."),
+                "message" to "Este CNPJ já tem uma conta de lojista",
+                "detail" to "Este CNPJ já tem uma conta de lojista. Entre com a conta que já usa este CNPJ.",
+                "errors" to mapOf("document" to "Este CNPJ já tem uma conta de lojista."),
             )
         )
 
@@ -86,6 +86,18 @@ class GlobalExceptionHandler {
                 "error" to "Service Unavailable",
                 "message" to "Não conseguimos consultar a Receita Federal agora",
                 "detail" to "Não conseguimos consultar a Receita Federal agora. Nada foi salvo; tente de novo em alguns minutos.",
+            )
+        )
+
+    @ExceptionHandler(OutdatedLegalVersionException::class)
+    fun handleOutdatedLegalVersion(e: OutdatedLegalVersionException): ResponseEntity<Map<String, Any>> =
+        ResponseEntity.status(HttpStatus.CONFLICT).body(
+            mapOf(
+                "status" to HttpStatus.CONFLICT.value(),
+                "error" to "Conflict",
+                "message" to (e.message ?: "Os Termos de Uso foram atualizados"),
+                "detail" to "Os Termos de Uso ou a Política de Privacidade foram atualizados. Recarregue a página e leia a versão atual.",
+                "errors" to mapOf("legal" to "Recarregue a página e aceite a versão atual dos Termos de Uso e da Política de Privacidade."),
             )
         )
 
