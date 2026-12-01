@@ -223,3 +223,7 @@ Installed here: accordion, card, checkbox, field, hardware-button, layout, modal
 ## Product — barras de rolagem
 
 - Decisão do usuário em 01/12/2026: nenhuma barra de rolagem visível no app, nos templates de loja ou nos cards de template. A rolagem continua funcionando por roda do mouse, toque, trackpad e teclado. Regra global em `src/index.css`.
+
+## Product — navbar
+
+- Decisão do usuário em 01/12/2026: a navbar é uma barra arredondada (cápsula) que flutua dentro da coluna da página, sem ocupar a largura inteira da janela. Ela fica fixa no topo ao rolar, com 12px de respiro acima; o espaço em volta deixa ver o conteúdo e não bloqueia cliques. Fundo translúcido com desfoque, linha fina e a sombra `--echo-shadow-tooltip`.
