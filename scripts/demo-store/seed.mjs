@@ -70,7 +70,7 @@ async function waitForServices() {
 }
 
 // The demo merchant accepts the Terms of Use in force, like the signup checkbox (docs/legal/README.md).
-const LEGAL_ACCEPTANCE = { acceptedTermsVersion: '2026-11-26', acceptedPrivacyVersion: '2026-11-26' }
+const LEGAL_ACCEPTANCE = { acceptedTermsVersion: '2026-12-01', acceptedPrivacyVersion: '2026-12-01' }
 
 async function account({ email, password, firstName, document }, path, merchant = false) {
   try { return await confirmed((await auth('/login', { body: { email, password } })).accessToken, document) } catch (error) { if (error.status !== 401 && error.status !== 404) throw error }

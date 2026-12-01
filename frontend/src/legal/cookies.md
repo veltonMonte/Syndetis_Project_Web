@@ -1,6 +1,6 @@
 # Política de Cookies da Syndetis
 
-Versão 2026-11-26 · Em vigor a partir da publicação em https://syndetis.online
+Versão 2026-12-01 · Em vigor a partir da publicação em https://syndetis.online
 
 
 Cookies são pequenos arquivos que um site grava no seu navegador. O armazenamento local (`localStorage` e `sessionStorage`) faz algo parecido, guardando informações no próprio navegador. Esta Política lista o que a Syndetis grava e por quê.

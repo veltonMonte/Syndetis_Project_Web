@@ -1,6 +1,6 @@
 # Planos e assinatura
 
-Versão 2026-11-26 · Em vigor a partir da publicação em https://syndetis.online
+Versão 2026-12-01 · Em vigor a partir da publicação em https://syndetis.online
 
 Este documento faz parte dos [Termos de Uso](#/legal/termos-de-uso) e explica como funcionam os planos.
 
