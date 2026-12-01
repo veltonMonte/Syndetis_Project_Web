@@ -2,11 +2,7 @@ import { MakerCreationGuide, SEGMENT_COPY, type CreationDetails } from '@/compon
 import { useRef, useState } from 'react'
 import {
   ArrowLeft,
-  Bot,
-  FilePlus2,
-  LayoutTemplate,
   LockKeyhole,
-  PenLine,
   RefreshCw,
 } from 'lucide-react'
 import { HardwareButton } from '@/components/echo/hardware-button'
@@ -223,13 +219,12 @@ function MakerDocument({
     <section className="shell maker-entry">
       <Stack gap={11}>
         <header className="maker-entry-heading">
-          <span className="eyebrow">Sessão Maker</span>
           <h1>
             {screen === 'home'
               ? 'Como você quer criar sua loja?'
               : screen === 'templates'
-                ? 'Escolha o seu ponto de partida.'
-                : 'Conte a ideia da sua loja.'}
+                ? 'Escolha o seu ponto de partida'
+                : 'Conte a ideia da sua loja'}
           </h1>
           <p>
             {screen === 'home'
@@ -240,11 +235,9 @@ function MakerDocument({
           </p>
         </header>
         <div className="maker-entry-context">
-          <span className="maker-plan-label">
-            {paidMaker ? 'Maker' : 'Básico'}
-            {!capabilities.enforced ? ' · ambiente de testes' : ''}
-          </span>
-          {store && <span>Loja: {store.name}</span>}
+          <span className="maker-plan-label">Plano {paidMaker ? 'Maker' : 'Básico'}</span>
+          {!capabilities.enforced && <span>Ambiente de testes</span>}
+          {store && <span>Loja {store.name}</span>}
           <span>Até {capabilities.productLimit} produtos</span>
         </div>
         {session.user.role === 'CUSTOMER' && (
@@ -275,17 +268,8 @@ function MakerDocument({
                 description="O jeito mais rápido: escolha um visual e personalize com a sua marca."
                 variant="screen"
                 onClick={() => setScreen('templates')}
-                footer={<span className="maker-option-note">Recomendado para começar · incluído no seu plano</span>}
-              >
-                <div className="maker-option-art" aria-hidden="true">
-                  <LayoutTemplate size={34} />
-                  <div className="maker-art-template">
-                    <i />
-                    <i />
-                    <i />
-                  </div>
-                </div>
-              </Card>
+                footer={<span className="maker-option-note">Recomendado para começar</span>}
+              />
               <Card
                 headingLevel={2}
                 title="Criar com IA"
@@ -303,16 +287,7 @@ function MakerDocument({
                     </HardwareButton>
                   )
                 }
-              >
-                <div className="maker-option-art" aria-hidden="true">
-                  <Bot size={34} />
-                  <div className="maker-art-lines">
-                    <i />
-                    <i />
-                    <i />
-                  </div>
-                </div>
-              </Card>
+              />
               <Card
                 headingLevel={2}
                 title="Criar sozinho"
@@ -328,14 +303,7 @@ function MakerDocument({
                     </HardwareButton>
                   )
                 }
-              >
-                <div className="maker-option-art" aria-hidden="true">
-                  <FilePlus2 size={34} />
-                  <div className="maker-art-canvas">
-                    <PenLine size={21} />
-                  </div>
-                </div>
-              </Card>
+              />
 
             </Grid>
           </>

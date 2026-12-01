@@ -1,6 +1,6 @@
 .shell { width: min(1240px, calc(100% - 96px)); margin-inline: auto; }
-.header { position: sticky; top: 0; z-index: 30; background: color-mix(in srgb, var(--echo-well) 82%, transparent); -webkit-backdrop-filter: blur(22px) saturate(175%); backdrop-filter: blur(22px) saturate(175%); border-bottom: 1px solid color-mix(in srgb, var(--echo-cap-highlight) 48%, transparent); box-shadow: var(--echo-shadow-popover); }
-.header-inner { height: 88px; display: flex; align-items: center; justify-content: space-between; }
+.header { position: sticky; top: 0; z-index: 30; background: color-mix(in srgb, var(--echo-well) 82%, transparent); -webkit-backdrop-filter: blur(22px) saturate(175%); backdrop-filter: blur(22px) saturate(175%); border-bottom: 1px solid color-mix(in srgb, var(--echo-text) 8%, transparent); }
+.header-inner { height: 72px; display: flex; align-items: center; justify-content: space-between; }
 /* The mark itself (font, symbol, spacing) lives in components/syndetis-logo.css; font-size sets its size. */
 .brand { display: inline-flex; align-items: center; font-size: 27px; color: var(--echo-text); }
 .navigation { display: flex; align-items: center; gap: var(--echo-space-11); font-size: 13px; color: var(--echo-text-dim); }
@@ -26,7 +26,7 @@ h1, h2:not([class]) { font-family: Georgia, 'Times New Roman', serif; font-weigh
 h1 { font-size: clamp(46px, 4.7vw, 68px); }
 .hero h1, .about-hero h1 { letter-spacing: -.04em; text-wrap: balance; }
 h2 { font-size: clamp(36px, 3.6vw, 50px); }
-h1 em, h2 em { color: color-mix(in srgb, var(--echo-accent-ink) 45%, var(--echo-text)); font-weight: 400; text-shadow: 0 0 28px color-mix(in srgb, var(--echo-accent-glow) 28%, transparent); }
+h1 em, h2 em { color: color-mix(in srgb, var(--echo-accent-ink) 45%, var(--echo-text)); font-weight: 400; }
 .hero-copy > p { color: var(--echo-text-dim); font-size: 14px; line-height: 1.9; margin-block: var(--echo-space-10) var(--echo-space-11); }
 .text-link { display: inline-flex; align-items: center; gap: var(--echo-space-6); font-size: 13px; min-height: 32px; transition: color var(--echo-duration-sweep) var(--echo-ease-glide), text-shadow var(--echo-duration-sweep) var(--echo-ease-glide); }
 .text-link:hover { color: var(--echo-text); text-shadow: none; }
@@ -49,7 +49,7 @@ h1 em, h2 em { color: color-mix(in srgb, var(--echo-accent-ink) 45%, var(--echo-
 
 
 .section { padding-block: 112px; }
-.eyebrow { display: inline-block; color: var(--echo-text-dim); font-family: var(--echo-font-mono); font-size: 10px; margin-bottom: var(--echo-space-10); }
+.eyebrow { display: inline-block; color: var(--echo-text-dim); font-family: var(--echo-font-mono); font-size: 12px; margin-bottom: var(--echo-space-8); }
 .maker-intro { display: grid; grid-template-columns: .95fr 1fr; align-items: center; gap: 100px; }
 .intro-copy > p { margin-block: var(--echo-space-10); color: var(--echo-text-dim); max-width: 370px; font-size: 14px; line-height: 1.9; }
 .feature-index { display: grid; gap: var(--echo-space-8); margin: 0; padding: 0; list-style: none; font-size: 14px; color: var(--echo-text-dim); }
@@ -70,8 +70,8 @@ h1 em, h2 em { color: color-mix(in srgb, var(--echo-accent-ink) 45%, var(--echo-
 .final-cta p { font-size: 11px; color: var(--echo-text-dim); margin-top: var(--echo-space-8); }
 .footer { padding-block: 48px; border-top: 1px solid var(--echo-cap); display: flex; justify-content: space-between; align-items: center; gap: var(--echo-space-10); }
 .footer .brand { font-size: 23px; }
-.footer p, .footer > span { color: var(--echo-text-dim); font-size: 10px; line-height: 1.9; margin-top: var(--echo-space-6); }
-.footer nav { display: flex; gap: var(--echo-space-10); font-size: 11px; color: var(--echo-text-dim); }
+.footer p, .footer > span { color: var(--echo-text-dim); font-size: 12px; line-height: 1.9; margin-top: var(--echo-space-6); }
+.footer nav { display: flex; gap: var(--echo-space-10); font-size: 13px; color: var(--echo-text-dim); }
 .footer > span { text-align: right; }
 .footer { flex-wrap: wrap; }
 .footer-legal { flex-basis: 100%; display: grid; gap: var(--echo-space-6); border-top: 1px solid var(--echo-cap); padding-top: var(--echo-space-10); }

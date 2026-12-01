@@ -29,18 +29,51 @@
   color: var(--echo-text-dim);
 }
 .store-filter {
-  max-width: 20rem;
-  margin-bottom: var(--echo-space-9);
+  inline-size: 14rem;
 }
+.orders-panel-tools {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--echo-space-6);
+}
+.dashboard-title {
+  display: grid;
+  gap: var(--echo-space-6);
+}
+/* The store line under the page title: name, whether the storefront is live, where to go next. */
 .store-identity {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--echo-space-6);
-}
-.store-identity > span:not(.verified-badge) {
+  gap: var(--echo-space-4) var(--echo-space-9);
+  font: var(--echo-type-body-sm);
   color: var(--echo-text-dim);
-  font: var(--echo-type-caption);
+}
+.store-identity strong {
+  color: var(--echo-text);
+  font-weight: 500;
+}
+.store-identity .text-link {
+  min-height: 0;
+  gap: var(--echo-space-2);
+  color: var(--echo-text);
+}
+.store-status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--echo-space-4);
+}
+/* An LED: unlit plastic while the storefront is offline, lit once it is live. */
+.store-led {
+  display: inline-block;
+  flex: none;
+  inline-size: var(--echo-space-4);
+  block-size: var(--echo-space-4);
+  border-radius: var(--echo-radius-full);
+  background: color-mix(in srgb, var(--echo-text) 28%, transparent);
+}
+.store-status[data-live] .store-led {
+  background: var(--echo-accent-glow);
 }
 .store-feedback {
   padding-block: var(--echo-space-10);
@@ -119,7 +152,7 @@
   inset: 0 0 auto;
   block-size: min(75%, 30rem);
   background: url('/images/liquid-chrome-hd.jpg') 65% 45% / cover no-repeat;
-  mask-image: radial-gradient(ellipse 64% 85% at 95% 0%, black 40%, transparent 100%);
+  mask-image: radial-gradient(ellipse 64% 85% at 95% 0%, var(--echo-seam) 40%, transparent 100%);
   opacity: .8;
   pointer-events: none;
 }
@@ -221,10 +254,31 @@
     grid-template-columns: minmax(0, 1fr);
   }
   .store-plans-showcase::before {
-    mask-image: radial-gradient(ellipse 70% 55% at 100% 0%, black, transparent);
+    mask-image: radial-gradient(ellipse 70% 55% at 100% 0%, var(--echo-seam), transparent);
     opacity: .55;
   }
   .store-plan-option .echo-card__header {
     flex-wrap: wrap;
+  }
+}
+.store-dashboard .orders-panel-head {
+  align-items: flex-end;
+  margin-bottom: var(--echo-space-9);
+}
+/* On narrow screens the area tabs scroll sideways instead of breaking their labels. */
+.store-tabs-scroll {
+  overflow-x: auto;
+  white-space: nowrap;
+  scrollbar-width: none;
+}
+.store-tab-panel {
+  padding-block-start: var(--echo-space-10);
+}
+@media (max-width: 640px) {
+  .orders-panel-tools {
+    flex-wrap: wrap;
+  }
+  .store-filter {
+    inline-size: 100%;
   }
 }

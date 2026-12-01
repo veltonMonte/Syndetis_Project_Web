@@ -1,14 +1,10 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import {
+  ArrowUpRight,
   Check,
   Layers3,
-  Package,
   RefreshCw,
-  ShoppingBag,
-  SlidersHorizontal,
   Truck,
-  User,
-  Wallet,
   Wand2,
 } from 'lucide-react'
 import { StoreCatalog } from '@/components/store-catalog'
@@ -23,6 +19,7 @@ import { Grid, Stack } from '@/components/echo/layout'
 import { Select } from '@/components/echo/select'
 import { Skeleton } from '@/components/echo/skeleton'
 import { Table } from '@/components/echo/table'
+import { Tabs } from '@/components/echo/tabs'
 import { Pagination } from '@/components/echo/pagination'
 import { useToast } from '@/components/echo/toast'
 import { core, json, money, type AuthSession } from '@/lib/api'
@@ -148,10 +145,7 @@ export function StoreDashboard({ session }: { session: AuthSession }) {
       ) : (
         <>
           <div className="dashboard-header">
-            <div>
-              <span className="eyebrow">Sua conta</span>
-              <h1>Bem-vindo, {session.user.firstName}.</h1>
-            </div>
+            <h1>Minha conta</h1>
           </div>
           <Feedback title="Gestão de loja ainda não habilitada">
             Sua conta está cadastrada como cliente. O acesso para criar e gerenciar lojas precisa
@@ -172,29 +166,27 @@ function OwnedStores({ session }: { session: AuthSession }) {
   const [tab, setTab] = useState<WorkspaceTab>(() =>
     mercadoPagoOutcome() ? 'payments' : new URLSearchParams(location.hash.split('?')[1]).get('tab') === 'products' ? 'catalog' : 'orders')
   const selected = stores.data?.find((store) => store.id === selectedId) || stores.data?.[0]
+  const selector = selected && stores.data!.length > 1 ? (
+    <div className="store-selector">
+      <label id="store-selector-label">Loja em gerenciamento</label>
+      <Select
+        aria-labelledby="store-selector-label"
+        value={selected.id}
+        onValueChange={selectStore}
+        options={stores.data!.map((store) => ({
+          value: store.id,
+          label: store.name,
+        }))}
+      />
+    </div>
+  ) : null
   return (
     <Stack gap={10}>
-      <div className="dashboard-header">
-        <div>
-          <span className="eyebrow">Seu negócio, em movimento</span>
+      {!selected && (
+        <div className="dashboard-header">
           <h1>Painel da loja</h1>
-          <p>Olá, {session.user.firstName}. Acompanhe os próximos passos da sua loja.</p>
         </div>
-        {selected && (
-          <div className="store-selector">
-            <label id="store-selector-label">Loja em gerenciamento</label>
-            <Select
-              aria-labelledby="store-selector-label"
-              value={selected.id}
-              onValueChange={selectStore}
-              options={stores.data!.map((store) => ({
-                value: store.id,
-                label: store.name,
-              }))}
-            />
-          </div>
-        )}
-      </div>
+      )}
       {stores.loading ? (
         <Skeleton lines={4} label="Carregando suas lojas" />
       ) : stores.error ? (
@@ -212,7 +204,7 @@ function OwnedStores({ session }: { session: AuthSession }) {
           </span>
         </Feedback>
       ) : (
-        <StoreWorkspace key={selected.id} store={selected} session={session} tab={tab} setTab={setTab} />
+        <StoreWorkspace key={selected.id} store={selected} session={session} selector={selector} tab={tab} setTab={setTab} />
       )}
     </Stack>
   )
@@ -220,69 +212,75 @@ function OwnedStores({ session }: { session: AuthSession }) {
 
 type WorkspaceTab = 'orders' | 'plan' | 'account' | 'catalog' | 'payments'
 
-function StoreWorkspace({ store, session, tab, setTab }: { store: Store; session: AuthSession; tab: WorkspaceTab; setTab: (tab: WorkspaceTab) => void }) {
+function StoreWorkspace({ store, session, selector, tab, setTab }: {
+  store: Store
+  session: AuthSession
+  selector: ReactNode
+  tab: WorkspaceTab
+  setTab: (tab: WorkspaceTab) => void
+}) {
   const storefront = useResource<PublicStore>(store.status === 'ACTIVE' ? '/public/stores/' + encodeURIComponent(store.slug) : null)
 
   return (
     <Stack gap={10}>
-      <div className="store-identity">
-        <ShoppingBag size={18} aria-hidden="true" />
-        <strong>{store.name}</strong>
-        <span>{store.status === 'ACTIVE' ? 'Loja ativa' : 'Loja inativa'}</span>
-        {store.ownerVerified
-          ? <VerifiedBadge size="sm" />
-          : <HardwareButton size="sm" variant="ghost" onClick={() => setTab('account')}>Cadastre seu CNPJ para ganhar o selo</HardwareButton>}
+      <div className="dashboard-header">
+        <div className="dashboard-title">
+          <h1>Painel da loja</h1>
+          <div className="store-identity">
+            <strong>{store.name}</strong>
+            <span className="store-status" data-live={storefront.data ? '' : undefined}>
+              <span className="store-led" aria-hidden="true" />
+              <span role="status">
+                {store.status === 'INACTIVE'
+                  ? 'Loja inativa, vitrine fora do ar'
+                  : storefront.loading
+                    ? 'Verificando a vitrine…'
+                    : storefront.data
+                      ? 'Vitrine no ar'
+                      : 'Vitrine ainda não publicada'}
+              </span>
+            </span>
+            {storefront.data ? (
+              <a className="text-link" href={'#/lojas/' + encodeURIComponent(store.slug)}>
+                Abrir vitrine <ArrowUpRight size={16} aria-hidden="true" />
+              </a>
+            ) : store.status !== 'INACTIVE' && !storefront.loading ? (
+              <a className="text-link" href="#/criar">
+                Publicar no Maker <ArrowUpRight size={16} aria-hidden="true" />
+              </a>
+            ) : null}
+            {store.ownerVerified ? (
+              <VerifiedBadge size="sm" />
+            ) : (
+              <HardwareButton size="sm" variant="ghost" onClick={() => setTab('account')}>
+                Cadastre seu CNPJ para ganhar o selo
+              </HardwareButton>
+            )}
+          </div>
+        </div>
+        {selector}
       </div>
-      {storefront.data ? <HardwareButton href={'#/lojas/' + encodeURIComponent(store.slug)}>Abrir vitrine pública</HardwareButton>
-        : <p role="status">{store.status === 'INACTIVE' ? 'A vitrine está indisponível enquanto a loja estiver inativa.'
-          : storefront.loading ? 'Verificando publicação da vitrine…' : 'Vitrine pública indisponível. Confira a publicação no Maker.'}</p>}
-      <Stack as="nav" direction="row" gap={6} aria-label="Áreas do painel">
-        <HardwareButton aria-pressed={tab==='catalog'} held={tab==='catalog'} onClick={()=>setTab('catalog')}>Produtos e estoque</HardwareButton>
-        <HardwareButton
-          aria-pressed={tab === 'orders'}
-          held={tab === 'orders'}
-          icon={<Package size={16} />}
-          onClick={() => setTab('orders')}
-        >
-          Pedidos
-        </HardwareButton>
-        <HardwareButton
-          aria-pressed={tab === 'payments'}
-          held={tab === 'payments'}
-          icon={<Wallet size={16} />}
-          onClick={() => setTab('payments')}
-        >
-          Recebimentos
-        </HardwareButton>
-        <HardwareButton
-          aria-pressed={tab === 'plan'}
-          held={tab === 'plan'}
-          icon={<SlidersHorizontal size={16} />}
-          onClick={() => setTab('plan')}
-        >
-          Plano e limites
-        </HardwareButton>
-        <HardwareButton
-          aria-pressed={tab === 'account'}
-          held={tab === 'account'}
-          icon={<User size={16} />}
-          onClick={() => setTab('account')}
-        >
-          Minha conta
-        </HardwareButton>
-      </Stack>
-      {tab === 'catalog' ? <StoreCatalog storeId={store.id}/> : tab === 'orders' ? (
-        <Orders store={store} />
-      ) : tab === 'payments' ? (
-        <StorePaymentAccount store={store} />
-      ) : tab === 'plan' ? (
-        <Plan store={store} />
-      ) : (
-        <Account session={session} store={store} />
-      )}
+      <Tabs value={tab} onValueChange={(value) => setTab(value as WorkspaceTab)}>
+        <div className="store-tabs-scroll">
+        <Tabs.List aria-label="Áreas do painel">
+          <Tabs.Tab value="orders">Pedidos</Tabs.Tab>
+          <Tabs.Tab value="catalog">Produtos e estoque</Tabs.Tab>
+          <Tabs.Tab value="payments">Recebimentos</Tabs.Tab>
+          <Tabs.Tab value="plan">Plano e limites</Tabs.Tab>
+          <Tabs.Tab value="account">Minha conta</Tabs.Tab>
+        </Tabs.List>
+        </div>
+        <Tabs.Panel value="orders" className="store-tab-panel">{tab === 'orders' && <Orders store={store} />}</Tabs.Panel>
+        <Tabs.Panel value="catalog" className="store-tab-panel">{tab === 'catalog' && <StoreCatalog storeId={store.id} />}</Tabs.Panel>
+        <Tabs.Panel value="payments" className="store-tab-panel">{tab === 'payments' && <StorePaymentAccount store={store} />}</Tabs.Panel>
+        <Tabs.Panel value="plan" className="store-tab-panel">{tab === 'plan' && <Plan store={store} />}</Tabs.Panel>
+        <Tabs.Panel value="account" className="store-tab-panel">{tab === 'account' && <Account session={session} store={store} />}</Tabs.Panel>
+      </Tabs>
     </Stack>
   )
 }
+
+const countLabel = (total: number) => `${total.toLocaleString('pt-BR')} ${total === 1 ? 'pedido' : 'pedidos'}`
 
 function Orders({ store }: { store: Store }) {
   const [filter, setFilter] = useState('ALL')
@@ -311,22 +309,12 @@ function Orders({ store }: { store: Store }) {
               {orders.loading
                 ? 'Consultando pedidos…'
                 : orders.data
-                  ? `${orders.data.totalElements} pedido(s) ${filter === 'ALL' ? 'no total' : 'com este status'}`
+                  ? `${countLabel(orders.data.totalElements)} ${filter === 'ALL' ? 'no total' : 'com este status'}`
                   : 'Acompanhe pagamentos e entregas.'}
             </p>
           </div>
-          <HardwareButton
-            onClick={() => {
-              closeDetails()
-              orders.reload()
-            }}
-            disabled={orders.loading}
-            icon={<RefreshCw size={16} />}
-          >
-            Atualizar pedidos
-          </HardwareButton>
-        </div>
-        <div className="store-filter">
+          <div className="orders-panel-tools">
+          <div className="store-filter">
           <label id="order-status-label">Status do pedido</label>
           <Select
             aria-labelledby="order-status-label"
@@ -344,6 +332,18 @@ function Orders({ store }: { store: Store }) {
               closeDetails()
             }}
           />
+          </div>
+          <HardwareButton
+            onClick={() => {
+              closeDetails()
+              orders.reload()
+            }}
+            disabled={orders.loading}
+            icon={<RefreshCw size={16} />}
+          >
+            Atualizar pedidos
+          </HardwareButton>
+          </div>
         </div>
         {orders.loading ? (
           <Skeleton lines={5} label="Carregando pedidos" />
@@ -373,7 +373,7 @@ function Orders({ store }: { store: Store }) {
           </div>
         ) : (
           <Stack gap={8}>
-            <Table caption={`Pedidos de ${store.name}`}>
+            <Table caption={`Pedidos de ${store.name}`} hideCaption>
               <Table.Head>
                 <Table.Row>
                   <Table.HeaderCell>Pedido</Table.HeaderCell>

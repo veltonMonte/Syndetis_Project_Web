@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import {
   Check,
-  Zap,
   ArrowRight,
   ShieldCheck,
   Bot,
@@ -162,26 +161,18 @@ export function PlansPage({ isAuthenticated }: PlansPageProps) {
                           </li>
                         ))}
                         {isMaker ? (
-                          <>
-                            <li>
-                              <span className="plans-check-icon">
-                                <Bot size={14} />
-                              </span>
-                              <span>IA para textos e layouts (em breve): 30 pedidos por dia</span>
-                            </li>
-                            <li>
-                              <span className="plans-check-icon">
-                                <Zap size={14} />
-                              </span>
-                              <span>Suporte prioritário da equipe</span>
-                            </li>
-                          </>
+                          <li>
+                            <span className="plans-check-icon">
+                              <Bot size={14} />
+                            </span>
+                            <span>IA para textos e layouts (em breve): 30 pedidos por dia</span>
+                          </li>
                         ) : (
                           <li>
                             <span className="plans-check-icon">
                               <Check size={14} />
                             </span>
-                            <span>Painel de pedidos, chat e métricas financeiras</span>
+                            <span>Painel de pedidos</span>
                           </li>
                         )}
                       </ul>
@@ -260,16 +251,8 @@ export function PlansPage({ isAuthenticated }: PlansPageProps) {
                   </tr>
                   <tr>
                     <td>
-                      <strong>Painel financeiro & Pix</strong>
-                      <small>Acompanhe recebíveis e solicite repasses</small>
-                    </td>
-                    <td><Check size={16} className="table-check" /></td>
-                    <td className="highlight-col"><Check size={16} className="table-check" /></td>
-                  </tr>
-                  <tr>
-                    <td>
-                      <strong>Chat em tempo real com clientes</strong>
-                      <small>Converse diretamente com seus compradores</small>
+                      <strong>Recebimentos pelo Mercado Pago</strong>
+                      <small>O dinheiro de cada venda cai direto na sua conta</small>
                     </td>
                     <td><Check size={16} className="table-check" /></td>
                     <td className="highlight-col"><Check size={16} className="table-check" /></td>

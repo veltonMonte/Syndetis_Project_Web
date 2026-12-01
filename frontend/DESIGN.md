@@ -106,7 +106,7 @@ Raised parts catch light on their top edge and cast a shadow below; recessed par
 
 ## Components
 
-Installed here: accordion, card, checkbox, field, hardware-button, layout, modal, number-field, pagination, panel, progress, roll, segmented, select, sheet, size, skeleton, table, textarea, toast. `npx echo-ui-cli which` names the rest by job.
+Installed here: accordion, card, checkbox, field, hardware-button, layout, modal, number-field, pagination, panel, progress, roll, segmented, select, sheet, size, skeleton, table, tabs, textarea, toast. `npx echo-ui-cli which` names the rest by job.
 
 ## Do's and Don'ts
 
@@ -211,3 +211,11 @@ Installed here: accordion, card, checkbox, field, hardware-button, layout, modal
 
 - Decisão do usuário em 19/11/2026: a animação da logo (o bloco livre erguido, levado em arco e assentado no encaixe) e o bloco que marca a aba atual na barra de navegação do celular tocam para todos, mesmo quando o sistema pede movimento reduzido. Sem o trajeto, o bloco parecia se teletransportar. Isso vale só para esses dois movimentos, curtos e disparados pela própria pessoa (passar o mouse, focar, tocar numa aba); os demais continuam respeitando o movimento reduzido.
 - Os dois movimentos animam só `transform`, num elemento HTML (não SVG), e rodam no compositor.
+
+## Product — revisão de interface do app (01/12/2026)
+
+- Painel: o título nomeia o contexto (Painel da loja), sem saudação nem frase de efeito. Abaixo dele, uma linha com o nome da loja e o estado da vitrine.
+- O estado da vitrine é um LED: plástico apagado enquanto a vitrine não está no ar, aceso (`--echo-accent-glow`) quando está publicada. É o único lugar em que esse detalhe aparece.
+- As áreas do painel (Pedidos, Produtos e estoque, Recebimentos, Plano e limites, Minha conta) usam o Tabs do Echo, com o trilho aceso na área aberta. No celular a lista rola para o lado.
+- Filtro de status e Atualizar pedidos ficam na mesma linha do título da tabela. A legenda da tabela é só para leitores de tela.
+- Entrada do Maker: os três cards de escolha não levam ilustrações de exemplo; o contexto (plano, loja, limite de produtos) é texto, sem pílulas.

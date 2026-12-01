@@ -149,6 +149,14 @@
         "table/index.ts": "dd6b7d358dd7e1d1e5bd57a35a50b96175f20f69727a9833357ca6986567ec2e"
       }
     },
+    "tabs": {
+      "version": "0.3.3",
+      "files": {
+        "tabs/tabs.css": "cf30a5780cbd052825d90b2175ac9683423868385067bc8e86cc82b83fbc3c6d",
+        "tabs/tabs.tsx": "c63e59534cd9ae77a2b51c436a6b17f0c94c1b51a9be836208aa4df01cb0eeaf",
+        "tabs/index.ts": "4c6acfd3f7dadbf30236d8063fb4b40a05e3962e8c3627f31e70c1907685655d"
+      }
+    },
     "textarea": {
       "version": "0.3.3",
       "files": {

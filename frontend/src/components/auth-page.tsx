@@ -124,7 +124,7 @@ export function AuthPage({ mode, notice, onAuthenticated }: AuthPageProps) {
       .then((session) => {
         toast({
           title: 'Autenticação concluída',
-          body: `Bem-vindo de volta, ${session.user.firstName}.`,
+          body: `Olá de novo, ${session.user.firstName}.`,
         })
         onAuthenticated(session, '/dashboard')
       })
@@ -195,14 +195,14 @@ export function AuthPage({ mode, notice, onAuthenticated }: AuthPageProps) {
         const session = await registerUserAccount(firstName, email, password, storeName, 'seller', taxDocument ? { document: taxDocument } : undefined, LEGAL_VERSIONS)
         toast({
           title: 'Conta criada com sucesso',
-          body: `Bem-vindo à Syndetis, ${session.user.firstName}! Confira seus acessos no painel.`,
+          body: `Conta criada, ${session.user.firstName}. Seus acessos estão no painel.`,
         })
         onAuthenticated(session, '/criar')
       } else {
         const session = await loginWithCredentials(email, password)
         toast({
           title: 'Sessão iniciada',
-          body: `Bem-vindo de volta, ${session.user.firstName}.`,
+          body: `Olá de novo, ${session.user.firstName}.`,
         })
         onAuthenticated(session, '/dashboard')
       }
