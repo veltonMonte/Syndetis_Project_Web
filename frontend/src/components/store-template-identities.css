@@ -361,3 +361,5 @@
 @container shop (max-width: 520px) {
   .shop-template[data-store-template='horizonte'] .shop-header { border-radius: calc(var(--echo-radius-3xl) + var(--echo-space-1)); }
 }
+/* Forma's arch clips the corners: the one badge sits at the top of the arch, where it is widest. */
+.shop-template[data-store-template='forma'] .shop-badges { left: 50%; transform: translateX(-50%); top: var(--echo-space-5); max-width: 80%; justify-content: center; }

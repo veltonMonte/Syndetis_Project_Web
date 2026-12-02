@@ -529,10 +529,6 @@ export function StorePreview({
                           (1 - product.price / product.compareAtPrice) * 100,
                         )
                       : 0
-                  const maxInst = !isPublished
-                    ? full.settings.maxInstallments || 0
-                    : 0
-                  const optionValues = product.options?.[0]?.values.slice(0, 5)
                   const media = (
                     <>
                       <div className="shop-product-image">
@@ -540,14 +536,14 @@ export function StorePreview({
                           product.image,
                           product.image ? product.name : 'Sem foto cadastrada',
                         )}
+                        {/* One mark per card at most: the discount, else the merchant's own label. */}
                         {(discountPct > 0 || product.badge) && (
                           <div className="shop-badges">
-                            {discountPct > 0 && (
+                            {discountPct > 0 ? (
                               <span className="shop-badge shop-badge-discount">
                                 -{discountPct}%
                               </span>
-                            )}
-                            {product.badge && (
+                            ) : (
                               <span className="shop-badge">{product.badge}</span>
                             )}
                           </div>
@@ -573,11 +569,6 @@ export function StorePreview({
                       ) : (
                         media
                       )}
-                      {!!optionValues?.length && (
-                        <p className="shop-card-options">
-                          {optionValues.join(' · ')}
-                        </p>
-                      )}
                       <div className="shop-price-group">
                         <p className="shop-price">
                           {product.compareAtPrice &&
@@ -586,15 +577,6 @@ export function StorePreview({
                           ) : null}
                           <strong>{formatBRL(product.price)}</strong>
                         </p>
-                        {maxInst > 1 && product.price >= 60 && (
-                          <p className="shop-installments">
-                            {'até ' +
-                              maxInst +
-                              'x de ' +
-                              formatBRL(product.price / maxInst) +
-                              ' sem juros'}
-                          </p>
-                        )}
                       </div>
                       {commerceEnabled && (
                         <div className="shop-product-actions">
