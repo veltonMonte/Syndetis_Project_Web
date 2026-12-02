@@ -58,7 +58,7 @@ const FAQS: FaqItem[] = [
   {
     question: 'Preciso ter CNPJ?',
     answer:
-      'Não. Você pode abrir a loja com o seu CPF (com a data de nascimento) ou com um CNPJ. O documento precisa estar ativo na Receita Federal.',
+      'Não. Você cria a conta e a loja só com o seu e-mail e vende normalmente. O CNPJ é opcional: se você informar um CNPJ ativo na Receita Federal (MEI também vale), no cadastro ou depois pelo painel, a loja ganha o selo Verificado Syndetis.',
   },
   {
     question: 'Como vai funcionar a IA do plano Maker?',
