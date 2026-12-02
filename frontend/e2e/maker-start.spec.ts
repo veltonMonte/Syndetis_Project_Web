@@ -447,8 +447,8 @@ test('cadastro novo entra no início do Maker sem herdar rascunho de outra conta
   expect(state.signup).toMatchObject({
     document: '33000167000101',
     email: 'nova@example.test',
-    acceptedTermsVersion: '2026-12-01',
-    acceptedPrivacyVersion: '2026-12-01',
+    acceptedTermsVersion: '2026-12-02',
+    acceptedPrivacyVersion: '2026-12-02',
   })
   expect(state.signup).not.toHaveProperty('birthDate')
   await expect(

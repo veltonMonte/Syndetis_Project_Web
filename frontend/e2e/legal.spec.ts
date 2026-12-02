@@ -2,7 +2,7 @@ import { createRequire } from 'node:module'
 import { test, expect, type Page } from '@playwright/test'
 
 // Legal texts (docs/legal/README.md): public pages, acceptance at signup and inside the app.
-const VERSIONS = { termsVersion: '2026-12-01', privacyVersion: '2026-12-01' }
+const VERSIONS = { termsVersion: '2026-12-02', privacyVersion: '2026-12-02' }
 const userId = 'c1d2e3f4-0000-4c55-9a2e-1f0c8f9b2a33'
 
 function tokens() {

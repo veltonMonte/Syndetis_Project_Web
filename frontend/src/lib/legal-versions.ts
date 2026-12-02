@@ -4,8 +4,8 @@
  * is refused, and every merchant whose acceptance is older is asked to accept again.
  */
 export const LEGAL_VERSIONS = {
-  termsVersion: '2026-12-01',
-  privacyVersion: '2026-12-01',
+  termsVersion: '2026-12-02',
+  privacyVersion: '2026-12-02',
 } as const
 
 /**
