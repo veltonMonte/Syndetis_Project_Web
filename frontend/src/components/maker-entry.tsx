@@ -322,7 +322,7 @@ function MakerDocument({
             </div>}
             {screen === 'ai' && <Field label="Nome da sua loja" value={name} maxLength={60} onValueChange={setName} />}
             {screen === 'templates' ? (
-              <MakerCreationGuide initialName={name} intent={templateIntent} onFinish={start} onExit={() => { setScreen('home'); setError('') }}/>
+              <MakerCreationGuide initialName={name} intent={templateIntent} storeId={store?.id} onFinish={start} onExit={() => { setScreen('home'); setError('') }}/>
             ) : (
               capabilities.ai && (
                 <Stack gap={9}>

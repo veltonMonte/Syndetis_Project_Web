@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { Field } from '@/components/echo/field'
+import { ImageUpload } from '@/components/image-upload'
 import { Textarea } from '@/components/echo/textarea'
 import { HardwareButton } from '@/components/echo/hardware-button'
 import { Stack } from '@/components/echo/layout'
@@ -53,7 +54,7 @@ export function StoreCatalog({storeId}:{storeId:string}) {
         <Field label="Nome do produto no catálogo" required minLength={2} maxLength={160} value={form.name} onValueChange={name=>setForm({...form,name})}/>
         <Field label="SKU do produto" required maxLength={100} value={form.sku} onValueChange={sku=>setForm({...form,sku})}/>
         <Field ref={priceInput} label="Preço de venda (R$)" inputMode="decimal" required value={form.price} error={priceError} onValueChange={price=>{setForm({...form,price});setPriceError(undefined)}}/>
-        <Field label="Foto do produto (URL)" type="url" maxLength={2048} value={form.imageUrl} onValueChange={imageUrl=>setForm({...form,imageUrl})}/>
+        <ImageUpload label="Foto do produto" storeId={storeId} value={form.imageUrl} onChange={imageUrl=>setForm({...form,imageUrl})}/>
         <Textarea label="Descrição do produto" maxLength={10000} value={form.description} onValueChange={description=>setForm({...form,description})}/>
         <div><span className="control-label" id={uid + "-category"}>Categoria do produto</span><Select aria-labelledby={uid + "-category"} value={form.categoryId || 'none'} options={[{value:'none',label:'Sem categoria'},...(categories.data||[]).map(item=>({value:item.id,label:item.name}))]} onValueChange={value=>setForm({...form,categoryId:value==='none'?'':value || ''})}/></div>
         <div><span className="control-label" id={uid + "-status"}>Disponibilidade do produto</span><Select aria-labelledby={uid + "-status"} value={form.active?'active':'inactive'} options={[{value:'active',label:'Ativo na loja'},{value:'inactive',label:'Inativo'}]} onValueChange={value=>setForm({...form,active:value==='active'})}/></div>
