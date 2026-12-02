@@ -24,7 +24,6 @@ import {
   Lock,
   Pencil,
   RefreshCw,
-  Search,
   ShieldCheck,
   ShoppingBag,
   Truck,
@@ -98,7 +97,9 @@ export function StorePreview({
   staticPreview = false,
   onAddPublicProduct, publicCart, resumeCheckout = false, orderReview, onExitOrder, onCheckoutViewChange, catalogControls, catalogPending, onSelectPublicCategory, publicCategory, catalogFooter, previewNavigation = false, headerAction, verified = false,
 }: StorePreviewProps) {
+  // Gallery and editor get the published store's catalog search (StorePage): typed, then applied on submit.
   const [search, setSearch] = useState('')
+  const [query, setQuery] = useState('')
   const [demoCategory, setDemoCategory] = useState('')
   const [cart, setCart] = useState<PreviewCartLine[]>([])
   const [shoppingView, setView] = useState<ShopView>(resumeCheckout ? 'checkout' : 'store')
@@ -252,7 +253,24 @@ export function StorePreview({
     jumpToSection('products')
   }
   const sections = full.components.filter(section => section.visible && (!isPublished || ((section.type !== 'testimonials' || !!section.items?.length) && section.type !== 'newsletter' && (section.type !== 'categories' || full.categories.length > 0) && (section.type !== 'product-detail' || leadProducts.length > 0))))
-  const normalizedSearch = search.trim().toLocaleLowerCase('pt-BR')
+  // One header for the gallery, the editor and the published store: what the merchant sees is what ships.
+  const headerLinks = (
+    <nav className="shop-header-links" aria-label="Navegação da loja">
+      {([
+        ['categories', 'Departamentos'],
+        ['products', editorialHeader ? 'Coleção' : 'Produtos'],
+        ['footer', 'Atendimento'],
+      ] as const)
+        .filter(([type]) => sections.some((section) => section.type === type))
+        .map(([type, label]) => (
+          <a key={type} href={'#secao-' + type} className="shop-nav-link"
+            onClick={(event) => { event.preventDefault(); jumpToSection(type) }}>
+            {label}
+          </a>
+        ))}
+    </nav>
+  )
+  const normalizedSearch = query.trim().toLocaleLowerCase('pt-BR')
   const products = full.products.filter((product) => {
     const matchesCategory =
       !selectedCategory ||
@@ -260,7 +278,6 @@ export function StorePreview({
         ? (product.compareAtPrice ?? 0) > product.price
         : product.categoryId === selectedCategory)
     const matchesSearch =
-      !demo ||
       !normalizedSearch ||
       product.name.toLocaleLowerCase('pt-BR').includes(normalizedSearch) ||
       (product.description || '').toLocaleLowerCase('pt-BR').includes(normalizedSearch)
@@ -487,7 +504,14 @@ export function StorePreview({
                 </span>
               )}
             </div>
-            {catalogControls}
+            {catalogControls ?? (!isPublished && (
+              <div className="shop-catalog-controls">
+                <form className="shop-catalog-search" role="search" onSubmit={event => { event.preventDefault(); setQuery(search) }}>
+                  <Field label="Buscar produtos" type="search" value={search} onValueChange={setSearch} />
+                  <HardwareButton type="submit">Buscar</HardwareButton>
+                </form>
+              </div>
+            ))}
             {products.length ? (
               <div
                 className="shop-product-grid"
@@ -889,36 +913,7 @@ export function StorePreview({
             data-header-mode={editorialHeader ? 'editorial' : 'retail'}
             style={headerTheme}
           >
-            {view === 'store' && editorialHeader && (isPublished || demo) ? (
-              <nav className="shop-header-links" aria-label="Navegação da loja">
-                {([
-                  ['categories', 'Departamentos'],
-                  ['products', 'Coleção'],
-                  ['footer', 'Atendimento'],
-                ] as const)
-                  .filter(([type]) =>
-                    sections.some((section) => section.type === type),
-                  )
-                  .map(([type, label]) => (
-                    <a
-                      key={type}
-                      href={'#secao-' + type}
-                      className="shop-nav-link"
-                      onClick={(event) => {
-                        event.preventDefault()
-                        jumpToSection(type)
-                      }}
-                    >
-                      {label}
-                    </a>
-                  ))}
-              </nav>
-            ) : view === 'store' && editorialHeader && !isPublished ? (
-              <div className="shop-header-links" aria-hidden="true">
-                <span className="shop-nav-link">Novidades</span>
-                <span className="shop-nav-link">Coleção</span>
-              </div>
-            ) : null}
+            {view === 'store' && editorialHeader && headerLinks}
             <strong className="shop-brand" data-verified={verified || undefined}>
               {isSafeImageSrc(full.branding.logoUrl) ? (
                 <img src={full.branding.logoUrl} alt={full.name} decoding="async" />
@@ -927,49 +922,7 @@ export function StorePreview({
               )}
               {verified && <VerifiedBadge size="sm" />}
             </strong>
-            {view === 'store' && demo && (
-              <div className="showcase-search">
-                <Field
-                  type="search"
-                  aria-label="Buscar produtos no modelo"
-                  placeholder="O que você procura hoje?"
-                  value={search}
-                  onValueChange={setSearch}
-                  size="sm"
-                />
-              </div>
-            )}
-            {view === 'store' && !demo && !isPublished && !editorialHeader && (
-              <div className="shop-search-cue" aria-hidden="true">
-                <Search size={15} />
-                <span>Buscar por produto, departamento ou marca...</span>
-              </div>
-            )}
-            {view === 'store' && !editorialHeader && isPublished && (
-              <nav className="shop-header-links" aria-label="Navegação da loja">
-                {([
-                  ['categories', 'Departamentos'],
-                  ['products', 'Produtos'],
-                  ['footer', 'Atendimento'],
-                ] as const)
-                  .filter(([type]) =>
-                    sections.some((section) => section.type === type),
-                  )
-                  .map(([type, label]) => (
-                    <a
-                      key={type}
-                      href={'#secao-' + type}
-                      className="shop-nav-link"
-                      onClick={(event) => {
-                        event.preventDefault()
-                        jumpToSection(type)
-                      }}
-                    >
-                      {label}
-                    </a>
-                  ))}
-              </nav>
-            )}
+            {view === 'store' && !editorialHeader && headerLinks}
             {commerceEnabled ? (
               <div className="shop-bag">
                 {headerAction}

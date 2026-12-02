@@ -180,7 +180,7 @@
 .shop-template[data-store-template='essencial'] .shop-price { color: var(--echo-text); font-size: 16px; }
 
 /* Presença: couture house. A split cover and one lead piece that outweighs the rest. */
-.shop-template[data-store-template='presenca'] .shop-header:not(:has(.showcase-search)) > .shop-brand {
+.shop-template[data-store-template='presenca'] .shop-header > .shop-brand {
   grid-column: 2;
   font-size: 30px;
   font-style: italic;
@@ -191,7 +191,7 @@
   font-style: italic;
   letter-spacing: 0.01em;
 }
-.shop-template[data-store-template='presenca'] .shop-header:not(:has(.showcase-search)) > .shop-bag { grid-column: 3; }
+.shop-template[data-store-template='presenca'] .shop-header > .shop-bag { grid-column: 3; }
 .shop-template[data-store-template='presenca'] .shop-department-bar { justify-content: center; }
 .shop-template[data-store-template='presenca'] .shop-department-card { align-items: center; text-align: center; }
 .shop-template[data-store-template='presenca'] .shop-department-media { width: 100%; aspect-ratio: 3 / 4; border-radius: 0; }
@@ -241,7 +241,6 @@
 
 /* Impacto: streetwear drop. Poster-sized type, a ruled grid and prices printed as tags. */
 .shop-template[data-store-template='impacto'] .shop-announcement { background: var(--echo-text); color: var(--echo-surface); font-weight: 600; }
-.shop-template[data-store-template='impacto'] .shop-search-cue { border-radius: 0; border: 2px solid var(--echo-text); background: var(--echo-surface); }
 .shop-template[data-store-template='impacto'] .shop-department-bar { border-bottom: 2px solid var(--echo-text); background: var(--echo-surface); }
 .shop-template[data-store-template='impacto'] .shop-dept-link { font: 700 15px/1.1 var(--shop-heading-font); text-transform: uppercase; }
 .shop-template[data-store-template='impacto'] .shop-department-grid { gap: 0; border-block: 2px solid var(--echo-text); }
