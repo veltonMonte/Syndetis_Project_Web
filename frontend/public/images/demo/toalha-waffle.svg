@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 920" role="img" aria-label="Toalha de Banho Waffle">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eef2ef"/><stop offset="1" stop-color="#d8e2db"/></linearGradient></defs>
+<rect width="920" height="920" fill="url(#bg)"/>
+<ellipse cx="460" cy="730" rx="250" ry="38" fill="#000" opacity=".12"/>
+<rect x="290" y="300" width="340" height="420" rx="24" fill="#e9efe9"/><path d="M290 360h340M290 660h340" stroke="#5f7566" stroke-width="18" opacity=".55"/><g stroke="#b8c9bd" stroke-width="6" opacity=".9"><path d="M320 400h280M320 440h280M320 480h280M320 520h280M320 560h280M320 600h280"/><path d="M360 380v260M410 380v260M460 380v260M510 380v260M560 380v260"/></g>
+</svg>

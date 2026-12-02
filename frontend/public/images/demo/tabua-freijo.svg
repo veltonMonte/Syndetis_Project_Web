@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 920" role="img" aria-label="Tábua de Corte Freijó">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6efe5"/><stop offset="1" stop-color="#e8d8c1"/></linearGradient></defs>
+<rect width="920" height="920" fill="url(#bg)"/>
+<ellipse cx="460" cy="730" rx="250" ry="38" fill="#000" opacity=".12"/>
+<rect x="250" y="330" width="420" height="300" rx="40" fill="#b98a55" transform="rotate(-8 460 480)"/><rect x="285" y="362" width="350" height="236" rx="26" fill="none" stroke="#6e4b26" stroke-width="10" opacity=".35" transform="rotate(-8 460 480)"/><circle cx="640" cy="372" r="22" fill="#e8d8c1" transform="rotate(-8 460 480)"/><path d="M330 450q130-30 250 10M320 520q140-20 260 0" stroke="#d6b282" stroke-width="8" opacity=".6" fill="none" transform="rotate(-8 460 480)"/>
+</svg>

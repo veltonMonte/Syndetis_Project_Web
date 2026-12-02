@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 920" role="img" aria-label="Difusor de Varetas Lavanda">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f1eef6"/><stop offset="1" stop-color="#ddd5ea"/></linearGradient></defs>
+<rect width="920" height="920" fill="url(#bg)"/>
+<ellipse cx="460" cy="730" rx="250" ry="38" fill="#000" opacity=".12"/>
+<path d="M420 400l-70-220M450 400l-20-240M470 400l30-240M500 400l80-220" stroke="#4f4168" stroke-width="8" stroke-linecap="round"/><rect x="420" y="380" width="80" height="50" rx="10" fill="#4f4168"/><path d="M400 430h120q40 60 40 140v80q0 40-40 40H400q-40 0-40-40v-80q0-80 40-140z" fill="#b9a8d6" opacity=".9"/><rect x="380" y="560" width="160" height="70" rx="10" fill="#e8e1f3"/>
+</svg>

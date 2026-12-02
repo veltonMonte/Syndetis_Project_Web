@@ -1,5 +1,5 @@
 // Seeds the "Casa Brisa" demo store through the public HTTP APIs (auth-service + core-service),
-// exactly as the frontend would: seller account, store, categories, 12 products with images and
+// exactly as the frontend would: seller account, store, categories, 24 products with images and
 // stock, a published Maker layout with freely placed elements, and orders in every status so the
 // seller dashboard shows sales, orders and inventory.
 //
@@ -110,7 +110,7 @@ function layout() {
       { id: 'demo-countdown', editorType: 'countdown', type: 'banner', title: 'Semana Brisa termina em', description: 'Até 20% off em peças selecionadas.', targetDate: new Date(Date.now() + 5 * 86400000).toISOString(),
         position: { desktop: { x: 18, y: -24 }, mobile: { x: 0, y: -12 } }, style: { width: 64, borderRadius: 24, shadow: 'strong', zIndex: 3, backgroundColor: '#ffffff', align: 'center' } },
       { id: 'demo-categories', editorType: 'categories', type: 'category-list', title: 'Compre por ambiente', description: '' },
-      { id: 'demo-products', editorType: 'products', type: 'product-grid', title: 'Toda a coleção', description: 'Doze peças com envio em até 2 dias úteis.' },
+      { id: 'demo-products', editorType: 'products', type: 'product-grid', title: 'Toda a coleção', description: `${products.length} peças com envio em até 2 dias úteis.` },
       { id: 'demo-note', editorType: 'text', type: 'text', title: 'Feito para durar', body: 'Trocamos qualquer peça em até 30 dias e consertamos o que for possível antes de substituir.',
         position: { desktop: { x: 6, y: 0 } }, style: { width: 46, borderWidth: 2, borderColor: '#0e3b43', borderRadius: 16, align: 'start', backgroundColor: '#ffffff' } },
       { id: 'demo-divider', editorType: 'divider', type: 'text', title: '', body: '' },
