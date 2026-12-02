@@ -54,7 +54,12 @@ async function mock(
     saveDelayMs: 0,
     activeWrites: 0,
     maxActiveWrites: 0,
+    /** URLs the media mock hands back, in upload order. */
+    uploadUrls: [] as string[],
+    uploads: 0,
   }
+  // Media pipeline: reserve, PUT to signed storage (same origin here, so no CORS in the test), finalize.
+  await page.route('**/__test-storage/**', route => route.fulfill({ status: 200, body: '' }))
   await page.route('**/api/**', async (route) => {
     const req = route.request()
     const url = new URL(req.url())
@@ -63,6 +68,15 @@ async function mock(
     if (path === '/api/auth/register/seller') {
       state.signup = req.postDataJSON() as Record<string, unknown>
       await route.fulfill({ status: 201, json: {} })
+      return
+    }
+    if (path.startsWith('/api/integrations/media/stores/')) {
+      if (path.endsWith('/uploads')) {
+        const id = `00000000-0000-4000-8000-${String(++state.uploads).padStart(12, '0')}`
+        await route.fulfill({ status: 201, json: { id, status: 'PENDING', uploadUrl: `/__test-storage/${id}`, expiresAt: new Date(Date.now() + 120000).toISOString(), headers: { 'Content-Type': req.postDataJSON().contentType } } })
+      } else {
+        await route.fulfill({ json: { id: path.split('/').at(-2), status: 'READY', url: state.uploadUrls.shift() ?? 'https://example.test/upload.webp' } })
+      }
       return
     }
     if (path === '/api/integrations/tax-ids/lookup') {
@@ -144,6 +158,11 @@ async function syncDraft(page: Page) {
   if(await more.getAttribute('aria-expanded')!=='true')await more.click()
   await page.getByRole('button',{name:'Salvar agora',exact:true}).click()
   await expect(page.getByText(/^(Rascunho sincronizado|Rascunho salvo localmente)$/)).toBeVisible()
+}
+async function uploadImage(page: Page, label: string, file = 'public/images/oliva-ceramics.png') {
+  const group = page.getByRole('group', { name: label, exact: true })
+  await group.locator('input[type="file"]').setInputFiles(file)
+  await expect(group.getByText('Enviado', { exact: true })).toBeVisible()
 }
 async function publishStore(page: Page) {
   await page.getByRole('button',{name:'Publicar Loja',exact:true}).click()
@@ -792,16 +811,13 @@ test('imagem, logo, fonte e conteúdo da marca acompanham o salvamento e a troca
   await page
     .getByLabel('Título da seção', { exact: true })
     .fill('Minha coleção, minha identidade')
-  await page
-    .getByLabel('Imagem de destaque (URL)', { exact: true })
-    .fill('https://example.test/hero.png')
+  state.uploadUrls.push('https://example.test/hero.png', 'https://example.test/logo.png')
+  await uploadImage(page, 'Imagem de destaque')
   await page
     .getByLabel('Descrição da imagem', { exact: true })
     .fill('Foto da minha coleção')
   await page.getByRole('button', { name: 'Sua marca', exact: true }).click()
-  await page
-    .getByLabel('Logo da loja (URL)', { exact: true })
-    .fill('https://example.test/logo.png')
+  await uploadImage(page, 'Logo da loja')
   await page.getByRole('button',{name:'Sua marca',exact:true}).click()
   await page.getByRole('combobox',{name:'Par de fontes',exact:true}).click()
   await page.getByRole('option',{name:'Newsreader / Figtree',exact:true}).click()
@@ -1075,7 +1091,8 @@ test('Prisma aceita fotografia opaca e preserva enquadramento e características
   }, { key: makerProjectKey(userId), config })
   await enterMaker(page)
   await page.getByRole('button', { name: /Editar Desenho limpo/ }).click()
-  await page.getByLabel('Imagem de destaque (URL)', { exact: true }).fill('https://example.test/photo.jpg')
+  state.uploadUrls.push('https://example.test/photo.jpg')
+  await uploadImage(page, 'Imagem de destaque')
   await page.getByLabel('Descrição da imagem', { exact: true }).fill('Minha fotografia com fundo')
   await page.getByRole('button',{name:'Enquadramento e características',exact:true}).click()
   await page.getByRole('combobox', { name: 'Apresentação da imagem', exact: true }).click()

@@ -106,7 +106,7 @@ Raised parts catch light on their top edge and cast a shadow below; recessed par
 
 ## Components
 
-Installed here: accordion, card, checkbox, field, hardware-button, layout, modal, number-field, pagination, panel, progress, roll, segmented, select, sheet, size, skeleton, table, tabs, textarea, toast. `npx echo-ui-cli which` names the rest by job.
+Installed here: accordion, card, checkbox, field, file-upload, hardware-button, layout, modal, number-field, pagination, panel, progress, roll, segmented, select, sheet, size, skeleton, table, tabs, textarea, toast. `npx echo-ui-cli which` names the rest by job.
 
 ## Do's and Don'ts
 
@@ -249,3 +249,9 @@ Installed here: accordion, card, checkbox, field, hardware-button, layout, modal
 - Corpo de texto das páginas públicas subiu de 12–14px para 15–17px, com medida de 36 a 52 caracteres e entrelinha 1,7. Espaçamentos novos usam a escala `--echo-space-*`.
 - Heróis centralizados (Sobre, Planos) no celular: o véu se mantém até o fim do texto, que antes caía sobre a parte escura da fotografia.
 - O anel de foco de `<main>` após trocar de rota continua: só aparece para quem navega pelo teclado. Capturas automáticas que trocam o hash sem clique o mostram; é esperado.
+
+## Product — imagens por upload (02/12/2026)
+
+- Pedido do usuário: nenhuma tela pede o endereço (URL) de uma imagem. Logo (guia de criação e Sua marca), imagem de destaque das seções e foto do produto no catálogo usam `ImageUpload` (`src/components/image-upload.tsx`), sobre o `FileUpload` do Echo: o arquivo é escolhido ou solto na bandeja, a imagem atual aparece abaixo com "Remover imagem" (ConfirmButton). O "Endereço do botão" continua sendo um link, não uma imagem.
+- O envio segue o contrato do módulo de mídia do integration-hub (`/api/integrations/media/stores/{id}/uploads`, PUT assinado e `finalize`), em `src/lib/media.ts`. JPG, PNG ou WebP até 8 MB; o hub devolve a URL pública em WebP, que é o que o layout e o catálogo guardam. Sem loja criada, a bandeja fica desativada e diz por quê.
+- Os textos do `FileUpload` foram traduzidos para o português no próprio componente.
