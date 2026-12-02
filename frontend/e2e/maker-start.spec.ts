@@ -140,9 +140,9 @@ async function finishGuide(page: Page) {
   await expect(page.getByRole('heading',{name:'Editor da loja',exact:true})).toBeVisible()
 }
 async function syncDraft(page: Page) {
-  const more=page.getByRole('button',{name:'Mais ferramentas',exact:true})
+  const more=page.getByRole('button',{name:'Produtos e configurações',exact:true})
   if(await more.getAttribute('aria-expanded')!=='true')await more.click()
-  await page.getByRole('button',{name:'Sincronizar agora',exact:true}).click()
+  await page.getByRole('button',{name:'Salvar agora',exact:true}).click()
   await expect(page.getByText(/^(Rascunho sincronizado|Rascunho salvo localmente)$/)).toBeVisible()
 }
 async function publishStore(page: Page) {
@@ -160,7 +160,7 @@ async function enterMaker(page: Page) {
   await expect(page).toHaveURL(/#\/dashboard$/)
   await page.goto('/#/criar')
   const notice = page.getByRole('button', {
-    name: 'Dismiss notification',
+    name: 'Fechar aviso',
     exact: true,
   })
   if (await notice.isVisible()) {
@@ -293,7 +293,7 @@ test('Maker livre nasce vazio, preserva o vazio após F5 e adiciona primeira se�
     .getByRole('button', { name: 'Adicionar primeira seção', exact: true })
     .click()
   await page
-    .getByRole('button', { name: 'Inserir Topo da loja', exact: true })
+    .getByRole('button', { name: 'Inserir Capa da loja', exact: true })
     .click()
   await expect
     .poll(async () => (await projectOf(page)).config.components.length)
@@ -631,13 +631,14 @@ for (const template of templates) {
     await expect(dialog).toBeVisible()
     const preview = dialog.locator('.shop-template')
     await expect(preview).toHaveAttribute('data-store-template', template.id)
-    // The gallery shows the store the Maker starts with: no sample products or cart.
-    await expect(preview.locator('.shop-product')).toHaveCount(0)
-    await expect(dialog.getByRole('button', { name: /^Sacola/ })).toHaveCount(0)
-    await expect(dialog).toContainText('Produtos, categorias e imagens você adiciona no Maker')
+    // The gallery showcases a complete demonstration storefront while keeping the merchant's draft untouched.
+    expect(await preview.locator('.shop-product').count()).toBeGreaterThanOrEqual(3)
+    await expect(dialog.getByRole('button', { name: 'Sacola (0)', exact: true })).toBeVisible()
+    await expect(dialog).toContainText('Ao usar este modelo, sua loja começa limpa')
     await expect(dialog).not.toContainText('Loja verificada')
     await expect(dialog).not.toContainText('CNPJ')
     expect(await projectOf(page)).toBeNull()
+    expect(createMakerDraft('Minha marca', template.id).products).toEqual([])
     await dialog.getByRole('radio', { name: 'Celular', exact: true }).click()
     await expect(dialog.locator('.template-inspection')).toHaveAttribute(
       'data-device',
@@ -704,6 +705,8 @@ for (const template of templates) {
     const state = await mock(page, { basic: true })
     await enterMaker(page)
     await openVisualGuide(page)
+    // Thumbnails are built as they come near the screen.
+    await page.locator('.template-thumbnail[data-template="'+template.id+'"]').scrollIntoViewIfNeeded()
     const cardStyle = await page.locator('.template-thumbnail .shop-template[data-store-template="'+template.id+'"]').evaluate(previewStyle)
     await page
       .getByRole('button', { name: `Usar ${template.name}`, exact: true })
@@ -785,7 +788,7 @@ test('imagem, logo, fonte e conteúdo da marca acompanham o salvamento e a troca
     { key: makerProjectKey(userId), project },
   )
   await page.reload()
-  await page.getByRole('button', { name: /^Editar Uma nova forma/ }).click()
+  await page.getByRole('button', { name: 'Editar Coleção atual', exact: true }).click()
   await page
     .getByLabel('Título da seção', { exact: true })
     .fill('Minha coleção, minha identidade')
@@ -891,7 +894,7 @@ test('Básico vincula um produto real do rascunho ao destaque premium e preserva
   )
   await enterMaker(page)
   await page
-    .getByRole('button', { name: 'Editar Conheça os detalhes', exact: true })
+    .getByRole('button', { name: 'Editar Em destaque', exact: true })
     .click()
   await page
     .getByRole('combobox', { name: 'Produto em destaque', exact: true })
@@ -945,9 +948,7 @@ test('Coleção Movimento contém seis modelos adicionais e respeita movimento r
   })
   const hero = dialog.locator('.motion-hero')
   await expect(hero).toHaveAttribute('data-paused', 'true')
-  // No sample artwork: the hero starts empty, waiting for the merchant's own images.
-  await expect(hero.locator('.shop-image')).toHaveCount(0)
-  await expect(hero.locator('.motion-empty')).toBeVisible()
+  await expect(hero.locator('.shop-image')).toHaveCount(1)
   await dialog
     .getByRole('button', { name: 'Retomar animações da vitrine', exact: true })
     .click()
@@ -1002,7 +1003,7 @@ test('Básico escolhe três produtos próprios na composição sem receber image
   )
   await enterMaker(page)
   await expect(page.locator('.motion-product-cutout')).toHaveCount(3)
-  await page.getByRole('button', { name: /Editar Feito para/ }).click()
+  await page.getByRole('button', { name: /Editar Lançamentos/ }).click()
   await page.getByRole('button',{name:'Usar fotos do catálogo',exact:true}).click()
   const list = page.getByRole('listbox')
   for (const [slot, number] of [
@@ -1073,7 +1074,7 @@ test('Prisma aceita fotografia opaca e preserva enquadramento e características
       localStorage.setItem(key, JSON.stringify({ version: 1, mode: 'template', config }))
   }, { key: makerProjectKey(userId), config })
   await enterMaker(page)
-  await page.getByRole('button', { name: /Editar Leve em/ }).click()
+  await page.getByRole('button', { name: /Editar Desenho limpo/ }).click()
   await page.getByLabel('Imagem de destaque (URL)', { exact: true }).fill('https://example.test/photo.jpg')
   await page.getByLabel('Descrição da imagem', { exact: true }).fill('Minha fotografia com fundo')
   await page.getByRole('button',{name:'Enquadramento e características',exact:true}).click()
@@ -1105,14 +1106,17 @@ test('Prisma aceita fotografia opaca e preserva enquadramento e características
   expect((await projectOf(page)).config.products).toEqual([])
 })
 
-test('Vetor começa pelo catálogo, vazio e sem produtos de exemplo', async ({ page }) => {
+test('Vetor começa pelo catálogo na vitrine demonstrativa e cria rascunho limpo no Maker', async ({ page }) => {
+  expect(createMakerDraft('Minha marca', 'vetor').products).toEqual([])
   await page.goto('/#/')
   await page.getByRole('button', { name: 'Pré-visualizar Vetor', exact: true }).click()
   const dialog = page.getByRole('dialog', { name: 'Prévia de Vetor', exact: true })
   const preview = dialog.locator('.shop-template')
   await expect(preview).toHaveAttribute('data-motion-layout', 'catalog')
-  await expect(preview.locator('.shop-product')).toHaveCount(0)
-  await expect(preview).toContainText('Seu catálogo está vazio')
+  await expect(preview.locator('.shop-product')).toHaveCount(6)
+  await preview.getByRole('searchbox', { name: 'Buscar produtos no modelo' }).fill('Grafite')
+  await expect(preview.locator('.shop-product')).toHaveCount(1)
+  await expect(preview.locator('.shop-product')).toContainText('Tênis Vetor Nitro Knit Grafite')
   await expect(preview).not.toContainText('Produto de exemplo')
 })
 
@@ -1132,7 +1136,7 @@ test('fase 1: tokens, fontes e link são persistidos no Básico e no contrato pu
   await page.getByRole('option',{name:'Newsreader / Figtree',exact:true}).click()
   await expect.poll(async()=>(await projectOf(page)).config.branding.backgroundColor).toBe('#fafafa')
   await page.getByRole('button',{name:'Sua página',exact:true}).click()
-  await page.getByRole('button',{name:/Editar Uma nova forma/}).click()
+  await page.getByRole('button',{name:'Editar Coleção atual',exact:true}).click()
   await page.getByLabel('Título da seção',{exact:true}).fill('Uma loja com a sua identidade')
   await page.getByRole('button',{name:'Destino do botão',exact:true}).click()
   await page.getByLabel('Endereço do botão',{exact:true}).fill('https://example.test/colecao')
@@ -1161,13 +1165,13 @@ test('fase 1: reordenação por arraste e teclado preserva o rodapé de sistema'
   await page.addInitScript(({key,config})=>localStorage.setItem(key,JSON.stringify({version:1,mode:'template',config})),{key:makerProjectKey(userId),config})
   await enterMaker(page)
   await page.getByRole('button',{name:'Sua página',exact:true}).click()
-  await page.getByRole('button',{name:'Organizar seções',exact:true}).click()
+  await page.getByRole('button',{name:'Ordem das seções',exact:true}).click()
   const rows=page.locator('.component-layer-row')
   await rows.nth(1).focus()
   await rows.nth(1).press('Alt+ArrowDown')
   await expect.poll(async()=> (await projectOf(page)).config.components[2].type).toBe('hero')
-  await expect(rows.nth(2)).toContainText('Topo da loja')
-  await rows.filter({hasText:'Topo da loja'}).locator('.layer-grip').dragTo(rows.filter({hasText:'Faixa de aviso'}).locator('.layer-grip'))
+  await expect(rows.nth(2)).toContainText('Capa da loja')
+  await rows.filter({hasText:'Capa da loja'}).locator('.layer-grip').dragTo(rows.filter({hasText:'Faixa de aviso'}).locator('.layer-grip'))
   await expect.poll(async()=> (await projectOf(page)).config.components[0].type).toBe('hero')
   const footer=rows.filter({hasText:'Sistema'})
   await footer.getByRole('button').first().click()
@@ -1184,7 +1188,7 @@ test('fase 1: publicação depende do servidor e libera o link só após sucesso
   await publishStore(page)
   await expect(page.getByText('Não foi possível publicar a loja',{exact:true})).toBeVisible()
   expect((await projectOf(page)).config.settings.published).toBe(false)
-  await page.getByRole('button',{name:'Mais ferramentas',exact:true}).click()
+  await page.getByRole('button',{name:'Produtos e configurações',exact:true}).click()
   await expect(page.getByRole('link',{name:'Abrir loja publicada',exact:true})).toHaveCount(0)
   state.failPublish=false
   await publishStore(page)
@@ -1225,6 +1229,7 @@ test('fase 1: workspace acessível no computador e celular e contraste corrigív
 test('Pulso preserva o degradê do card mesmo em rascunho com ação lilás', async ({page},testInfo)=>{
   await mock(page,{basic:true})
   await page.goto('/#/')
+  await page.locator('.template-thumbnail[data-template="pulso"]').scrollIntoViewIfNeeded()
   const card=page.locator('.template-thumbnail .shop-template[data-store-template="pulso"] .motion-hero')
   const expected=await card.evaluate(node=>getComputedStyle(node).backgroundImage)
   expect(expected).toContain('linear-gradient')
@@ -1256,7 +1261,7 @@ test('Maker simples: marca, página e aparência sem ferramentas avançadas no c
   await enterMaker(page)
   await page.getByRole('button',{name:'Sua marca',exact:true}).click()
   await expect(page.getByRole('heading',{name:'Sua marca em toda a loja'})).toBeVisible()
-  await expect(page.getByRole('button',{name:'Categorias da prévia',exact:true})).toHaveCount(0)
+  await expect(page.getByRole('button',{name:'Editar categorias',exact:true})).toHaveCount(0)
   await expect(page.getByRole('button',{name:'Pulso',exact:true})).not.toBeVisible()
   await page.getByLabel('Nome da loja virtual',{exact:true}).fill('Minha marca real')
   await expect(page.locator('.visual-store-name')).toHaveText('Minha marca real')
@@ -1264,7 +1269,7 @@ test('Maker simples: marca, página e aparência sem ferramentas avançadas no c
   await page.getByRole('button',{name:'Editar minha página',exact:true}).click()
   await expect(page.getByRole('button',{name:'Adicionar seção',exact:true})).toBeDisabled()
   await expect(page.getByRole('button',{name:'Duplicar componente',exact:true})).not.toBeVisible()
-  await page.getByRole('combobox',{name:'Seção da página',exact:true}).click()
+  await page.getByRole('combobox',{name:'Seção que você está editando',exact:true}).click()
   const heroIndex=config.components.findIndex(section=>section.type==='hero')
   await page.getByRole('option').nth(heroIndex).click()
   await page.getByLabel('Título da seção',{exact:true}).fill('Sua próxima descoberta')
@@ -1396,7 +1401,7 @@ test('Maker: trocar visual pode ser desfeito e inserir aqui respeita a posição
   await expect(page.locator('.maker-canvas-surface .shop-template')).toHaveAttribute('data-store-template','linha')
   await page.getByRole('button',{name:'Refazer',exact:true}).click()
   await expect(page.locator('.maker-canvas-surface .shop-template')).toHaveAttribute('data-store-template','pulso')
-  await page.getByRole('button',{name:'Inserir seção antes de Topo da loja',exact:true}).click()
+  await page.getByRole('button',{name:'Inserir seção antes de Capa da loja',exact:true}).click()
   await page.getByRole('button',{name:'Inserir Imagem e texto',exact:true}).click()
   const sections=(await projectOf(page)).config.components as {type:string}[]
   expect(sections[sections.findIndex(section=>section.type==='hero')-1].type).toBe('editorial-banner')
@@ -1416,8 +1421,8 @@ test('Maker: histórico local restaura conteúdo sem restaurar metadados de publ
     localStorage.setItem('syndetis-maker-versions:'+userId+':store-maker',JSON.stringify([{id:'previous',savedAt:'2026-10-29T10:00:00Z',label:'Antes da edição',config:previous}]))
   },{key:makerProjectKey(userId),config,previous,userId})
   await enterMaker(page)
-  await page.getByRole('button',{name:'Mais ferramentas',exact:true}).click()
-  await page.getByRole('button',{name:'Histórico local',exact:true}).click()
+  await page.getByRole('button',{name:'Produtos e configurações',exact:true}).click()
+  await page.getByRole('button',{name:'Versões anteriores',exact:true}).click()
   await page.getByRole('button',{name:'Restaurar esta versão',exact:true}).click()
   expect((await projectOf(page)).config.name).toBe('Nome anterior')
   expect((await projectOf(page)).config.settings.publishedAt).toBe('2026-10-30T10:00:00Z')
@@ -1434,8 +1439,8 @@ test('Básico: histórico incompatível não altera rascunho nem histórico de d
     localStorage.setItem('syndetis-maker-versions:'+userId+':store-maker',JSON.stringify([{id:'previous',savedAt:'2026-10-29T10:00:00Z',label:'Visual antigo',config:previous},{id:'broken',savedAt:'invalid',label:'Inválida',config:{version:1,components:[]}}]))
   },{key:makerProjectKey(userId),config,previous,userId})
   await enterMaker(page)
-  await page.getByRole('button',{name:'Mais ferramentas',exact:true}).click()
-  await page.getByRole('button',{name:'Histórico local',exact:true}).click()
+  await page.getByRole('button',{name:'Produtos e configurações',exact:true}).click()
+  await page.getByRole('button',{name:'Versões anteriores',exact:true}).click()
   await expect(page.getByRole('button',{name:'Restaurar esta versão',exact:true})).toHaveCount(1)
   await page.getByRole('button',{name:'Restaurar esta versão',exact:true}).click()
   await expect(page.getByText('Adequação necessária',{exact:true})).toBeVisible()

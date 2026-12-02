@@ -66,7 +66,7 @@ interface HardwareButtonOwnProps extends EchoPressInterop {
   impact?: boolean;
   /** How full the cap is, 0–1. */
   fill?: number;
-  /** Holds the cap down from outside. */
+  /** The chosen option of a set: drawn as selected and exposed as `aria-pressed` (or keep the caller's `aria-current`). */
   held?: boolean;
 }
 
@@ -182,6 +182,8 @@ export const HardwareButton = forwardRef<HTMLButtonElement, HardwareButtonProps>
       "data-size": size,
       "data-icon-only": iconOnly || undefined,
       "data-engraved": engraved || undefined,
+      // `held` is the chosen option of a set (device, tab, category): drawn by CSS, announced below.
+      "data-held": held ? "" : undefined,
       "data-fill": filled === undefined ? undefined : "",
       style:
         filled === undefined
@@ -245,6 +247,8 @@ export const HardwareButton = forwardRef<HTMLButtonElement, HardwareButtonProps>
               data-loading={loading || undefined}
               disabled={off}
               aria-busy={loading || undefined}
+              // A held cap is a pressed toggle unless the caller names it the current page instead.
+              aria-pressed={held === undefined || "aria-current" in restProps ? undefined : held}
               {...passed}
               {...mergedHandlers}
             >

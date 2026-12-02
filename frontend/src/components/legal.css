@@ -43,6 +43,8 @@
 }
 .legal-body p,
 .legal-body li {
+  /* About 70 characters a line (ch is a digit, wider than the average letter, hence 58ch): the 46rem column held 110+. */
+  max-width: 58ch;
   line-height: 1.75;
   overflow-wrap: anywhere;
 }

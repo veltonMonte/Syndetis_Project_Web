@@ -6,8 +6,12 @@
 .visual-store-name,.visual-sync-status { font:var(--echo-type-caption); color:var(--echo-text-dim); }
 .visual-maker .maker-workspace-grid { grid-template-columns:minmax(280px,360px) minmax(0,1fr); gap:var(--echo-space-8); align-items:start; }
 .visual-maker .maker-tabs-bar { grid-column:1/-1; display:flex; flex-direction:row; flex-wrap:wrap; align-items:center; border:0; margin:0; padding:var(--echo-space-6) 0; }
-.visual-more-tools { flex-basis:100%; display:flex; flex-wrap:wrap; gap:var(--echo-space-6); align-items:center; padding:var(--echo-space-6); background:var(--echo-well); }
-.visual-more-tools p { margin:0; font:var(--echo-type-caption); }
+/* Three labelled groups instead of one row of nine look-alike buttons. */
+.visual-more-tools { flex-basis:100%; display:grid; grid-template-columns:repeat(auto-fit,minmax(16rem,1fr)); gap:var(--echo-space-8); padding:var(--echo-space-8); background:var(--echo-well); }
+.visual-tool-group { display:grid; align-content:start; gap:var(--echo-space-4); }
+.visual-maker .visual-tool-title { margin:0; font:600 15px/1.4 var(--echo-font-sans); }
+.visual-more-tools p { margin:0; font:var(--echo-type-caption); color:var(--echo-text-dim); }
+.visual-tool-actions { display:flex; flex-wrap:wrap; gap:var(--echo-space-4); margin-top:var(--echo-space-3); }
 .visual-maker .maker-sidebar { min-width:0; max-height:calc(100dvh - 210px); overflow:auto; padding:var(--echo-space-6); }
 .visual-inspector { min-width:0; display:grid; gap:var(--echo-space-8); margin-top:var(--echo-space-8); }
 .visual-maker h2,.visual-maker h3 { letter-spacing:normal; }
@@ -22,13 +26,13 @@
 .visual-maker .layer-actions { display:flex; flex-wrap:wrap; width:100%; gap:var(--echo-space-3); }
 .visual-maker .maker-sidebar { grid-column:1; grid-row:2; }
 .visual-preview-area { grid-column:2; grid-row:2; min-width:0; display:grid; gap:var(--echo-space-6); }
-.visual-device-switch { display:flex; gap:var(--echo-space-4); flex-wrap:wrap; justify-content:center; }
+.visual-device-switch { display:flex; gap:var(--echo-space-4); flex-wrap:wrap; }
 .visual-maker .maker-canvas-stage { min-width:0; position:static; background:var(--echo-well); border:1px solid var(--echo-cap-shadow); }
-.visual-canvas-toolbar { display:flex; align-items:center; justify-content:space-between; padding:var(--echo-space-8); border-bottom:1px solid var(--echo-cap-shadow); gap:var(--echo-space-6); }
+.visual-canvas-toolbar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; padding:var(--echo-space-6) var(--echo-space-8); gap:var(--echo-space-6); }
 .visual-canvas-scroll { padding:var(--echo-space-8); overflow:auto; max-height:calc(100dvh - 330px); min-height:420px; }
 .visual-canvas-size { margin-inline:auto; position:relative; }
 .visual-maker .maker-canvas-surface { box-sizing:content-box; margin:0; min-height:0; max-height:none; border:1px solid var(--echo-cap-shadow); overflow:hidden; }
-.visual-canvas-caption { padding:var(--echo-space-8); font:var(--echo-type-caption); color:var(--echo-text-dim); }
+.visual-maker .visual-canvas-caption { margin:0; padding:0 var(--echo-space-8) var(--echo-space-6); font:var(--echo-type-caption); color:var(--echo-text-dim); border-bottom:1px solid var(--echo-cap-shadow); }
 .visual-maker .maker-two-cols { grid-template-columns:1fr; }
 body:has(.visual-maker) > #root .header,body:has(.visual-maker) > #root .footer { display:none; }
 @media(max-width:760px) {
@@ -44,7 +48,10 @@ body:has(.visual-maker) > #root .header,body:has(.visual-maker) > #root .footer 
 .visual-maker .store-editor-text:hover { outline:1px dashed var(--echo-accent-ink); }
 .visual-maker .store-editor-text:focus { outline:2px solid var(--echo-accent-ink); }
 .visual-maker .shop-section { position:relative; }
-.maker-floating-tools { position:absolute; top:var(--echo-space-4); left:var(--echo-space-6); z-index:5; display:flex; flex-wrap:wrap; gap:var(--echo-space-4); align-items:center; visibility:hidden; padding:var(--echo-space-4); background:var(--echo-surface); color:var(--echo-text); border:1px solid var(--echo-cap-shadow); border-radius:var(--echo-radius-md); font:var(--echo-type-caption); }
+/* Top right beside the pencil (32px, 44px on touch), where store headlines rarely start, so the tools do not cover the text being edited. */
+.visual-maker .shop-section { --maker-pencil:32px; }
+@media (pointer: coarse) { .visual-maker .shop-section { --maker-pencil:44px; } }
+.maker-floating-tools { position:absolute; top:var(--echo-space-4); right:calc(var(--echo-space-4) * 2 + var(--maker-pencil)); z-index:5; display:flex; flex-wrap:wrap; gap:var(--echo-space-4); align-items:center; visibility:hidden; padding:var(--echo-space-4); background:var(--echo-surface); color:var(--echo-text); border:1px solid var(--echo-cap-shadow); border-radius:var(--echo-radius-md); font:var(--echo-type-caption); }
 .shop-section:hover > .maker-floating-tools,.shop-section:focus-within > .maker-floating-tools,.maker-floating-tools[data-visible] { visibility:visible; }
 .maker-block-name { font-weight:600; }
 .maker-canvas-drag { display:inline-flex; align-items:center; gap:var(--echo-space-3); padding:var(--echo-space-5); cursor:grab; }
@@ -63,7 +70,7 @@ body:has(.visual-maker) > #root .header,body:has(.visual-maker) > #root .footer 
 .maker-checklist li > span { font:var(--echo-type-caption); color:var(--echo-text-dim); }
 .maker-sync-problem { padding:var(--echo-space-6); background:var(--echo-well); border:1px solid var(--echo-cap-shadow); }
 .maker-review-list { display:grid; gap:var(--echo-space-6); padding-left:var(--echo-space-8); }
-@media(max-width:760px) { .maker-floating-tools { position:relative; top:auto; left:auto; margin:var(--echo-space-4); } .maker-block-options { grid-template-columns:1fr; } }
+@media(max-width:760px) { .maker-floating-tools { position:relative; top:auto; left:auto; right:auto; margin:var(--echo-space-4); margin-inline-end:calc(var(--echo-space-4) * 2 + var(--maker-pencil)); } .maker-block-options { grid-template-columns:1fr; } }
 
 .visual-maker .component-layer-row[data-drop-target] { border-block-start:2px solid var(--echo-accent-ink); }
 .visual-maker .store-editor-text { overflow-wrap:anywhere; max-width:100%; min-height:24px; }
@@ -74,3 +81,9 @@ body:has(.visual-maker) > #root .header,body:has(.visual-maker) > #root .footer 
 .shop-section[data-dragging] .maker-free-move { cursor:grabbing; }
 .visual-maker .shop-free-spacer { display:grid; place-items:center; outline:1px dashed var(--echo-text-dim); outline-offset:-4px; font:var(--echo-type-caption); color:var(--echo-text-dim); }
 .maker-block-sketch[data-kind="text"],.maker-block-sketch[data-kind="button"],.maker-block-sketch[data-kind="spacer"],.maker-block-sketch[data-kind="divider"],.maker-block-sketch[data-kind="countdown"] { grid-template-columns:1fr; }
+
+/* The inspector opens on the section picker: name and switch in one control. */
+.visual-maker .inspector-header { display:grid; gap:var(--echo-space-3); justify-content:stretch; }
+
+/* The checklist and the section panel are separate jobs: give the heading room above it. */
+.visual-maker .maker-sidebar > .maker-panel-section { margin-top:var(--echo-space-8); }

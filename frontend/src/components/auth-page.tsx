@@ -82,6 +82,7 @@ export function AuthPage({ mode, notice, onAuthenticated }: AuthPageProps) {
   const nameInput = useRef<HTMLInputElement>(null)
   const emailInput = useRef<HTMLInputElement>(null)
   const passwordInput = useRef<HTMLInputElement>(null)
+  const legalBox = useRef<HTMLButtonElement>(null)
   const [firstName, setFirstName] = useState('')
   const [storeName, setStoreName] = useState('')
   const [email, setEmail] = useState('')
@@ -185,6 +186,7 @@ export function AuthPage({ mode, notice, onAuthenticated }: AuthPageProps) {
       else if (nextErrors.document) documentInput.current?.focus()
       else if (nextErrors.email) emailInput.current?.focus()
       else if (nextErrors.password) passwordInput.current?.focus()
+      else if (nextErrors.legal) legalBox.current?.focus()
       return
     }
     setErrors({})
@@ -422,6 +424,7 @@ export function AuthPage({ mode, notice, onAuthenticated }: AuthPageProps) {
                   }}
                   error={errors.legal}
                   disabled={loading}
+                  boxRef={legalBox}
                 />
               )}
 

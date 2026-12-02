@@ -47,4 +47,29 @@ class LayoutValidatorTest {
         val valid = mapper.readTree("""{"schemaVersion":1,"theme":{"typeScale":"1.15","radius":"0.4","spacing":"16"},"sections":[{"type":"hero"}]}""")
         validator.validateAndSerialize(valid)
     }
+
+    @Test
+    fun `validates Maker free position, style, testimonials, countdown and footer order`() {
+        val valid = mapper.readTree(
+            """{"schemaVersion":1,"theme":{"primaryColor":"#0e3b43"},"sections":[
+                {"type":"banner","editorType":"countdown","title":"Semana","targetDate":"2026-12-20T12:00:00Z","position":{"desktop":{"x":18,"y":-24},"mobile":{"x":0,"y":12}},"style":{"width":64,"borderRadius":24,"shadow":"strong","zIndex":3,"backgroundColor":"#ffffff","align":"center"}},
+                {"type":"text","editorType":"testimonials","title":"Clientes","items":[{"quote":"Excelente acabamento.","author":"Marina"}]},
+                {"type":"footer","text":"Casa Brisa"}
+            ]}"""
+        )
+        assertTrue(validator.validateAndSerialize(valid).contains("Casa Brisa"))
+
+        val invalidCases = listOf(
+            """{"schemaVersion":1,"theme":{},"sections":[{"type":"footer"},{"type":"hero"}]}""",
+            """{"schemaVersion":1,"theme":{},"sections":[{"type":"hero"},{"type":"footer"},{"type":"footer"}]}""",
+            """{"schemaVersion":1,"theme":{},"sections":[{"type":"hero","position":{"desktop":{"x":250,"y":0}}}]}""",
+            """{"schemaVersion":1,"theme":{},"sections":[{"type":"hero","style":{"width":5}}]}""",
+            """{"schemaVersion":1,"theme":{},"sections":[{"type":"hero","style":{"css":"position:fixed"}}]}""",
+            """{"schemaVersion":1,"theme":{},"sections":[{"type":"text","items":[{"quote":"a","extra":"x"}]}]}""",
+            """{"schemaVersion":1,"theme":{},"sections":[{"type":"banner","targetDate":"amanha"}]}""",
+        )
+        invalidCases.forEach { raw ->
+            assertFailsWith<BusinessRuleException> { validator.validateAndSerialize(mapper.readTree(raw)) }
+        }
+    }
 }

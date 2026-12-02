@@ -196,8 +196,9 @@ Installed here: accordion, card, checkbox, field, hardware-button, layout, modal
 - Pedido do usuário: criar a loja deve ser fácil, com menos ferramentas simultâneas. A entrada recomenda templates e informa que a geração com IA ainda está em integração.
 - Após o assistente de segmento, visual e marca, o editor abre em Sua página. Sua marca reúne nome, apresentação, logo, cores, fontes e cantos. O canvas ocupa a outra coluna; não há um quarto painel de propriedades.
 - A capa é a seção selecionada inicialmente. Usar nomes cotidianos (Capa da loja, Imagem e texto), sem exigir conhecimento de hero, camadas ou CTA.
-- Organizar seções, enquadramento, composição com catálogo e aparência avançada começam recolhidos. Trocar visual permanece visível no cabeçalho. Ações estruturais aparecem somente para a seção selecionada e continuam sujeitas ao plano. No celular, tocar no lápis traz os controles de volta à tela.
-- Formulários operacionais legados continuam acessíveis em Mais ferramentas até a migração para Gerenciamento, sem criar rotas ou módulos fictícios. Rascunhos, publicação, modelos e dados existentes continuam nos contratos atuais.
+- Ordem das seções, enquadramento, composição com catálogo e aparência avançada começam recolhidos. Trocar visual permanece visível no cabeçalho. Ações estruturais aparecem somente para a seção selecionada e continuam sujeitas ao plano. No celular, tocar no lápis traz os controles de volta à tela.
+- Formulários operacionais legados continuam acessíveis em Produtos e configurações (em três grupos: Produtos da prévia, Sua loja, Salvamento) até a migração para Gerenciamento, sem criar rotas ou módulos fictícios. Rascunhos, publicação, modelos e dados existentes continuam nos contratos atuais.
+- Um controle por tarefa no painel: o seletor "Seção que você está editando" abre o inspetor e troca a seção; Ordem das seções fica abaixo dele, só para mover, ocultar e duplicar. "Adicionar seção aqui" aparece só acima e abaixo da seção selecionada. Dispositivo e zoom dividem uma única barra acima da página, com a dica de uso logo abaixo. As ferramentas da seção ficam no canto superior direito, ao lado do lápis, para não cobrir o título.
 
 
 ## Product — edição direta e recuperação
@@ -227,3 +228,13 @@ Installed here: accordion, card, checkbox, field, hardware-button, layout, modal
 ## Product — navbar
 
 - Decisão do usuário em 01/12/2026: a navbar é uma barra arredondada (cápsula) que flutua dentro da coluna da página, sem ocupar a largura inteira da janela. Ela fica fixa no topo ao rolar, com 12px de respiro acima; o espaço em volta deixa ver o conteúdo e não bloqueia cliques. Fundo translúcido com desfoque, linha fina e a sombra `--echo-shadow-tooltip`.
+
+## Product — cards de modelo
+
+- Revisão de 01/12/2026: as duas ações ficam numa linha só, abaixo da descrição. "Usar <modelo>" ocupa o espaço e "Pré-visualizar" fica ao lado, como botão discreto com ícone (o nome acessível continua "Pré-visualizar <modelo>"). A miniatura mantém a altura comum de 15rem e se dissolve na base em vez de cortar o texto da vitrine.
+- As miniaturas são montadas quando chegam perto da tela (600px antes) e não são desmontadas depois. Até lá, o quadro de 15rem fica vazio, sem deslocar a grade.
+
+## Product — face de destaque
+
+- Títulos de página (`h1`, `h2` sem classe) e alguns títulos editoriais da plataforma usam uma serifada contra a interface em Segoe UI. O Echo não tem papel de fonte de destaque, então o projeto define `--font-display` em `src/index.css` (Georgia, 'Times New Roman', serif). Não escreva o nome da fonte nas regras; use o token.
+- Os modelos de loja não leem esse token: cada loja tem as próprias fontes (`headingFont`/`bodyFont`).

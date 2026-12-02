@@ -16,7 +16,8 @@ function Reveal({ children, className = '' }: { children: ReactNode; className?:
   const ref = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const element = ref.current
-    if (!element) return
+    // Under reduced motion the content is simply there: no fade, no rise.
+    if (!element || matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const context = gsap.context(() => {
       gsap.set(element, { opacity: 0, y: 24, scale: 0.985 })
       gsap.to(element, {
@@ -104,17 +105,14 @@ export function PlansPage({ isAuthenticated }: PlansPageProps) {
                   <Card
                     variant={isMaker ? 'raised' : 'screen'}
                     size="lg"
-                    title={
-                      <div className="plans-card-title-row">
-                        <span className="plans-card-name">{plan.name}</span>
-                        {isMaker ? (
-                          <span className="plans-badge plans-badge-highlight">
-                            Mais completo
-                          </span>
-                        ) : (
-                          <span className="plans-badge">Início Rápido</span>
-                        )}
-                      </div>
+                    headingLevel={2}
+                    title={<span className="plans-card-name">{plan.name}</span>}
+                    action={
+                      isMaker ? (
+                        <span className="plans-badge plans-badge-highlight">Mais completo</span>
+                      ) : (
+                        <span className="plans-badge">Início Rápido</span>
+                      )
                     }
                     description={plan.description}
                     footer={

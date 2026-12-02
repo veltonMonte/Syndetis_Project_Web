@@ -51,7 +51,7 @@
       transparent 82%
     ),
     linear-gradient(to bottom, transparent 72%, var(--echo-surface) 100%),
-    url('/images/liquid-chrome-hd.jpg');
+    url('/images/liquid-chrome-hd.webp');
   background-size: cover;
   background-position: 70% 40%;
   background-repeat: no-repeat;
@@ -74,7 +74,7 @@
         transparent 100%
       ),
       linear-gradient(to bottom, transparent 72%, var(--echo-surface) 100%),
-      url('/images/liquid-chrome-hd.jpg');
+      url('/images/liquid-chrome-hd.webp');
   }
 }
 /* The template gallery's description sits under its title, on the veiled side of the photograph. */
@@ -94,7 +94,7 @@
         color-mix(in srgb, var(--echo-surface) 28%, transparent) 72%,
         var(--echo-surface) 100%
       ),
-      url('/images/liquid-chrome-hd.jpg');
+      url('/images/liquid-chrome-hd.webp');
     background-position: 60% 30%;
   }
 }

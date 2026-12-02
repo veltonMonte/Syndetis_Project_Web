@@ -44,11 +44,12 @@ const Check = () => (
   </svg>
 );
 
+// Syndetis speaks Portuguese only: the defaults and the announcements below are pt-BR (audit P2-12).
 export function ConfirmButton({
   children,
   onConfirm,
-  confirmLabel = "Delete",
-  cancelLabel = "Cancel",
+  confirmLabel = "Excluir",
+  cancelLabel = "Cancelar",
   confirmedLabel,
   confirmedFor = 2000,
   icon = <Bin />,
@@ -65,12 +66,12 @@ export function ConfirmButton({
 
   const cancel = () => {
     setAsking(false);
-    setStatus("Cancelled");
+    setStatus("Cancelado");
   };
   const confirm = () => {
     setAsking(false);
     onConfirm();
-    setStatus(confirmedLabel ?? "Done");
+    setStatus(confirmedLabel ?? "Concluído");
     if (!confirmedLabel) return;
     setConfirmed(true);
     clearTimeout(timer.current);
@@ -96,7 +97,7 @@ export function ConfirmButton({
             clearTimeout(timer.current);
             setConfirmed(false);
             setAsking(true);
-            setStatus(`Confirm ${confirmLabel.toLowerCase()}`);
+            setStatus(`${confirmLabel}? Confirme ou cancele.`);
           }}
         >
           {confirmed ? confirmedLabel : children}

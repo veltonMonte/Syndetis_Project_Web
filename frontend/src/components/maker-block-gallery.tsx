@@ -3,7 +3,7 @@ import { HardwareButton } from '@/components/echo/hardware-button'
 import { COMPONENT_LIBRARY, type ComponentVariant, type StoreComponentType } from '@/lib/maker'
 
 export const SECTION_NAMES: Record<StoreComponentType, string> = {
-  announcement: 'Faixa de aviso', hero: 'Topo da loja', categories: 'Categorias', products: 'Produtos',
+  announcement: 'Faixa de aviso', hero: 'Capa da loja', categories: 'Categorias', products: 'Produtos',
   'product-detail': 'Detalhes do produto', 'editorial-banner': 'Imagem e texto', benefits: 'Informações de compra',
   testimonials: 'Depoimentos', newsletter: 'Cadastro de e-mail', footer: 'Rodapé',
   text: 'Texto livre', image: 'Imagem', button: 'Botão', banner: 'Banner', spacer: 'Espaçador',

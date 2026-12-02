@@ -1,10 +1,7 @@
 import { HashRouter, Routes, Route } from 'react-router-dom'
-import { StorePage } from '@/pages/StorePage'
-import { OrderPage, OrdersPage } from '@/pages/OrdersPage'
-import { StoreOrdersPage } from '@/pages/StoreOrdersPage'
 import { TemplateCard } from '@/components/template-card'
 import { createMakerDraft } from '@/lib/maker-project'
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import {
   ArrowDown,
   ArrowUpRight,
@@ -29,13 +26,6 @@ import { useToast } from '@/components/echo/toast'
 import { MacbookPro } from '@/components/ui/macbook-pro'
 import { Iphone } from '@/components/ui/iphone'
 import { DeviceStorefront } from '@/components/device-storefront'
-import { AuthPage } from '@/components/auth-page'
-import { AppearanceSettings } from '@/components/appearance-settings'
-import { MakerEntry } from '@/components/maker-entry'
-import { StoreDashboard } from '@/components/store-dashboard'
-import { PlansPage } from '@/components/plans-page'
-import { LegalIndex, LegalPage } from '@/components/legal-page'
-import { LegalAcceptancePage } from '@/components/legal-acceptance'
 import { LEGAL_DOCUMENTS } from '@/lib/legal-documents'
 import { acceptLegalTerms, clearLegalIntent, fetchLegalStatus, hasLegalIntent } from '@/lib/legal-api'
 import { isLegalSlug, SYNDETIS_COMPANY } from '@/lib/legal-versions'
@@ -43,6 +33,25 @@ import { templateCollections, type LayoutConfig } from '@/lib/maker'
 import { logoutSession, readSession, type AuthSession } from '@/lib/api'
 import './App.css'
 import './components/ui/device-hardware.css'
+
+// Each route's screen loads when it is first visited: a buyer opening a store never downloads the Maker,
+// and a visitor on the home page never downloads the checkout.
+const StorePage = lazy(() => import('@/pages/StorePage').then(m => ({ default: m.StorePage })))
+const OrdersPage = lazy(() => import('@/pages/OrdersPage').then(m => ({ default: m.OrdersPage })))
+const OrderPage = lazy(() => import('@/pages/OrdersPage').then(m => ({ default: m.OrderPage })))
+const StoreOrdersPage = lazy(() => import('@/pages/StoreOrdersPage').then(m => ({ default: m.StoreOrdersPage })))
+const AuthPage = lazy(() => import('@/components/auth-page').then(m => ({ default: m.AuthPage })))
+const AppearanceSettings = lazy(() => import('@/components/appearance-settings').then(m => ({ default: m.AppearanceSettings })))
+const MakerEntry = lazy(() => import('@/components/maker-entry').then(m => ({ default: m.MakerEntry })))
+const StoreDashboard = lazy(() => import('@/components/store-dashboard').then(m => ({ default: m.StoreDashboard })))
+const PlansPage = lazy(() => import('@/components/plans-page').then(m => ({ default: m.PlansPage })))
+const LegalIndex = lazy(() => import('@/components/legal-page').then(m => ({ default: m.LegalIndex })))
+const LegalPage = lazy(() => import('@/components/legal-page').then(m => ({ default: m.LegalPage })))
+const LegalAcceptancePage = lazy(() => import('@/components/legal-acceptance').then(m => ({ default: m.LegalAcceptancePage })))
+
+function RouteLoading() {
+  return <p className="shell route-loading" role="status">Carregando…</p>
+}
 
 function Brand({ session }: { session?: AuthSession | null }) {
   return (
@@ -83,12 +92,12 @@ function Header({
                 <User size={13} />
                 <span>{session.user.firstName}</span>
               </a>
-              {/* The tab bar already leads to the Maker on small screens. */}
-              <span className="header-wide-only">
+              {/* The tab bar already leads to the Maker on small screens; inside the Maker the button would lead nowhere. */}
+              {!route.startsWith('/criar') && <span className="header-wide-only">
                 <HardwareButton href="#/criar" size="sm" variant="primary">
                   Abrir o Maker
                 </HardwareButton>
-              </span>
+              </span>}
               <HardwareButton
                 href="#/configuracoes"
                 size="sm"
@@ -502,7 +511,9 @@ export default function App() {
     if (!route.startsWith('/lojas/') && route !== '/pedidos' && !route.startsWith('/pedidos/'))
       document.title = `Syndetis — ${titles[route] || 'Página não encontrada'}`
     if (route === '/sobre/tutorial') {
-      document.getElementById('tutorial')?.scrollIntoView({ behavior: 'smooth' })
+      document.getElementById('tutorial')?.scrollIntoView({
+        behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+      })
     } else if (previousRoute.current !== null && previousRoute.current !== route) {
       document.getElementById('main')?.focus({ preventScroll: true })
     }
@@ -556,7 +567,7 @@ export default function App() {
   }
 
   const publicStoreRoute = route.startsWith('/lojas/') || route === '/pedidos' || route.startsWith('/pedidos/')
-  if (publicStoreRoute) return <HashRouter><Routes><Route path="/lojas/:slug" element={<StorePage />} /><Route path="/lojas/:slug/pedidos" element={<StoreOrdersPage />} /><Route path="/pedidos" element={<OrdersPage />} /><Route path="/pedidos/:orderId" element={<OrderPage />} /></Routes></HashRouter>
+  if (publicStoreRoute) return <Suspense fallback={<RouteLoading />}><HashRouter><Routes><Route path="/lojas/:slug" element={<StorePage />} /><Route path="/lojas/:slug/pedidos" element={<StoreOrdersPage />} /><Route path="/pedidos" element={<OrdersPage />} /><Route path="/pedidos/:orderId" element={<OrderPage />} /></Routes></HashRouter></Suspense>
 
   const legalSlug = route.startsWith('/legal/') ? route.slice('/legal/'.length) : ''
   const legalRoute = route === '/legal' || isLegalSlug(legalSlug)
@@ -576,15 +587,16 @@ export default function App() {
       >
         Pular para o conteúdo
       </a>
+      {/* Not keyed by route: it holds no state of its own, and remounting it rebuilt every button's lens on each page. */}
       <Header
-        key={`${route}-${session?.user.email || 'guest'}`}
         route={route}
         session={session}
         onLogout={handleLogout}
       />
-      {/* Outside the Header, which remounts on every route: the bar stays, so its marker can travel between tabs. */}
+      {/* The bar stays mounted across routes, so its marker can travel between tabs. */}
       <TabBar items={primaryNav(route, Boolean(session))} />
       <main id="main" tabIndex={-1}>
+        <Suspense fallback={<RouteLoading />}>
         {route === '/planos' ? (
           <PlansPage isAuthenticated={Boolean(session)} />
         ) : legalRoute ? (
@@ -636,6 +648,7 @@ export default function App() {
             <HardwareButton href="#/">Voltar ao início</HardwareButton>
           </section>
         )}
+        </Suspense>
       </main>
       <Footer session={session} />
     </>

@@ -24,11 +24,11 @@ export interface PaginationProps extends Omit<HTMLAttributes<HTMLElement>, "onCh
   onPageChange: (page: number) => void;
   /** Pages shown either side of the current one. Default 1. */
   siblings?: number;
-  /** Name for the nav landmark. Default "Pagination". */
+  /** Name for the nav landmark. Default "Paginação" (pt-BR in Syndetis). */
   label?: string;
-  /** Accessible name for the previous control. Default "Previous page". */
+  /** Accessible name for the previous control. Default "Página anterior". */
   previousLabel?: string;
-  /** Accessible name for the next control. Default "Next page". */
+  /** Accessible name for the next control. Default "Próxima página". */
   nextLabel?: string;
 }
 
@@ -37,9 +37,9 @@ export function Pagination({
   count,
   onPageChange,
   siblings = 1,
-  label = "Pagination",
-  previousLabel = "Previous page",
-  nextLabel = "Next page",
+  label = "Paginação",
+  previousLabel = "Página anterior",
+  nextLabel = "Próxima página",
   className,
   ...rest
 }: PaginationProps) {
@@ -74,7 +74,7 @@ export function Pagination({
               <Cap
                 className="echo-pagination__page"
                 onClick={() => onPageChange(slot)}
-                aria-label={`Page ${slot}`}
+                aria-label={`Página ${slot}`}
                 aria-current={slot === page ? "page" : undefined}
                 data-current={slot === page ? "" : undefined}
               >

@@ -3,7 +3,7 @@ import { accentInk } from '@/lib/maker'
 import { StoreAction } from '@/components/store-action'
 import { ShowcaseBase } from '@/components/showcase-bases'
 import type { CSSProperties, ReactNode } from 'react'
-import { Image as ImageIcon, Pause, Play, Zap } from 'lucide-react'
+import { Image as ImageIcon, Pause, Play } from 'lucide-react'
 import { HardwareButton } from '@/components/echo/hardware-button'
 import type { StoreComponent, StoreProduct, StoreTemplate } from '@/lib/maker'
 import './motion-storefront.css'
@@ -32,7 +32,7 @@ export function MotionMarquee({
             <div key={group} className="motion-marquee-group">
               {[0, 1, 2].map((item) => (
                 <span key={item}>
-                  <Zap size={14} />
+                  <i className="motion-marquee-dot" />
                   {text}
                 </span>
               ))}
@@ -66,6 +66,7 @@ export function MotionStorefrontHero({
   products,
   paused,
   userMotion,
+  isPublished = false,
   image,
 }: {
   section: StoreComponent
@@ -74,6 +75,7 @@ export function MotionStorefrontHero({
   products: StoreProduct[]
   paused: boolean
   userMotion: boolean
+  isPublished?: boolean
   image: (src?: string, alt?: string) => ReactNode
 }) {
   const palette = preset.cinematic!
@@ -84,6 +86,7 @@ export function MotionStorefrontHero({
         preset={preset}
         name={name}
         products={products}
+        isPublished={isPublished}
         image={image}
       />
     )
@@ -112,6 +115,7 @@ export function MotionStorefrontHero({
       data-image-mode={section.imagePresentation || 'photo'}
       data-user-motion={userMotion || undefined}
       data-paused={paused || undefined}
+      data-empty={(!section.imageUrl && !visibleProducts.length) || undefined}
       style={style}
     >
       <h3 className="motion-headline"><StoreEditorText section={section} field="title" /></h3>
@@ -119,7 +123,7 @@ export function MotionStorefrontHero({
         <div className="motion-scene motion-scene-artwork">
           {image(
             section.imageUrl,
-            section.imageAlt || 'Composição visual da sua marca',
+            section.imageAlt || name,
           )}
         </div>
       ) : visibleProducts.length ? (
@@ -137,24 +141,21 @@ export function MotionStorefrontHero({
             </div>
           ))}
         </div>
-      ) : (
+      ) : !isPublished ? (
         <div className="motion-empty">
-          <ImageIcon size={28} aria-hidden="true" />
+          <ImageIcon size={22} aria-hidden="true" />
           <p>
-            Escolha até três produtos com imagem ou adicione uma composição da
-            sua marca.
+            Espaço para foto de campanha ou até três produtos do catálogo.
           </p>
         </div>
-      )}
+      ) : null}
       <div className="motion-glass-card">
-        <strong>{name}</strong>
         {section.subtitle && <p><StoreEditorText section={section} field="subtitle" /></p>}
-        <div className="motion-actions">
-          {section.ctaText && (
+        {section.ctaText && (
+          <div className="motion-actions">
             <StoreAction section={section} className="motion-primary-action">{section.ctaText}</StoreAction>
-          )}
-          <span className="motion-secondary-action">Sobre</span>
-        </div>
+          </div>
+        )}
       </div>
     </div>
   )
