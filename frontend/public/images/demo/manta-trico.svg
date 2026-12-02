@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 920" role="img" aria-label="Manta de Tricô Aveia">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f5f0e8"/><stop offset="1" stop-color="#e7ddcf"/></linearGradient></defs>
+<rect width="920" height="920" fill="url(#bg)"/>
+<ellipse cx="460" cy="730" rx="250" ry="38" fill="#000" opacity=".12"/>
+<rect x="270" y="320" width="380" height="380" rx="36" fill="#d9c9b0"/><path d="M270 400h380M270 480h380M270 560h380M270 640h380" stroke="#8a7659" stroke-width="10" opacity=".22"/><path d="M290 700v40M330 700v40M370 700v40M410 700v40M450 700v40M490 700v40M530 700v40M570 700v40M610 700v40" stroke="#8a7659" stroke-width="10" stroke-linecap="round" opacity=".5"/><rect x="270" y="320" width="380" height="60" rx="30" fill="#efe5d6" opacity=".7"/>
+</svg>
