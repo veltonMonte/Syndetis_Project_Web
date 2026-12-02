@@ -212,9 +212,6 @@ function Home({
                 Entrar na minha conta
               </HardwareButton>
             )}
-            {isAuthenticated && <a className="text-link" href="#/modelos">
-              Explorar modelos <ArrowUpRight size={15} />
-            </a>}
           </div>
         </div>
         <Devices />
@@ -353,7 +350,6 @@ function Footer({ session }: { session: AuthSession | null }) {
         {session ? (
           <>
             <a href="#/criar">Sessão Maker</a>
-            <a href="#/modelos">Modelos</a>
             <a href="#/dashboard">Painel da loja</a>
             <a href="#/planos">Planos</a>
           </>
