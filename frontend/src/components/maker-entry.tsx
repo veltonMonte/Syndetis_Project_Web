@@ -226,13 +226,12 @@ function MakerDocument({
                 ? 'Crie sua loja com um modelo'
                 : 'Conte a ideia da sua loja'}
           </h1>
-          <p>
-            {screen === 'home'
-              ? 'Comece com uma ideia, uma página em branco ou um modelo. Depois, confira o resultado em Visualizar.'
-              : screen === 'templates'
-                ? 'Três passos: o que você vende, o visual e o nome. Nenhum modelo é aplicado antes da sua escolha e seu catálogo começa vazio.'
-                : 'Descreva sua marca, os produtos e o estilo que você imagina para a vitrine.'}
-          </p>
+          {/* The three option cards say what each path does; the heading needs no paragraph repeating them. */}
+          {screen !== 'home' && <p>
+            {screen === 'templates'
+              ? 'Nenhum modelo é aplicado antes da sua escolha.'
+              : 'Descreva sua marca, os produtos e o estilo que você imagina para a vitrine.'}
+          </p>}
         </header>
         <div className="maker-entry-context">
           <span className="maker-plan-label">Plano {paidMaker ? 'Maker' : 'Básico'}</span>
@@ -296,7 +295,7 @@ function MakerDocument({
                 onClick={paidMaker ? () => start('blank') : undefined}
                 footer={
                   paidMaker ? (
-                    <span className="maker-option-note">Página em branco, sem modelo aplicado</span>
+                    <span className="maker-option-note">Sem modelo aplicado</span>
                   ) : (
                     <HardwareButton disabled icon={<LockKeyhole size={15} />}>
                       Disponível no Maker

@@ -594,7 +594,7 @@ export function MakerStudio({
           </div>
           <div className="visual-tool-group" role="group" aria-labelledby={uid + '-tools-save'}>
             <h2 className="visual-tool-title" id={uid + '-tools-save'}>Salvamento</h2>
-            <p>O editor salva sozinho. Use estes atalhos para salvar já ou voltar a uma versão.</p>
+            <p>O editor salva sozinho.</p>
             <div className="visual-tool-actions">
           <HardwareButton size={controlSize} onClick={handleSaveDraft} loading={sync.phase === 'saving'}>Salvar agora</HardwareButton>
           <Modal title="Versões neste navegador" description="Até 10 cópias locais por conta e loja. Este histórico não é compartilhado entre dispositivos." trigger={<HardwareButton size={controlSize} icon={<History size={14}/>}>Versões anteriores</HardwareButton>}>
@@ -642,11 +642,8 @@ export function MakerStudio({
               <div className="maker-panel-head">
                 <div>
                   <h2>O que você quer editar?</h2>
-                  <p>
-                    {capabilities.structuralEditing
-                      ? 'Clique numa seção da prévia para ver as opções dela. Os textos também podem ser editados direto na página.'
-                      : 'Clique numa seção da prévia e altere os textos e imagens. Seu plano mantém a estrutura do modelo.'}
-                  </p>
+                  {/* How to select and edit is said once, under the device bar (maker-canvas.tsx). Here only the plan's limit. */}
+                  {!capabilities.structuralEditing && <p>Seu plano mantém a estrutura do modelo.</p>}
                 </div>
                 <HardwareButton
                   size={controlSize}

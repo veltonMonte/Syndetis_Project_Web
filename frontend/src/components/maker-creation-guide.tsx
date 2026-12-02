@@ -41,7 +41,7 @@ export function MakerCreationGuide({ initialName, intent, onFinish, onExit }: { 
     <div><HardwareButton variant="ghost" icon={<ArrowLeft size={16} />} onClick={()=>step===1 ? onExit() : setStep(step-1)}>{step===1 ? 'Voltar às opções' : step===2 ? 'Voltar ao segmento' : 'Voltar aos visuais'}</HardwareButton></div>
     <ol className="maker-guide-steps" aria-label="Etapas de criação">{['O que você vende','Escolha um visual','Nome e logo'].map((label,index)=><li key={label} aria-current={step===index+1 ? 'step' : undefined}><span>{index+1}</span>{label}</li>)}</ol>
     {step===1 && <Stack gap={8}>
-      <h2>O que você vende?</h2><p>O segmento ajuda a preparar os textos. Você pode usar qualquer visual e mudar o conteúdo depois.</p>
+      <h2>O que você vende?</h2><p>O segmento ajuda a preparar os textos. Qualquer visual serve, e tudo muda depois.</p>
       <Select aria-label="Segmento da loja" value={segment} options={SEGMENTS} onValueChange={value=>{if(value)setSegment(value)}}/>
       <p>Os exemplos aparecem somente na prévia. Seu catálogo real começa vazio.</p>
       <HardwareButton variant="primary" onClick={()=>setStep(2)}>Escolher visual</HardwareButton>
