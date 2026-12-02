@@ -64,6 +64,21 @@ describe('Gateway HTTP e validação RS256', () => {
     const confirm = await fetch(`${base}/api/auth/me/document`, { method: 'POST', headers: { Authorization: `Bearer ${await token({ role: 'SELLER' })}` } });
     assert.equal(confirm.status, 200); assert.equal((await confirm.json()).path, '/api/auth/me/document');
   });
+  it('encaminha uploads de imagem da loja ao hub somente com token e só nas três rotas de mídia', async () => {
+    const media = '/api/integrations/media/stores/7b3cda7a-33f4-4f64-8eef-664b187d6ca5/uploads';
+    assert.equal((await fetch(`${base}${media}`, { method: 'POST' })).status, 401);
+    const auth = { Authorization: `Bearer ${await token({ role: 'SELLER' })}` };
+    const created = await fetch(`${base}${media}`, { method: 'POST', headers: { ...auth, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ contentType: 'image/png', bytes: 10 }) });
+    assert.equal(created.status, 200);
+    const forwarded = await created.json();
+    assert.equal(forwarded.path, '/media/stores/7b3cda7a-33f4-4f64-8eef-664b187d6ca5/uploads'); assert.match(forwarded.headers.authorization, /^Bearer /);
+    assert.equal((await (await fetch(`${base}${media}/4d28c395-3c72-43a0-b9c7-4ea0a621e388/finalize`, { method: 'POST', headers: auth })).json()).path,
+      '/media/stores/7b3cda7a-33f4-4f64-8eef-664b187d6ca5/uploads/4d28c395-3c72-43a0-b9c7-4ea0a621e388/finalize');
+    assert.equal((await (await fetch(`${base}${media}/4d28c395-3c72-43a0-b9c7-4ea0a621e388`, { headers: auth })).json()).path, '/media/stores/7b3cda7a-33f4-4f64-8eef-664b187d6ca5/uploads/4d28c395-3c72-43a0-b9c7-4ea0a621e388');
+    assert.equal((await fetch(`${base}${media}/4d28c395-3c72-43a0-b9c7-4ea0a621e388`, { method: 'DELETE', headers: auth })).status, 404);
+    assert.equal((await fetch(`${base}/api/integrations/media/stores/loja/uploads`, { method: 'POST', headers: auth })).status, 404);
+  });
   it('lista logins sociais e devolve o Mercado Pago ao core sem token', async () => {
     assert.equal((await (await fetch(`${base}/api/auth/providers`)).json()).path, '/api/auth/providers');
     assert.equal((await (await fetch(`${base}/api/auth/legal`)).json()).path, '/api/auth/legal');

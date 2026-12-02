@@ -13,6 +13,7 @@ import { WhatsAppModule } from './modules/whatsapp/whatsapp.module.js';
 import { PaymentsModule } from './modules/payments/payments.module.js';
 import { BillingModule } from './modules/billing/billing.module.js';
 import { ReceitaModule } from './modules/receita/receita.module.js';
+import { MediaModule } from './modules/media/media.module.js';
 
 @Module({
   imports: [
@@ -34,6 +35,7 @@ import { ReceitaModule } from './modules/receita/receita.module.js';
     PaymentsModule,
     BillingModule,
     ReceitaModule,
+    MediaModule,
   ],
   controllers: [HealthController],
 })

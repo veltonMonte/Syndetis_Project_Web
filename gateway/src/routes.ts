@@ -39,6 +39,13 @@ export function resolveRoute(method: string, path: string): Route | undefined {
   if (method === 'POST' && path === '/api/integrations/shipping/quotes') {
     return { upstream: 'integrations', authenticated: true, prefix: '/api/integrations' };
   }
+  // Store images (integration-hub media module): reserve an upload, finalize it, read its state. The seller's own
+  // token goes through; the hub then confirms with the core that the store is theirs. The bytes never pass here:
+  // the browser PUTs them straight to the signed storage URL.
+  if ((method === 'POST' && /^\/api\/integrations\/media\/stores\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/uploads(\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/finalize)?$/i.test(path)) ||
+      (method === 'GET' && /^\/api\/integrations\/media\/stores\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/uploads\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(path))) {
+    return { upstream: 'integrations', authenticated: true, prefix: '/api/integrations' };
+  }
   if (method === 'POST' && /^\/api\/integrations\/webhooks\/[a-z0-9-]+$/.test(path)) {
     return { upstream: 'integrations', authenticated: false, prefix: '/api/integrations' };
   }
