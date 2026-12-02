@@ -98,6 +98,20 @@
     background-position: 60% 30%;
   }
 }
+/* Centered heroes on a phone: their copy runs to the bottom of the block, so the veil holds until the copy ends. */
+@media (max-width: 900px) {
+  :root .shell:is(.about-hero, .plans-hero)::before {
+    background-image:
+      linear-gradient(
+        to bottom,
+        color-mix(in srgb, var(--echo-surface) 84%, transparent) 0%,
+        color-mix(in srgb, var(--echo-surface) 93%, transparent) 60%,
+        color-mix(in srgb, var(--echo-surface) 96%, transparent) 88%,
+        var(--echo-surface) 100%
+      ),
+      url('/images/liquid-chrome-hd.webp');
+  }
+}
 .appearance-option {
   display: inline-flex;
   align-items: center;
