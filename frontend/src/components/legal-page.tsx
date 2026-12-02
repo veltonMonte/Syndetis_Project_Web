@@ -17,7 +17,6 @@ export function LegalPage({ slug }: { slug: LegalSlug }) {
       </nav>
       <article className="legal-article" aria-labelledby="legal-title">
         <header>
-          <span className="eyebrow">Documentos legais</span>
           <h1 id="legal-title">{documentTitle(document.source) || document.title}</h1>
         </header>
         <LegalDocumentBody source={document.source} />
@@ -31,7 +30,6 @@ export function LegalIndex() {
   return (
     <section className="shell legal-page">
       <header className="legal-index-heading">
-        <span className="eyebrow">Documentos legais</span>
         <h1>Termos, privacidade e regras da Syndetis</h1>
         <p>
           Os textos que valem entre a Syndetis, os lojistas e os compradores. A Syndetis está em fase de testes: nada
