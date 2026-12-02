@@ -37,7 +37,6 @@ export function StoreCatalog({storeId}:{storeId:string}) {
   const refresh=()=>{products.reload();inventory.reload()}
   return <Stack gap={9}>
     <h2>Produtos e estoque</h2>
-    <p>Gerencie os produtos à venda e as unidades disponíveis para pedidos.</p>
     <Stack direction="row" gap={6}>
       <HardwareButton variant="primary" disabled={showProductForm && !editing} onClick={()=>{setForm(empty);setEditing(null);setShowProductForm(true)}}>Novo produto</HardwareButton>
       <HardwareButton variant="ghost" href="#/criar">Voltar ao Maker</HardwareButton>

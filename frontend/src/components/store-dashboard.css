@@ -160,24 +160,14 @@
   display: grid;
   align-content: center;
   gap: var(--echo-space-6);
-  min-block-size: 11rem;
+  min-block-size: 8rem;
   max-inline-size: 35rem;
-}
-.store-dashboard .store-plans-kicker {
-  color: var(--echo-text);
-  font: var(--echo-type-caption);
-  font-weight: 600;
 }
 .store-plans-hero h2 {
   font-size: clamp(2.25rem, 5vw, 4rem);
   line-height: 1;
   letter-spacing: -.04em;
   text-wrap: balance;
-}
-.store-dashboard .store-plans-hero > p:last-child {
-  max-inline-size: 35ch;
-  font: var(--echo-type-body);
-  text-wrap: pretty;
 }
 .store-plan-grid {
   display: grid;
@@ -189,13 +179,6 @@
 }
 .store-plan-option {
   min-inline-size: 0;
-}
-.store-plan-option > .echo-card {
-  background: var(--echo-surface);
-  border-block-start: var(--echo-space-1) solid var(--echo-cap-highlight);
-}
-.store-plan-option[data-current] > .echo-card {
-  border-color: var(--echo-accent-ink);
 }
 .store-plan-name {
   display: inline-flex;
@@ -256,9 +239,6 @@
   .store-plans-showcase::before {
     mask-image: radial-gradient(ellipse 70% 55% at 100% 0%, var(--echo-seam), transparent);
     opacity: .55;
-  }
-  .store-plan-option .echo-card__header {
-    flex-wrap: wrap;
   }
 }
 .store-dashboard .orders-panel-head {

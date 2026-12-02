@@ -608,9 +608,7 @@ function Plan({ store }: { store: Store }) {
     <Stack gap={10}>
       <section className="store-plans-showcase" aria-labelledby="store-plans-title">
         <header className="store-plans-hero">
-          <p className="store-plans-kicker">Planos Syndetis</p>
           <h2 id="store-plans-title">Planos para sua loja</h2>
-          <p>Compare a capacidade do catálogo e as opções de edição antes de escolher um plano.</p>
         </header>
         {catalog.loading ? (
           <Skeleton lines={4} label="Carregando planos" />
@@ -631,7 +629,7 @@ function Plan({ store }: { store: Store }) {
                 plan.aiDailyRequestLimit > 0 ? `${plan.aiDailyRequestLimit} solicitações de IA por dia para layout e imagens` : 'Sem franquia de IA',
               ]
               return <li key={plan.id} className="store-plan-option" data-current={current || undefined}>
-                <Card size="lg" title={<span className="store-plan-name"><Icon size={20} aria-hidden="true" />{plan.name}</span>}
+                <Card size="lg" variant={current ? 'raised' : 'screen'} title={<span className="store-plan-name"><Icon size={20} aria-hidden="true" />{plan.name}</span>}
                   description={plan.structuralEditing ? 'Mais controle sobre a estrutura da vitrine.' : 'Personalização dentro da estrutura do template.'}
                   action={subscribed ? <span className="store-plan-badge">{current ? 'Plano atual' : 'Sua assinatura'}</span> : undefined}>
                   <p className="store-plan-price"><strong>{money(plan.priceInCents / 100)}</strong> <span>por mês</span></p>
@@ -825,7 +823,6 @@ function Account({ session, store }: { session: AuthSession; store?: Store }) {
             </dd>
           </div>
         </dl>
-        <p>Para sair deste dispositivo, use “Encerrar sessão” no menu superior.</p>
       </Card>
       <AppearanceSettings />
     </Stack>
