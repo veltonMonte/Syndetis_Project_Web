@@ -215,6 +215,16 @@ h1 em, h2 em { color: color-mix(in srgb, var(--echo-accent-ink) 45%, var(--echo-
 }
 .auth-divider::before, .auth-divider::after { content: ''; flex: 1; height: 1px; background: var(--echo-cap); }
 .auth-submit-row { margin-top: var(--echo-space-4); }
+/* Lives with the auth page (it was in the dashboard's CSS, which the sign-in screen never loads). */
+.auth-notice {
+  font: var(--echo-type-body-sm);
+  color: var(--echo-text);
+  padding: var(--echo-space-8);
+  background: var(--echo-well);
+  border: 1px solid var(--echo-cap-highlight);
+  border-radius: var(--echo-radius-md);
+  margin-bottom: var(--echo-space-8);
+}
 .auth-card-footer {
   margin-top: var(--echo-space-8); padding-top: var(--echo-space-6);
   border-top: 1px solid var(--echo-cap); text-align: center;

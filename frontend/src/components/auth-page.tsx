@@ -142,6 +142,12 @@ export function AuthPage({ mode, notice, onAuthenticated }: AuthPageProps) {
   }, [mode, onAuthenticated, toast])
 
   function handleOAuth(provider: OAuthProvider) {
+    // Mercado Pago's button is always shown (product decision); until the auth-service offers that login, pressing it
+    // says so here instead of opening an error page.
+    if (!providers?.includes(provider)) {
+      setFormError('O login com Mercado Pago ainda não está ativo. Entre com seu e-mail ou com outra conta.')
+      return
+    }
     // Creating an account with Mercado Pago, Google or GitHub accepts the same texts as the form below.
     if (mode === 'register') {
       if (!acceptedLegal) {
@@ -295,9 +301,9 @@ export function AuthPage({ mode, notice, onAuthenticated }: AuthPageProps) {
             <h2>{isRegister ? 'Começar na Syndetis' : 'Entrar na sua conta'}</h2>
           </div>
 
-          {providers && providers.length > 0 && <>
+          {providers && <>
           <div className="oauth-buttons-grid">
-            {providers.includes('mercadopago') && <div className="oauth-button-wide"><HardwareButton
+            <div className="oauth-button-wide"><HardwareButton
               size="md"
               fullWidth
               icon={<Wallet size={16} />}
@@ -306,7 +312,7 @@ export function AuthPage({ mode, notice, onAuthenticated }: AuthPageProps) {
               onClick={() => handleOAuth('mercadopago')}
             >
               Continuar com Mercado Pago
-            </HardwareButton></div>}
+            </HardwareButton></div>
             {providers.includes('github') && <HardwareButton
               size="md"
               fullWidth

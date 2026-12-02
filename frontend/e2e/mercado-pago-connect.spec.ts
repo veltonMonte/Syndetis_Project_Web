@@ -82,11 +82,13 @@ test('login mostra só os logins sociais configurados', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Continuar com GitHub' })).toHaveCount(0)
 })
 
-test('sem logins sociais configurados, o login não mostra botões que levariam a erro', async ({ page }) => {
+test('sem logins sociais configurados, só o Mercado Pago aparece e avisa que ainda não está ativo', async ({ page }) => {
   await api(page, [])
-  await page.goto('/#/cadastro')
-  await expect(page.getByLabel('Seu nome', { exact: true })).toBeVisible()
-  await expect(page.getByRole('button', { name: /Continuar com/ })).toHaveCount(0)
+  await page.goto('/#/entrar')
+  await expect(page.getByRole('button', { name: /Continuar com/ })).toHaveText(['Continuar com Mercado Pago'])
+  await page.getByRole('button', { name: 'Continuar com Mercado Pago' }).click()
+  await expect(page.getByRole('alert').filter({ hasText: 'O login com Mercado Pago ainda não está ativo' })).toBeVisible()
+  await expect(page).toHaveURL(/#\/entrar$/)
 })
 
 test('login e cadastro oferecem entrar com Mercado Pago quando o perfil está ativo', async ({ page }) => {
