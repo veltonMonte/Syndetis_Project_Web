@@ -28,7 +28,7 @@ Antes de habilitar:
 1. Bucket privado; identidade do hub com Get/Put/DeleteObject. Nenhum acesso público a `stores/`. CDN/leitura pública restrita a `processed/`, sem permissão de escrita pública. Não torne o bucket inteiro público.
 2. CORS do bucket para a origem exata do frontend, PUT e Content-Type, Content-Length quando exigido pelo cliente; expor somente cabeçalhos necessários. A API de assinatura não cria bucket ou política automaticamente.
 3. Lifecycle de expiração do prefixo `stores/` após um dia, inclusive versões não correntes se versionamento estiver ativo: clientes podem repetir o PUT até o prazo expirar e processos podem falhar antes do delete. O caminho feliz apaga o original; falhas de remoção são registradas sem revogar um resultado já READY. Configurar monitoramento desses avisos e limpeza de gerações órfãs de processamento interrompido. Não expirar automaticamente resultados READY.
-4. Rotas e limite de criação/finalização no gateway; ConfigMap/Secret no Kubernetes. Fora da área do agente, detalhado em `docs/agentes/sol-pendencias.md`.
+4. Gateway: as três rotas (`POST /api/integrations/media/stores/{id}/uploads`, `POST .../{upload}/finalize`, `GET .../{upload}`) exigem JWT e são encaminhadas sem o prefixo `/api/integrations`; criação e finalização têm limite próprio, `MEDIA_RATE_LIMIT` (60 por minuto). Falta incluir as variáveis de mídia em ConfigMap/Secret no Kubernetes.
 
 ## Testes sem provedor real
 

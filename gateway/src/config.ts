@@ -13,6 +13,7 @@ export interface GatewayConfig {
   proxyTimeoutMs: number;
   publicReadRateLimit: number;
   shippingRateLimit: number;
+  mediaRateLimit: number;
   webhookRateLimit: number;
   authRateLimit: number;
   orderLookupRateLimit: number;
@@ -47,6 +48,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): GatewayConfig 
     proxyTimeoutMs: integer(env.PROXY_TIMEOUT_MS, 15000, 100, 60000),
     publicReadRateLimit: integer(env.PUBLIC_READ_RATE_LIMIT, 300, 1, 1000000),
     shippingRateLimit: integer(env.SHIPPING_RATE_LIMIT, 20, 1, 1000000),
+    // Each image is two POSTs (reserve, finalize), plus retries while the hub's queue is busy.
+    mediaRateLimit: integer(env.MEDIA_RATE_LIMIT, 60, 1, 1000000),
     webhookRateLimit: integer(env.WEBHOOK_RATE_LIMIT, 600, 1, 1000000),
     authRateLimit: integer(env.AUTH_RATE_LIMIT, 30, 1, 10000),
     // A purchase code works like a password for the order pipeline: guessing must stay impractical.
