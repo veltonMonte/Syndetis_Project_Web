@@ -9,6 +9,7 @@ import {
   Layers3,
   Store,
   User,
+  Wallet,
 } from 'lucide-react'
 import { HardwareButton } from '@/components/echo/hardware-button'
 import { MerchantDocumentFields } from '@/components/merchant-document-fields'
@@ -28,6 +29,7 @@ import {
   fetchOAuthProviders,
   startOAuthRedirect,
   type AuthSession,
+  type OAuthProvider,
 } from '@/lib/api'
 
 function GithubIcon() {
@@ -92,9 +94,9 @@ export function AuthPage({ mode, notice, onAuthenticated }: AuthPageProps) {
   const [showPassword, setShowPassword] = useState(false)
   const [acceptedLegal, setAcceptedLegal] = useState(false)
   const [loading, setLoading] = useState(false)
-  const [oauthLoading, setOauthLoading] = useState<'github' | 'google' | null>(null)
+  const [oauthLoading, setOauthLoading] = useState<OAuthProvider | null>(null)
   // Only the social logins this deployment configured; null while asking.
-  const [providers, setProviders] = useState<('github' | 'google')[] | null>(null)
+  const [providers, setProviders] = useState<OAuthProvider[] | null>(null)
   useEffect(() => {
     if (mode === 'callback') return
     let alive = true
@@ -139,8 +141,8 @@ export function AuthPage({ mode, notice, onAuthenticated }: AuthPageProps) {
       })
   }, [mode, onAuthenticated, toast])
 
-  function handleOAuth(provider: 'github' | 'google') {
-    // Creating an account with Google or GitHub accepts the same texts as the form below.
+  function handleOAuth(provider: OAuthProvider) {
+    // Creating an account with Mercado Pago, Google or GitHub accepts the same texts as the form below.
     if (mode === 'register') {
       if (!acceptedLegal) {
         setErrors(current => ({ ...current, legal: LEGAL_CONSENT_REQUIRED }))
@@ -295,6 +297,16 @@ export function AuthPage({ mode, notice, onAuthenticated }: AuthPageProps) {
 
           {providers && providers.length > 0 && <>
           <div className="oauth-buttons-grid">
+            {providers.includes('mercadopago') && <div className="oauth-button-wide"><HardwareButton
+              size="md"
+              fullWidth
+              icon={<Wallet size={16} />}
+              loading={oauthLoading === 'mercadopago'}
+              disabled={loading || oauthLoading !== null}
+              onClick={() => handleOAuth('mercadopago')}
+            >
+              Continuar com Mercado Pago
+            </HardwareButton></div>}
             {providers.includes('github') && <HardwareButton
               size="md"
               fullWidth

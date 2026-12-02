@@ -5,6 +5,7 @@ import {
   Layers3,
   RefreshCw,
   Truck,
+  Wallet,
   Wand2,
 } from 'lucide-react'
 import { StoreCatalog } from '@/components/store-catalog'
@@ -220,6 +221,8 @@ function StoreWorkspace({ store, session, selector, tab, setTab }: {
   setTab: (tab: WorkspaceTab) => void
 }) {
   const storefront = useResource<PublicStore>(store.status === 'ACTIVE' ? '/public/stores/' + encodeURIComponent(store.slug) : null)
+  // Without a connected Mercado Pago account the store can't get paid: the header says so until it is connected.
+  const payments = useResource<{ available: boolean; connected: boolean }>(`/stores/${store.id}/payments/mercadopago`)
 
   return (
     <Stack gap={10}>
@@ -249,6 +252,11 @@ function StoreWorkspace({ store, session, selector, tab, setTab }: {
                 Publicar no Maker <ArrowUpRight size={16} aria-hidden="true" />
               </a>
             ) : null}
+            {payments.data?.available && !payments.data.connected && tab !== 'payments' && (
+              <HardwareButton size="sm" variant="ghost" icon={<Wallet size={15} />} onClick={() => setTab('payments')}>
+                Receber pelo Mercado Pago
+              </HardwareButton>
+            )}
             {store.ownerVerified ? (
               <VerifiedBadge size="sm" />
             ) : (
