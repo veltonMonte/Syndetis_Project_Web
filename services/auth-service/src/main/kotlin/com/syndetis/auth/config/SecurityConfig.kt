@@ -3,6 +3,7 @@ package com.syndetis.auth.config
 import com.syndetis.auth.security.GitHubOAuth2UserService
 import com.syndetis.auth.security.OAuthLoginFailureHandler
 import com.syndetis.auth.security.OAuthLoginSuccessHandler
+import com.syndetis.auth.security.oauthAuthorizationRequests
 import org.springframework.beans.factory.ObjectProvider
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
@@ -41,6 +42,7 @@ class SecurityConfig(
             }
         if (registrations.ifAvailable != null) {
             http.oauth2Login { oauth ->
+                oauth.authorizationEndpoint { it.authorizationRequestResolver(oauthAuthorizationRequests(registrations.getObject())) }
                 oauth.userInfoEndpoint { it.userService(githubUsers.getObject()) }
                 oauth.successHandler(oauthSuccess.getObject())
                 oauth.failureHandler(oauthFailure.getObject())
@@ -48,4 +50,5 @@ class SecurityConfig(
         }
         return http.build()
     }
+
 }

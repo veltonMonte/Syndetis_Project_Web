@@ -64,6 +64,13 @@ describe('Gateway HTTP e validação RS256', () => {
     const confirm = await fetch(`${base}/api/auth/me/document`, { method: 'POST', headers: { Authorization: `Bearer ${await token({ role: 'SELLER' })}` } });
     assert.equal(confirm.status, 200); assert.equal((await confirm.json()).path, '/api/auth/me/document');
   });
+  it('encaminha o login social do Mercado Pago ao auth e recusa provedores desconhecidos', async () => {
+    const start = await fetch(`${base}/oauth2/authorization/mercadopago`, { redirect: 'manual' });
+    assert.equal((await start.json()).path, '/oauth2/authorization/mercadopago');
+    const back = await fetch(`${base}/login/oauth2/code/mercadopago?code=TG-1&state=abc`, { redirect: 'manual' });
+    assert.equal((await back.json()).path, '/login/oauth2/code/mercadopago?code=TG-1&state=abc');
+    assert.equal((await fetch(`${base}/oauth2/authorization/facebook`, { redirect: 'manual' })).status, 404);
+  });
   it('lista logins sociais e devolve o Mercado Pago ao core sem token', async () => {
     assert.equal((await (await fetch(`${base}/api/auth/providers`)).json()).path, '/api/auth/providers');
     assert.equal((await (await fetch(`${base}/api/auth/legal`)).json()).path, '/api/auth/legal');

@@ -20,7 +20,7 @@ class OAuthIdentityService(
 ) {
     @Transactional
     fun resolve(provider: String, principal: OAuth2User): UUID {
-        if (provider !in setOf("google", "github")) throw BadCredentialsException("Provedor não permitido")
+        if (provider !in setOf("google", "github", "mercadopago")) throw BadCredentialsException("Provedor não permitido")
         val subject = when (provider) {
             "google" -> (principal as? OidcUser)?.subject
             else -> principal.attributes["id"]?.toString()
@@ -30,6 +30,8 @@ class OAuthIdentityService(
 
         val email = when (provider) {
             "google" -> (principal as OidcUser).takeIf { it.emailVerified == true }?.email
+            // Mercado Pago confirms the e-mail when the account is opened; /users/me returns it as "email".
+            "mercadopago" -> principal.attributes["email"] as? String
             else -> principal.attributes["verified_email"] as? String
         }?.trim()?.lowercase(Locale.ROOT)?.takeIf { it.isNotBlank() }
             ?: throw BadCredentialsException("E-mail verificado obrigatório")
@@ -38,9 +40,10 @@ class OAuthIdentityService(
         if (users.findByEmailIgnoreCase(email) != null) {
             throw BadCredentialsException("Conta já existente para este e-mail")
         }
-        val name = (principal.attributes["name"] as? String)
-            ?.trim()?.takeIf { it.isNotBlank() } ?: email.substringBefore('@')
-        // Google/GitHub sign-in only exists on the Syndetis site, whose accounts are merchants.
+        val name = listOf("name", "first_name", "nickname")
+            .firstNotNullOfOrNull { (principal.attributes[it] as? String)?.trim()?.takeIf(String::isNotBlank) }
+            ?: email.substringBefore('@')
+        // Social sign-in (Google, GitHub, Mercado Pago) only exists on the Syndetis site, whose accounts are merchants.
         val user = users.saveAndFlush(User(firstName = name.take(255), email = email, password = null, role = Role.SELLER))
         accounts.saveAndFlush(OAuthAccount(userId = requireNotNull(user.id), provider = provider, providerSubject = subject))
         return requireNotNull(user.id)
