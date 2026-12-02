@@ -255,3 +255,11 @@ Installed here: accordion, card, checkbox, field, file-upload, hardware-button, 
 - Pedido do usuário: nenhuma tela pede o endereço (URL) de uma imagem. Logo (guia de criação e Sua marca), imagem de destaque das seções e foto do produto no catálogo usam `ImageUpload` (`src/components/image-upload.tsx`), sobre o `FileUpload` do Echo: o arquivo é escolhido ou solto na bandeja, a imagem atual aparece abaixo com "Remover imagem" (ConfirmButton). O "Endereço do botão" continua sendo um link, não uma imagem.
 - O envio segue o contrato do módulo de mídia do integration-hub (`/api/integrations/media/stores/{id}/uploads`, PUT assinado e `finalize`), em `src/lib/media.ts`. JPG, PNG ou WebP até 8 MB; o hub devolve a URL pública em WebP, que é o que o layout e o catálogo guardam. Sem loja criada, a bandeja fica desativada e diz por quê.
 - Os textos do `FileUpload` foram traduzidos para o português no próprio componente.
+
+## Product — templates minimalistas e paridade galeria/editor (02/12/2026)
+
+- Pedido do usuário: depois do login, "Modelos" sai da navegação (menu, barra do celular, rodapé e herói da Home). Logado, os modelos ficam dentro do Maker, em "Trocar visual". A galeria continua para visitantes.
+- Um só cabeçalho de vitrine na galeria, no editor e na loja publicada: links reais (Departamentos, Coleção ou Produtos, Atendimento, conforme as seções da página) + marca + sacola. Saíram a busca de enfeite da galeria e a busca falsa do editor. A busca fica no catálogo, igual à da loja publicada (campo "Buscar produtos" + Buscar), compacta.
+- No editor, cada seção fica num `.shop-editor-section-wrap`; regras de layout que dependem de filhos diretos de `.shop-viewport` precisam casar com o wrapper também (ex.: as colunas do Vetor).
+- Cards de produto: foto, nome e preço. Um selo no máximo (o desconto; senão o selo do lojista). Tamanhos e parcelas ficam na página do produto. O botão do card aparece com o ponteiro em cima ou com o foco dentro do card; em telas de toque fica sempre visível.
+- Camada mínima no fim de `store-templates.css`: barra de anúncio leve, linhas de 7%, nome do produto em peso normal, rodapé na cor da superfície. As identidades de cada template continuam mais específicas e mantêm a própria voz (Impacto segue em caixa alta e com bordas marcadas).
