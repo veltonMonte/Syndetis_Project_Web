@@ -68,6 +68,7 @@ export async function request<T>(
   retry = true,
 ): Promise<T> {
   const protectedRequest = (path.startsWith('/api/core/') && !path.startsWith('/api/core/public/')) ||
+    path.startsWith('/api/integrations/media/') ||
     path === '/api/auth/me/legal'
   if (protectedRequest && getSession() && isSessionExpiring()) await renewSession()
   const headers = new Headers(options.headers)

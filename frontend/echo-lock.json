@@ -34,6 +34,14 @@
         "field/index.ts": "e0078808499d64e9f48967ea8bb662723f3c20a07440ace5a04cc86e7c55809b"
       }
     },
+    "file-upload": {
+      "version": "0.3.0",
+      "files": {
+        "file-upload/file-upload.css": "c16b0ee1d1c9f4478c8bd98644eb7a0024e345fce698e7aa538666e8acd9b3c7",
+        "file-upload/file-upload.tsx": "c66192a0fda318ad820235cc294012cc80ccd9f9c7aa05c1912ff18646fca5d6",
+        "file-upload/index.ts": "4239a1cd8be3f4dd9c6af157d5e129ac27b8a5c456550f327050a476cef4a4ed"
+      }
+    },
     "hardware-button": {
       "version": "0.3.3",
       "files": {

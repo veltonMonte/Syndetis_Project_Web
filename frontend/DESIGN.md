@@ -106,7 +106,7 @@ Raised parts catch light on their top edge and cast a shadow below; recessed par
 
 ## Components
 
-Installed here: accordion, card, checkbox, field, hardware-button, layout, modal, number-field, pagination, panel, progress, roll, segmented, select, sheet, size, skeleton, table, tabs, textarea, toast. `npx echo-ui-cli which` names the rest by job.
+Installed here: accordion, card, checkbox, field, file-upload, hardware-button, layout, modal, number-field, pagination, panel, progress, roll, segmented, select, sheet, size, skeleton, table, tabs, textarea, toast. `npx echo-ui-cli which` names the rest by job.
 
 ## Do's and Don'ts
 
@@ -238,3 +238,20 @@ Installed here: accordion, card, checkbox, field, hardware-button, layout, modal
 
 - Títulos de página (`h1`, `h2` sem classe) e alguns títulos editoriais da plataforma usam uma serifada contra a interface em Segoe UI. O Echo não tem papel de fonte de destaque, então o projeto define `--font-display` em `src/index.css` (Georgia, 'Times New Roman', serif). Não escreva o nome da fonte nas regras; use o token.
 - Os modelos de loja não leem esse token: cada loja tem as próprias fontes (`headingFont`/`bodyFont`).
+
+## Product — refatoração visual (02/12/2026)
+
+- Sem rótulo acima de título (eyebrow) em nenhuma tela da plataforma: o título fala sozinho. A classe `.eyebrow` saiu do CSS. Rótulos de controle (`.control-label`) usam a mesma voz dos rótulos de Field (sans, semibold), não a fonte mono.
+- Um parágrafo sob o título só quando diz algo que o título e a tela não dizem. Saíram: a faixa "Ferramentas da loja" da Home (repetia a lista de passos e o botão levava aos Modelos, já no menu), o subtítulo da entrada do Maker (os três cards já explicam), a instrução repetida do painel lateral do Maker (fica só a dica sob a barra de dispositivo; no Básico, a linha do limite do plano), o kicker e o subtítulo da aba de planos do Painel, a frase de "Encerrar sessão" em Minha conta e a de "Gerencie os produtos" no catálogo.
+- Uma ação principal por chamada final: Home e Planos ficam só com "Criar minha conta grátis" (o "Entrar" continua no cabeçalho e na barra do celular). O cabeçalho logado perdeu "Abrir o Maker", que levava ao mesmo lugar do link "Maker" do menu.
+- Planos: sem "Início Rápido" no Standard; o selo "Mais completo" do Maker é um contorno, sem preenchimento. A linha de IA da tabela diz "Em breve", como os cards. O destaque do plano Maker usa `--echo-shadow-lifted`, sem halo violeta. As perguntas usam o Accordion do Echo. Os textos sobre gratuidade na fase de testes ficaram como estavam (pergunta em aberto com o dono).
+- Painel, aba Plano e limites: o plano atual é a Card `raised`, os demais `screen`; nenhuma regra de fora mira `.echo-card`.
+- Corpo de texto das páginas públicas subiu de 12–14px para 15–17px, com medida de 36 a 52 caracteres e entrelinha 1,7. Espaçamentos novos usam a escala `--echo-space-*`.
+- Heróis centralizados (Sobre, Planos) no celular: o véu se mantém até o fim do texto, que antes caía sobre a parte escura da fotografia.
+- O anel de foco de `<main>` após trocar de rota continua: só aparece para quem navega pelo teclado. Capturas automáticas que trocam o hash sem clique o mostram; é esperado.
+
+## Product — imagens por upload (02/12/2026)
+
+- Pedido do usuário: nenhuma tela pede o endereço (URL) de uma imagem. Logo (guia de criação e Sua marca), imagem de destaque das seções e foto do produto no catálogo usam `ImageUpload` (`src/components/image-upload.tsx`), sobre o `FileUpload` do Echo: o arquivo é escolhido ou solto na bandeja, a imagem atual aparece abaixo com "Remover imagem" (ConfirmButton). O "Endereço do botão" continua sendo um link, não uma imagem.
+- O envio segue o contrato do módulo de mídia do integration-hub (`/api/integrations/media/stores/{id}/uploads`, PUT assinado e `finalize`), em `src/lib/media.ts`. JPG, PNG ou WebP até 8 MB; o hub devolve a URL pública em WebP, que é o que o layout e o catálogo guardam. Sem loja criada, a bandeja fica desativada e diz por quê.
+- Os textos do `FileUpload` foram traduzidos para o português no próprio componente.

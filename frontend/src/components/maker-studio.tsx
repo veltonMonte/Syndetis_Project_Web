@@ -42,6 +42,7 @@ import {
 } from 'lucide-react'
 import { ConfirmButton } from '@/components/echo/confirm-button'
 import { HardwareButton } from '@/components/echo/hardware-button'
+import { ImageUpload } from '@/components/image-upload'
 import { Field } from '@/components/echo/field'
 import { Textarea } from '@/components/echo/textarea'
 import { Panel } from '@/components/echo/panel'
@@ -594,7 +595,7 @@ export function MakerStudio({
           </div>
           <div className="visual-tool-group" role="group" aria-labelledby={uid + '-tools-save'}>
             <h2 className="visual-tool-title" id={uid + '-tools-save'}>Salvamento</h2>
-            <p>O editor salva sozinho. Use estes atalhos para salvar já ou voltar a uma versão.</p>
+            <p>O editor salva sozinho.</p>
             <div className="visual-tool-actions">
           <HardwareButton size={controlSize} onClick={handleSaveDraft} loading={sync.phase === 'saving'}>Salvar agora</HardwareButton>
           <Modal title="Versões neste navegador" description="Até 10 cópias locais por conta e loja. Este histórico não é compartilhado entre dispositivos." trigger={<HardwareButton size={controlSize} icon={<History size={14}/>}>Versões anteriores</HardwareButton>}>
@@ -642,11 +643,8 @@ export function MakerStudio({
               <div className="maker-panel-head">
                 <div>
                   <h2>O que você quer editar?</h2>
-                  <p>
-                    {capabilities.structuralEditing
-                      ? 'Clique numa seção da prévia para ver as opções dela. Os textos também podem ser editados direto na página.'
-                      : 'Clique numa seção da prévia e altere os textos e imagens. Seu plano mantém a estrutura do modelo.'}
-                  </p>
+                  {/* How to select and edit is said once, under the device bar (maker-canvas.tsx). Here only the plan's limit. */}
+                  {!capabilities.structuralEditing && <p>Seu plano mantém a estrutura do modelo.</p>}
                 </div>
                 <HardwareButton
                   size={controlSize}
@@ -905,7 +903,7 @@ export function MakerStudio({
                   onValueChange={(v) => updateConfig({ description: v })}
                 />
 
-                <Field label="Logo da loja (URL)" type="url" value={full.branding.logoUrl || ''} placeholder="https://..." onValueChange={logoUrl => updateConfig({ branding: { ...full.branding, logoUrl } })} />
+                <ImageUpload label="Logo da loja" storeId={storeId} value={full.branding.logoUrl || ''} onChange={logoUrl => updateConfig({ branding: { ...full.branding, logoUrl } })} />
                 <MakerStyleControls config={full} onChange={updateConfig}/>
                 <p>Modelo atual: <strong>{getStoreTemplate(full.template).name}</strong></p>
                 <HardwareButton onClick={() => setActiveTab('componentes')}>Editar minha página</HardwareButton>
@@ -1089,7 +1087,7 @@ export function MakerStudio({
                       </>}
                     </Stack></Accordion.Panel></Accordion.Item></Accordion>}
                     {['hero','editorial-banner','image','banner'].includes(selectedComponent.type) && <>
-                      <Field label="Imagem de destaque (URL)" type="url" value={selectedComponent.imageUrl || ''} placeholder="https://..." description="Use o endereço HTTPS de uma imagem da sua marca." onValueChange={imageUrl => updateSelectedComponent({ imageUrl })} />
+                      <ImageUpload label="Imagem de destaque" storeId={storeId} value={selectedComponent.imageUrl || ''} onChange={imageUrl => updateSelectedComponent({ imageUrl })} />
                       <Field label="Descrição da imagem" value={selectedComponent.imageAlt || ''} onValueChange={imageAlt => updateSelectedComponent({ imageAlt })} />
                     </>}
                     <MakerElementControls section={selectedComponent} device={frameDevice} disabled={!capabilities.structuralEditing || isSystemSection(selectedComponent)} onChange={patch => updateSelectedComponent(patch)} />

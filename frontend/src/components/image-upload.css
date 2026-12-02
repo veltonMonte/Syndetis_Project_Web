@@ -1,0 +1,10 @@
+.image-upload { display: grid; gap: var(--echo-space-6); min-width: 0; }
+.image-upload-current { display: flex; align-items: center; gap: var(--echo-space-8); }
+.image-upload-current img {
+  inline-size: var(--echo-space-12);
+  block-size: var(--echo-space-12);
+  object-fit: contain;
+  border-radius: var(--echo-radius-md);
+  background: var(--echo-well);
+  box-shadow: var(--echo-shadow-well);
+}

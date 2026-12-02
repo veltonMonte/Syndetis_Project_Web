@@ -4,6 +4,7 @@ import { safeUrl } from '@/lib/editor-document'
 import { TemplateCard } from '@/components/template-card'
 import { HardwareButton } from '@/components/echo/hardware-button'
 import { Field } from '@/components/echo/field'
+import { ImageUpload } from '@/components/image-upload'
 import { Select } from '@/components/echo/select'
 import { Grid, Stack } from '@/components/echo/layout'
 import { templateCollections, type Template } from '@/lib/maker'
@@ -24,7 +25,7 @@ export const SEGMENT_COPY: Record<string,{title:string;subtitle:string}> = {
   food:{title:'Produção fresca em pequenos lotes.',subtitle:'Ingredientes selecionados e preparo artesanal.'},
   technology:{title:'Equipamentos e acessórios do dia a dia.',subtitle:'Especificações técnicas completas e estoque atualizado.'},
 }
-export function MakerCreationGuide({ initialName, intent, onFinish, onExit }: { initialName: string; intent?: Template | null; onFinish: (template:Template,details:CreationDetails)=>void; onExit: () => void }) {
+export function MakerCreationGuide({ initialName, intent, storeId, onFinish, onExit }: { initialName: string; intent?: Template | null; storeId?: string; onFinish: (template:Template,details:CreationDetails)=>void; onExit: () => void }) {
   const [step,setStep] = useState(1)
   const [segment,setSegment] = useState('general')
   const [template,setTemplate] = useState<Template | null>(intent || null)
@@ -33,7 +34,7 @@ export function MakerCreationGuide({ initialName, intent, onFinish, onExit }: { 
   const [error,setError] = useState('')
   function finish() {
     if(name.trim().length<2) { setError('Informe um nome com pelo menos 2 caracteres.'); return }
-    if(!safeUrl.safeParse(logo).success) { setError('Use o endereço HTTP ou HTTPS da imagem do logo.'); return }
+    if(!safeUrl.safeParse(logo).success) { setError('Não foi possível usar o logo enviado. Envie a imagem de novo.'); return }
     if(template) onFinish(template,{name:name.trim(),logo,segment})
   }
   return <Stack gap={9}>
@@ -41,7 +42,7 @@ export function MakerCreationGuide({ initialName, intent, onFinish, onExit }: { 
     <div><HardwareButton variant="ghost" icon={<ArrowLeft size={16} />} onClick={()=>step===1 ? onExit() : setStep(step-1)}>{step===1 ? 'Voltar às opções' : step===2 ? 'Voltar ao segmento' : 'Voltar aos visuais'}</HardwareButton></div>
     <ol className="maker-guide-steps" aria-label="Etapas de criação">{['O que você vende','Escolha um visual','Nome e logo'].map((label,index)=><li key={label} aria-current={step===index+1 ? 'step' : undefined}><span>{index+1}</span>{label}</li>)}</ol>
     {step===1 && <Stack gap={8}>
-      <h2>O que você vende?</h2><p>O segmento ajuda a preparar os textos. Você pode usar qualquer visual e mudar o conteúdo depois.</p>
+      <h2>O que você vende?</h2><p>O segmento ajuda a preparar os textos. Qualquer visual serve, e tudo muda depois.</p>
       <Select aria-label="Segmento da loja" value={segment} options={SEGMENTS} onValueChange={value=>{if(value)setSegment(value)}}/>
       <p>Os exemplos aparecem somente na prévia. Seu catálogo real começa vazio.</p>
       <HardwareButton variant="primary" onClick={()=>setStep(2)}>Escolher visual</HardwareButton>
@@ -52,7 +53,7 @@ export function MakerCreationGuide({ initialName, intent, onFinish, onExit }: { 
     {step===3 && <Stack gap={8}>
       <h2>Agora, a sua marca</h2><p>Visual escolhido: {templateCollections.flatMap(collection=>collection.templates).find(item=>item.id===template)?.name}</p>
       <Field label="Nome da sua loja" value={name} onValueChange={value=>{setName(value);setError('')}} maxLength={60} autoComplete="organization" placeholder="Digite o nome da sua marca"/>
-      <Field label="Logo da loja (opcional)" type="url" value={logo} onValueChange={value=>{setLogo(value);setError('')}} placeholder="https://..." description="Cole o endereço da imagem ou adicione o logo depois."/>
+      <ImageUpload label="Logo da loja (opcional)" storeId={storeId} value={logo} onChange={value=>{setLogo(value);setError('')}} description="JPG, PNG ou WebP, até 8 MB. Dá para adicionar depois."/>
       {error && <p role="alert">{error}</p>}
       <HardwareButton variant="primary" onClick={finish}>Abrir minha loja no Maker</HardwareButton>
     </Stack>}

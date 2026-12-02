@@ -16,7 +16,7 @@ export function OrdersPage() {
   useEffect(() => { document.title = 'Meus pedidos' }, [])
   const [page, setPage] = useState(0)
   const orders = useResource<Page<Order>>(`/orders/me?page=${page}`)
-  return <section><p className="eyebrow">Sua conta</p><h1>Meus pedidos</h1><Feedback error={orders.error} loading={orders.loading} />
+  return <section><h1>Meus pedidos</h1><Feedback error={orders.error} loading={orders.loading} />
     {orders.data?.content.length === 0 && <p className="notice">Você ainda não fez nenhum pedido.</p>}
     <div className="order-list">{orders.data?.content.map((order) => <Link className="panel order-link" key={order.id} to={`/pedidos/${order.id}`}><div><strong>Pedido {order.id.slice(0, 8).toUpperCase()}</strong><span className="muted">{statusLabels[order.status]}</span></div><strong>{money(order.total)}</strong></Link>)}</div>
     <Pagination page={page} totalPages={orders.data?.totalPages ?? 0} onChange={setPage} /></section>
