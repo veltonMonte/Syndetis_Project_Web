@@ -263,3 +263,9 @@ Installed here: accordion, card, checkbox, field, file-upload, hardware-button, 
 - No editor, cada seção fica num `.shop-editor-section-wrap`; regras de layout que dependem de filhos diretos de `.shop-viewport` precisam casar com o wrapper também (ex.: as colunas do Vetor).
 - Cards de produto: foto, nome e preço. Um selo no máximo (o desconto; senão o selo do lojista). Tamanhos e parcelas ficam na página do produto. O botão do card aparece com o ponteiro em cima ou com o foco dentro do card; em telas de toque fica sempre visível.
 - Camada mínima no fim de `store-templates.css`: barra de anúncio leve, linhas de 7%, nome do produto em peso normal, rodapé na cor da superfície. As identidades de cada template continuam mais específicas e mantêm a própria voz (Impacto segue em caixa alta e com bordas marcadas).
+
+## Product — Mercado Pago no login e no Painel (02/12/2026)
+
+- Pedido do usuário: "Continuar com Mercado Pago" no login e no cadastro, ao lado de Google e GitHub, e destaque no painel da loja. O botão vem primeiro e ocupa a linha inteira (é a conta em que a loja recebe); usa o ícone de carteira, sem desenhar o logo do Mercado Pago. Aparece só quando o auth-service tem o perfil `oauth-mercadopago` ativo. No cadastro, exige o mesmo aceite dos Termos que o formulário.
+- O login com Mercado Pago só cria a conta Syndetis; ele não conecta os recebimentos. A conexão dos pagamentos continua na aba Recebimentos (app e escopos próprios).
+- Painel: enquanto a plataforma tem o Mercado Pago ativo e a loja não conectou a conta, o cabeçalho mostra "Receber pelo Mercado Pago", que abre a aba Recebimentos. Some quando a conta está conectada.

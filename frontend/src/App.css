@@ -207,6 +207,8 @@ h1 em, h2 em { color: color-mix(in srgb, var(--echo-accent-ink) 45%, var(--echo-
 .auth-grid > * { min-width: 0; }
 .auth-card-title h2 { font: 32px/1.1 var(--font-display); letter-spacing: -1px; margin-bottom: var(--echo-space-9); }
 .oauth-buttons-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--echo-space-6); }
+/* Mercado Pago is the account the store gets paid through: its sign-in leads, across the row. */
+.oauth-button-wide { grid-column: 1 / -1; }
 .auth-divider {
   display: flex; align-items: center; gap: var(--echo-space-6);
   margin-block: var(--echo-space-8); font-size: var(--echo-text-xs); color: var(--echo-text-dim);
