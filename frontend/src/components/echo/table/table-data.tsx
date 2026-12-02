@@ -213,7 +213,7 @@ export function TableData<Row>({
     if (sortProp === undefined) setInnerSort(next);
     onSortChange?.(next);
     sound?.play("select");
-    setSaid(`Sorted by ${column.header}, ${next.direction}.`);
+    setSaid(`Ordenado por ${column.header}, ${next.direction === "ascending" ? "crescente" : "decrescente"}.`);
   };
 
   /* ------------------------------------------------------------ selection */
@@ -335,7 +335,7 @@ export function TableData<Row>({
             {selectable ? (
               <th className="echo-table__header-cell echo-table__select" scope="col">
                 <Checkbox
-                  aria-label="Select every row shown"
+                  aria-label="Selecionar todas as linhas exibidas"
                   checked={allShown}
                   indeterminate={someShown}
                   onCheckedChange={(on) => selectAll(on)}
@@ -416,7 +416,7 @@ export function TableData<Row>({
                   >
                     {selectable ? (
                       <td className="echo-table__cell echo-table__select">
-                        <Checkbox aria-label={`Select ${labelOf(row)}`} checked={on} onCheckedChange={(next) => selectRow(id, next)} />
+                        <Checkbox aria-label={`Selecionar ${labelOf(row)}`} checked={on} onCheckedChange={(next) => selectRow(id, next)} />
                       </td>
                     ) : null}
                     {columns.map((column) => {

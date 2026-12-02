@@ -11,7 +11,7 @@ export function publishedLayout(store: PublicStore, products: Product[], categor
   return {
     version:1, business:'loja', name:theme.brandName || store.name, description:'', template, accent:theme.primaryColor,
     branding:{backgroundColor:theme.backgroundColor, textColor:theme.textColor, secondaryColor:theme.secondaryColor, highlightColor:theme.accentColor, headingFontFamily:theme.headingFontFamily,bodyFontFamily:theme.bodyFontFamily,logoUrl:theme.logoUrl,typeScale:theme.typeScale ? Number(theme.typeScale) : 1,radius:theme.radius ? Number(theme.radius) : preset.radius,spacing:theme.spacing ? Number(theme.spacing) : 0},
-    settings:{...defaultSettings,slug:store.slug,published:true,supportEmail:'',whatsapp:''},categories:categories.map(category=>({...category,description:'',featured:true})),
+    settings:{...defaultSettings,slug:store.slug,published:true,supportEmail:'',whatsapp:'',deliveryInstructions:store.deliveryInstructions,shippingFee:store.shippingFee},categories:categories.map(category=>({...category,description:'',featured:true})),
     products:products.map(product=>({id:product.id,name:product.name,slug:product.id,description:product.description || '',price:product.price,image:product.imageUrl || '',stock:product.available,categoryId:product.categoryId || '',sku:product.sku,featured:true})),
     components:layout.sections.map((section,index)=>{
       const expected = layout.sections.length === preset.sections.length ? preset.sections[index] : undefined

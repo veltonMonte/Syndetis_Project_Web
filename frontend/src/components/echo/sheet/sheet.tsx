@@ -115,7 +115,7 @@ function SheetTrigger({ className, ...props }: Skin<ComponentProps<typeof Drawer
 function SheetCloseKey() {
   const press = usePressable<HTMLButtonElement>({}, { lift: 0, travel: 1.5, tilt: 0 });
   return (
-    <Drawer.Close className="echo-sheet__close" aria-label="Close" {...press}>
+    <Drawer.Close className="echo-sheet__close" aria-label="Fechar" {...press}>
       ✕
     </Drawer.Close>
   );

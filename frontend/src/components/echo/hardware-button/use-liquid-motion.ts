@@ -1,25 +1,45 @@
 import { useCallback, useEffect, useState } from 'react'
+import { useReducedMotion } from 'echo-ui-core/tactile'
 
 /** One spring owns the fluid, magnetic response and press compression.
  * Read pointer coordinates from the stationary well so the cap cannot chase
  * its own bounds or flicker when the pointer rests near an edge.
+ * Under `prefers-reduced-motion` the cap stays put: the lens keeps its resting refraction and the button
+ * still answers through its CSS hover, focus and press states.
  */
 export function useLiquidMotion(enabled: boolean, iconOnly = false) {
   const [node, setNode] = useState<HTMLElement | null>(null)
   const attach = useCallback((element: HTMLElement | null) => setNode(element), [])
+  const still = useReducedMotion()
   useEffect(() => {
     if (!node || !enabled) return
     const well = node.parentElement || node
     let frame = 0, previous = 0, focused = false, over = false
     let x = 0, y = 0, vx = 0, vy = 0, targetX = 0, targetY = 0
     let hover = 0, vh = 0, targetHover = 0, press = 0, vp = 0, targetPress = 0, energy = 0
-    const paint = (wave = 0) => {
-      const base = Math.min(14, node.offsetHeight * .28)
-      node.querySelector('[data-liquid-rim]')?.setAttribute('scale', (base + hover * 2 + x * 1.2 + wave).toFixed(2))
-      node.querySelector('[data-liquid-wave]')?.setAttribute('scale', (energy * 1.5 + Math.hypot(vx, vy) * 1.8).toFixed(2))
-      const flow = node.querySelector('[data-liquid-flow]')
-      flow?.setAttribute('dx', (x * 12 + wave * 3).toFixed(2))
-      flow?.setAttribute('dy', (y * 7).toFixed(2))
+    // Every filter attribute written repaints the backdrop it samples, so the nodes and the cap's height are
+    // read once per gesture (not per frame) and an attribute is written only when its rounded value changes.
+    let rim: Element | null = null, wave: Element | null = null, flow: Element | null = null, base = 0
+    const written = new Map<string, string>()
+    const write = (element: Element | null, name: string, value: string) => {
+      if (!element) return
+      const key = (element === rim ? 'r' : element === wave ? 'w' : 'f') + name
+      if (written.get(key) === value) return
+      written.set(key, value)
+      element.setAttribute(name, value)
+    }
+    const measure = () => {
+      rim = node.querySelector('[data-liquid-rim]')
+      wave = node.querySelector('[data-liquid-wave]')
+      flow = node.querySelector('[data-liquid-flow]')
+      base = Math.min(14, node.offsetHeight * .28)
+      written.clear()
+    }
+    const paint = (ripple = 0) => {
+      write(rim, 'scale', (base + hover * 2 + x * 1.2 + ripple).toFixed(1))
+      write(wave, 'scale', (energy * 1.5 + Math.hypot(vx, vy) * 1.8).toFixed(1))
+      write(flow, 'dx', (x * 12 + ripple * 3).toFixed(1))
+      write(flow, 'dy', (y * 7).toFixed(1))
       const h = Math.max(0, Math.min(1.08, hover))
       const compression = 1 + h * .014 - Math.max(0, press) * .045
       const stretch = Math.min(.012, Math.hypot(vx, vy) * .035)
@@ -44,7 +64,7 @@ export function useLiquidMotion(enabled: boolean, iconOnly = false) {
       if (moving) frame = requestAnimationFrame(tick)
       else { frame = 0; previous = 0; x = targetX; y = targetY; hover = targetHover; press = targetPress; energy = 0; paint() }
     }
-    const start = () => { if (!frame) { previous = 0; frame = requestAnimationFrame(tick) } }
+    const start = () => { if (!frame) { measure(); previous = 0; frame = requestAnimationFrame(tick) } }
     const move = (event: PointerEvent) => {
       if (event.pointerType === 'touch') return
       const bounds = well.getBoundingClientRect()
@@ -67,6 +87,8 @@ export function useLiquidMotion(enabled: boolean, iconOnly = false) {
       x = y = vx = vy = targetX = targetY = hover = vh = targetHover = press = vp = targetPress = energy = 0
       paint()
     }
+    measure()
+    if (still) { paint(); return }
     node.setAttribute('data-liquid-motion', '')
     well.addEventListener('pointerenter', move); well.addEventListener('pointermove', move)
     well.addEventListener('pointerleave', leave); well.addEventListener('pointercancel', leave)
@@ -83,6 +105,6 @@ export function useLiquidMotion(enabled: boolean, iconOnly = false) {
       node.removeEventListener('keydown', keydown); node.removeEventListener('keyup', keyup)
       node.removeAttribute('data-liquid-motion')
     }
-  }, [enabled, iconOnly, node])
+  }, [enabled, iconOnly, node, still])
   return attach
 }

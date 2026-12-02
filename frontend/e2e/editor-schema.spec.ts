@@ -2,7 +2,7 @@ import { MakerHistory } from '../src/lib/maker-history'
 import { templates, getStoreTemplate } from '../src/lib/maker'
 import { applyStoreTemplate } from '../src/lib/store-templates'
 import { test, expect } from '@playwright/test'
-import { createMakerDraft } from '../src/lib/maker-project'
+import { BASIC_MAKER_CAPABILITIES, canResumeMakerProject, createMakerDraft } from '../src/lib/maker-project'
 import { editorDocumentSchema, toEditorDocument } from '../src/lib/editor-document'
 import { ensureFullConfig } from '../src/lib/maker'
 import { toCoreLayoutPayload } from '../src/lib/layout-payload'
@@ -124,4 +124,34 @@ test('histórico limita 50 ações, agrupa digitação e descarta refazer após 
   const previous=history.undo()!
   history.record({...previous,name:'Outro caminho'})
   expect(history.redo()).toBeNull()
+})
+
+test('regras de plano: Standard recusa rascunho com posição/estilo livre e Imagem e texto preserva foto', () => {
+  const clean = ensureFullConfig(createMakerDraft('Ateliê Real', 'linha'))
+  expect(canResumeMakerProject({ version: 1, mode: 'template', config: clean }, BASIC_MAKER_CAPABILITIES)).toBe(true)
+
+  const moved = structuredClone(clean)
+  moved.components[1].position = { desktop: { x: 12, y: 24 } }
+  expect(canResumeMakerProject({ version: 1, mode: 'template', config: moved }, BASIC_MAKER_CAPABILITIES)).toBe(false)
+
+  const styled = structuredClone(clean)
+  styled.components[1].style = { width: 70, shadow: 'soft' }
+  expect(canResumeMakerProject({ version: 1, mode: 'template', config: styled }, BASIC_MAKER_CAPABILITIES)).toBe(false)
+
+  expect(canResumeMakerProject({ version: 1, mode: 'template', config: clean }, { ...BASIC_MAKER_CAPABILITIES, layoutAdaptationRequired: true })).toBe(false)
+
+  const story = clean.components.find(section => section.type === 'editorial-banner')!
+  story.imageUrl = 'https://example.test/atelier.jpg'
+  story.imageAlt = 'Mesa de corte do ateliê'
+  story.ctaText = 'Conhecer processo'
+  story.ctaUrl = 'https://example.test/sobre'
+  const payload = toCoreLayoutPayload(clean)
+  const roundTrip = publishedLayout({ id: 'store', name: 'Ateliê Real', slug: 'atelie-real', status: 'ACTIVE', shippingFee: 15, deliveryInstructions: 'Envio em até 2 dias úteis.', layout: payload }, [])
+  expect(roundTrip.components!.find(section => section.type === 'editorial-banner')).toMatchObject({
+    imageUrl: 'https://example.test/atelier.jpg',
+    imageAlt: 'Mesa de corte do ateliê',
+    ctaText: 'Conhecer processo',
+    ctaUrl: 'https://example.test/sobre',
+  })
+  expect(roundTrip.settings?.deliveryInstructions).toBe('Envio em até 2 dias úteis.')
 })

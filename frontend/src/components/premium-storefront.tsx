@@ -46,13 +46,29 @@ export function PremiumProductDetails({
         </div>
       </div>
     )
+  const discountPct =
+    product.compareAtPrice && product.compareAtPrice > product.price
+      ? Math.round((1 - product.price / product.compareAtPrice) * 100)
+      : 0
   const price = (
-    <p className="shop-detail-price">
-      {product.compareAtPrice && product.compareAtPrice > product.price ? (
-        <del>{formatBRL(product.compareAtPrice)}</del>
-      ) : null}
-      {formatBRL(product.price)}
-    </p>
+    <div className="shop-detail-price-group">
+      <p className="shop-detail-price">
+        {product.compareAtPrice && product.compareAtPrice > product.price ? (
+          <del>{formatBRL(product.compareAtPrice)}</del>
+        ) : null}
+        <strong>{formatBRL(product.price)}</strong>
+        {discountPct > 0 && (
+          <span className="shop-detail-discount">-{discountPct}%</span>
+        )}
+      </p>
+      {!publicCommerce && product.price >= 60 && (
+        <p className="shop-installments">
+          {'até 6x de ' +
+            formatBRL(product.price / 6) +
+            ' sem juros · Pix imediato'}
+        </p>
+      )}
+    </div>
   )
   return (
     <div className="shop-product-detail">
@@ -87,9 +103,7 @@ export function PremiumProductDetails({
       <div className="shop-detail-info">
         {!page && <><p className="shop-detail-eyebrow">{section.title}</p><h4>{product.name}</h4></>}
         {!page && price}
-        <p className="shop-description">
-          Condições de pagamento definidas pela loja.
-        </p>
+        {product.sku && <p className="shop-detail-sku">Ref. {product.sku}</p>}
         {(product.options || []).map((group, index) => (
           <fieldset key={index} className="shop-variation">
             <legend>{group.label}</legend>
@@ -149,7 +163,7 @@ export function PremiumProductDetails({
             <Accordion.Trigger>Trocas e devoluções</Accordion.Trigger>
             <Accordion.Panel>
               {product.returnPolicy ||
-                'As condições de troca e devolução devem ser informadas pela loja.'}
+                'Solicitações de troca ou devolução são atendidas diretamente pelos canais da loja.'}
             </Accordion.Panel>
           </Accordion.Item>
         </Accordion>

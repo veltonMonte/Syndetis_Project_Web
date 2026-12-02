@@ -1,4 +1,4 @@
-import { useId, useState, type FormEvent } from 'react'
+import { useId, useState, type FormEvent, type Ref } from 'react'
 import { FileText } from 'lucide-react'
 import { Checkbox } from '@/components/echo/checkbox'
 import { HardwareButton } from '@/components/echo/hardware-button'
@@ -19,17 +19,21 @@ export function LegalConsent({
   onCheckedChange,
   error,
   disabled,
+  boxRef,
 }: {
   checked: boolean
   onCheckedChange: (checked: boolean) => void
   error?: string
   disabled?: boolean
+  /** Lets a form move focus to the box when the acceptance is its first error. */
+  boxRef?: Ref<HTMLButtonElement>
 }) {
   const id = useId()
   return (
     <div className="legal-consent">
       <div className="legal-consent-row">
         <Checkbox
+          ref={boxRef}
           id={`${id}-box`}
           aria-labelledby={`${id}-label`}
           aria-describedby={error ? `${id}-error` : undefined}

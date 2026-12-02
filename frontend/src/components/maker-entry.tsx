@@ -170,8 +170,8 @@ function MakerDocument({
     if (project) {
       config.products = project.config.products || []
       config.categories = project.config.categories || []
-      config.branding = project.config.branding
-      config.accent = project.config.accent
+      const preservedLogo = details?.logo || project.config.branding?.logoUrl
+      config.branding = preservedLogo ? { logoUrl: preservedLogo } : {}
       config.description = project.config.description
       config.settings = {
         ...config.settings!,
@@ -223,14 +223,14 @@ function MakerDocument({
             {screen === 'home'
               ? 'Como você quer criar sua loja?'
               : screen === 'templates'
-                ? 'Escolha o seu ponto de partida'
+                ? 'Crie sua loja com um modelo'
                 : 'Conte a ideia da sua loja'}
           </h1>
           <p>
             {screen === 'home'
               ? 'Comece com uma ideia, uma página em branco ou um modelo. Depois, confira o resultado em Visualizar.'
               : screen === 'templates'
-                ? 'Nenhum modelo é aplicado antes da sua escolha. Seu catálogo começa vazio.'
+                ? 'Três passos: o que você vende, o visual e o nome. Nenhum modelo é aplicado antes da sua escolha e seu catálogo começa vazio.'
                 : 'Descreva sua marca, os produtos e o estilo que você imagina para a vitrine.'}
           </p>
         </header>
@@ -309,7 +309,7 @@ function MakerDocument({
           </>
         ) : (
           <>
-            <div>
+            {screen !== 'templates' && <div>
               <HardwareButton
                 variant="ghost"
                 icon={<ArrowLeft size={16} />}
@@ -320,10 +320,10 @@ function MakerDocument({
               >
                 Voltar às opções
               </HardwareButton>
-            </div>
+            </div>}
             {screen === 'ai' && <Field label="Nome da sua loja" value={name} maxLength={60} onValueChange={setName} />}
             {screen === 'templates' ? (
-              <MakerCreationGuide initialName={name} intent={templateIntent} onFinish={start}/>
+              <MakerCreationGuide initialName={name} intent={templateIntent} onFinish={start} onExit={() => { setScreen('home'); setError('') }}/>
             ) : (
               capabilities.ai && (
                 <Stack gap={9}>

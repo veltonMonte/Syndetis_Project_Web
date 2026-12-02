@@ -60,7 +60,7 @@ async function mockBuyer(page: Page, failFirstOrder = false, startWithoutAddress
 test('comprador entra, monta o pedido, revisa o total do servidor e cancela', async ({ page }, testInfo) => {
   const requests = await mockBuyer(page, false, true)
   await page.goto('/#/lojas/atelie')
-  await page.getByRole('button', { name: 'Ver produto: Camiseta artesanal', exact: true }).click()
+  await page.getByRole('link', { name: 'Ver produto: Camiseta artesanal', exact: true }).click()
   const details = page.getByRole('region', { name: 'Detalhes do produto', exact: true })
   await expect(details.getByRole('heading', { name: 'Camiseta artesanal' })).toBeVisible()
   await details.getByRole('button', { name: 'Adicionar à sacola', exact: true }).click()
@@ -155,7 +155,7 @@ test('primeira compra cria o acesso na própria vitrine, sem passar pelo site da
     await route.fulfill({ status: 201, json: { id: 'x', firstName: 'Ana', email: 'ana@example.test', role: 'CUSTOMER' } })
   })
   await page.goto('/#/lojas/atelie')
-  await page.getByRole('button', { name: 'Ver produto: Camiseta artesanal', exact: true }).click()
+  await page.getByRole('link', { name: 'Ver produto: Camiseta artesanal', exact: true }).click()
   await page.getByRole('region', { name: 'Detalhes do produto', exact: true })
     .getByRole('button', { name: 'Adicionar à sacola', exact: true }).click()
   await page.getByRole('button', { name: 'Sacola (1)', exact: true }).click()

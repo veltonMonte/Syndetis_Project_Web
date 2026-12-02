@@ -103,7 +103,7 @@
   padding-inline: var(--echo-space-2);
   border-radius: var(--echo-radius-2xl);
   color: var(--echo-text-dim);
-  font: var(--echo-weight-semibold) var(--echo-text-2xs) / var(--echo-leading-tight) var(--echo-font-sans);
+  font: var(--echo-weight-semibold) var(--echo-text-xs) / var(--echo-leading-tight) var(--echo-font-sans);
   text-align: center;
   -webkit-tap-highlight-color: transparent;
   transition:

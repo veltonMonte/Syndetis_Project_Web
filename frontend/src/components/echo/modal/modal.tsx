@@ -122,7 +122,7 @@ export function Modal({
 function ModalCloseKey() {
   const press = usePressable<HTMLButtonElement>({}, { lift: 0, travel: 1, tilt: 0 });
   return (
-    <Dialog.Close className="echo-modal__close" aria-label="Close" {...press}>
+    <Dialog.Close className="echo-modal__close" aria-label="Fechar" {...press}>
       ✕
     </Dialog.Close>
   );

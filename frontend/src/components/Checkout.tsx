@@ -1,6 +1,6 @@
 import { HardwareButton } from '@/components/echo/hardware-button'
 import { Select } from '@/components/echo/select'
-import { useRef, useState } from 'react'
+import { useId, useRef, useState } from 'react'
 import { core, json, money } from '../lib/api'
 import { useAction, useResource } from '../lib/hooks'
 import { useSession } from '../lib/session'
@@ -21,6 +21,7 @@ export function Checkout({ store, lines, onCreated }: { store: Store; lines: Car
   const needsAddress = !!session && !addressId && !addresses.loading && !addresses.error
   const canReview = !!session && !!addressId && !addresses.loading && !addresses.error && !adding && !!lines.length
   const addressPanel = useRef<HTMLElement>(null)
+  const uid = useId()
   return <div className="shop-commerce-columns">
     <section className="shop-commerce-panel" aria-label="Entrega" ref={addressPanel}>
       <h3>Entrega</h3>
@@ -29,11 +30,11 @@ export function Checkout({ store, lines, onCreated }: { store: Store; lines: Car
         intro="Informe um e-mail e crie uma senha. Depois do pagamento você recebe o código para acompanhar o pedido." /> : <>
         <Feedback error={addresses.error} loading={addresses.loading} />
         {addresses.error && <HardwareButton onClick={addresses.reload}>Tentar carregar endereços novamente</HardwareButton>}
-        {!!addresses.data?.length && <Select aria-label="Selecione o endereço" value={addressId} container={addressPanel}
+        {!!addresses.data?.length && <div><span className="control-label" id={uid + "-address"}>Selecione o endereço</span><Select aria-labelledby={uid + "-address"} value={addressId} container={addressPanel}
           onValueChange={setSelected} options={addresses.data.map(address => ({
             value: address.id,
             label: address.street + ', ' + address.number + ' · ' + address.city + '/' + address.state,
-          }))} />}
+          }))} /></div>}
         {needsAddress && !adding && <p>Adicione o endereço onde deseja receber o pedido.</p>}
         <HardwareButton variant={needsAddress && !adding ? 'primary' : 'ghost'} aria-expanded={adding} onClick={() => setAdding(!adding)}>{adding ? 'Fechar formulário' : 'Adicionar endereço'}</HardwareButton>
         {adding && <AddressForm onSaved={(address) => { setSelected(address.id); setAdding(false); addresses.reload() }} />}

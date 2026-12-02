@@ -54,7 +54,7 @@ class PlanRulesIntegrationTest(
     private lateinit var storeId: UUID
     private lateinit var slug: String
     private val standardLayout = """{"schemaVersion":1,"templateId":"ecommerce","theme":{"primaryColor":"#123456","backgroundColor":"#ffffff","fontFamily":"Inter, sans-serif","logoUrl":"https://example.test/logo.png"},"sections":[{"type":"hero","title":"Minha marca","imageUrl":"https://example.test/foto.jpg","theme":{"headingFontFamily":"Georgia","textColor":"#123456"}},{"type":"product-grid","title":"Coleção"},{"type":"footer","text":"Minha marca"}]}"""
-    private val customLayout = """{"schemaVersion":1,"theme":{"primaryColor":"#123456"},"sections":[{"type":"footer"},{"type":"hero","title":"Meu layout","settings":{"align":"right"}}]}"""
+    private val customLayout = """{"schemaVersion":1,"theme":{"primaryColor":"#123456"},"sections":[{"type":"hero","title":"Meu layout","settings":{"align":"right"}},{"type":"footer"}]}"""
 
     @BeforeEach fun setup() {
         clock.current = Instant.parse("2026-10-29T12:00:00Z")
@@ -97,7 +97,7 @@ class PlanRulesIntegrationTest(
         val invalid = listOf(customLayout,
             standardLayout.replace("\"ecommerce\"", "\"inventado\""),
             standardLayout.replace("\"title\":\"Coleção\"", "\"title\":\"Coleção\",\"columns\":4"),
-            standardLayout.replace("\"title\":\"Coleção\"", "\"title\":\"Coleção\",\"style\":{\"display\":\"none\"}"),
+            standardLayout.replace("\"title\":\"Coleção\"", "\"title\":\"Coleção\",\"style\":{\"width\":50}"),
             standardLayout.replace("\"fontFamily\":\"Inter, sans-serif\"", "\"fontFamily\":\"Inter, sans-serif\",\"customCss\":\"display:none\""),
             standardLayout.replace("\"title\":\"Minha marca\"", "\"title\":{\"html\":\"custom\"}"))
         invalid.forEach { assertEquals(409, save(it).status, it) }

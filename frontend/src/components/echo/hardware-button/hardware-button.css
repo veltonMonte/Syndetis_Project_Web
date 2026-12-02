@@ -59,7 +59,9 @@
   padding: 0 var(--hw-px);
   border-radius: var(--hw-radius);
   border: 1px solid color-mix(in srgb, var(--echo-text, #0f172a) 18%, transparent);
-  background: var(--echo-surface, #ffffff);
+  background: var(--echo-surface);
+  /* Neutral shade on purpose, not an --echo-shadow-* recipe: storefronts set their own roles, and the shadow
+     recipes are not among them, so a recipe here would carry the platform's light or dark into a shop. */
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
   text-shadow: none;
   color: var(--echo-text, #0f172a);
@@ -81,7 +83,7 @@
 .echo-hw__cap:not(:disabled):hover {
   border-color: color-mix(in srgb, var(--echo-text, #0f172a) 36%, transparent);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
-  background: color-mix(in srgb, var(--echo-text, #000) 2%, var(--echo-surface, #ffffff));
+  background: color-mix(in srgb, var(--echo-text) 2%, var(--echo-surface));
 }
 .echo-hw__cap:active:not(:disabled) {
   transform: translateY(1px);
@@ -89,7 +91,7 @@
 .echo-hw__cap[data-variant="primary"] {
   background: var(--echo-accent, #2563eb);
   border-color: var(--echo-accent, #2563eb);
-  color: #ffffff;
+  color: var(--echo-primary-cap-ink);
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08), 0 2px 4px color-mix(in srgb, var(--echo-accent, #2563eb) 25%, transparent);
 }
 .echo-hw__cap[data-variant="primary"]:not(:disabled):hover {
@@ -111,12 +113,23 @@
   color: var(--echo-text, #0f172a);
   background: color-mix(in srgb, var(--echo-text, #000) 6%, transparent);
 }
+/* The chosen option of a set (`held`). Said by shape and weight as well as hue: a doubled accent rim and a
+   heavier label, on a faint accent tint. accent-ink is AA on every ground the theme makes, the stores' too. */
+.echo-hw__cap[data-held],
+.echo-hw__cap[data-held]:not(:disabled):hover {
+  border-color: var(--echo-accent-ink);
+  background: color-mix(in srgb, var(--echo-accent) 12%, var(--echo-surface));
+  box-shadow: inset 0 0 0 1px var(--echo-accent-ink);
+  color: var(--echo-accent-ink);
+  font-weight: 650;
+}
 .echo-hw__cap[data-icon-only="true"] {
   padding: 0;
   width: var(--hw-h);
 }
+/* accent-ink, not accent: the ring must hold 3:1 against the ground (WCAG 1.4.11) in every theme, shops included. */
 .echo-hw__cap:focus-visible {
-  outline: 2px solid var(--echo-accent, #2563eb);
+  outline: 2px solid var(--echo-accent-ink);
   outline-offset: 2px;
 }
 .echo-hw__cap:disabled {
@@ -227,6 +240,11 @@
   }
   .echo-hw__cap {
     border-color: ButtonText;
+  }
+  .echo-hw__cap[data-held] {
+    border-color: Highlight;
+    outline: 2px solid Highlight;
+    outline-offset: -3px;
   }
   .echo-hw__dots > i {
     background: ButtonText;

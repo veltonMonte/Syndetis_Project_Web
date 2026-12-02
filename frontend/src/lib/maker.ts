@@ -75,6 +75,7 @@ export interface StoreCategory {
   slug: string
   description: string
   featured: boolean
+  image?: string
 }
 
 export interface StoreProduct {
@@ -110,6 +111,8 @@ export interface StoreSettings {
   seoDescription: string
   published: boolean
   publishedAt?: string
+  deliveryInstructions?: string
+  shippingFee?: number
 }
 
 export interface LayoutConfig {
@@ -299,87 +302,87 @@ export const COMPONENT_LIBRARY: {
   {
     type: 'announcement',
     label: 'Barra de Avisos',
-    description: 'Faixa superior para frete grátis, cupom ativo ou aviso de envio.',
-    defaultTitle: 'Frete grátis acima de R$ 299 · 5% OFF no Pix imediato',
-    defaultSubtitle: 'Promoção válida por tempo limitado',
+    description: 'Faixa superior para avisos da loja, lançamentos ou informações de envio.',
+    defaultTitle: 'Envio para todo o Brasil · Acompanhe seu pedido online',
+    defaultSubtitle: '',
     defaultVariant: 'minimal',
   },
   {
     type: 'hero',
     label: 'Hero Principal',
-    description: 'Abertura de impacto com título editorial, imagem e botão de ação.',
-    defaultTitle: 'Sua marca.\nEm movimento.',
-    defaultSubtitle: 'Peças criadas com identidade própria e acabamento impecável.',
-    defaultCta: 'Conhecer coleção',
+    description: 'Abertura da vitrine com título, foto principal e botão para o catálogo.',
+    defaultTitle: 'Nova coleção',
+    defaultSubtitle: 'Peças selecionadas com medidas, materiais e disponibilidade atualizada.',
+    defaultCta: 'Ver produtos',
     defaultVariant: 'editorial',
   },
   {
     type: 'categories',
     label: 'Grade de Categorias',
     description: 'Exibe as categorias ativas da sua loja para navegação rápida.',
-    defaultTitle: 'Explore por categoria',
-    defaultSubtitle: 'Encontre exatamente o que procura.',
+    defaultTitle: 'Categorias',
+    defaultSubtitle: '',
     defaultCta: 'Ver categorias',
     defaultVariant: 'grid',
   },
   {
     type: 'products',
     label: 'Vitrine de Produtos',
-    description: 'Grade com seus produtos cadastrados, preços e selos de destaque.',
-    defaultTitle: 'Seleção em destaque',
-    defaultSubtitle: 'Os favoritos dos nossos clientes.',
-    defaultCta: 'Comprar agora',
+    description: 'Grade com seus produtos cadastrados, preços e disponibilidade.',
+    defaultTitle: 'Destaques',
+    defaultSubtitle: '',
+    defaultCta: 'Ver produtos',
     defaultVariant: 'grid',
   },
   {
     type: 'product-detail',
     label: 'Produto em destaque',
     description: 'Galeria de imagens e informações de um produto do seu catálogo.',
-    defaultTitle: 'Conheça os detalhes',
-    defaultSubtitle: 'Apresente o produto e suas informações principais.',
+    defaultTitle: 'Em destaque',
+    defaultSubtitle: '',
     defaultCta: 'Adicionar à sacola',
     defaultVariant: 'editorial',
   },
   {
     type: 'editorial-banner',
     label: 'Banner Editorial',
-    description: 'Bloco visual para contar a história da marca ou destacar um lançamento.',
-    defaultTitle: 'Feito com propósito, desenhado para permanecer.',
-    defaultSubtitle: 'Cada detalhe do nosso processo une estética minimalista e matéria-prima selecionada.',
-    defaultCta: 'Nossa história',
+    description: 'Bloco institucional com texto e foto opcional sobre a marca ou coleção.',
+    defaultTitle: 'Sobre a marca',
+    defaultSubtitle: 'Trabalhamos com matérias-primas selecionadas e produção acompanhada de perto em cada etapa.',
+    defaultCta: 'Ver produtos',
     defaultVariant: 'highlight',
   },
   {
     type: 'benefits',
     label: 'Benefícios & Garantias',
-    description: 'Selos de confiança: frete rápido, Pix com desconto e garantia.',
-    defaultTitle: 'Compra 100% protegida e envio em até 24h',
-    defaultSubtitle: 'Pix com aprovação instantânea · Até 10x sem juros · Primeira troca grátis',
+    description: 'Informações objetivas sobre pagamento, envio e atendimento.',
+    defaultTitle: 'Como funciona a compra',
+    defaultSubtitle: 'Pagamento processado com segurança na finalização.\nEnvio com código para acompanhar o pedido.\nAtendimento pelos canais oficiais da loja.',
     defaultVariant: 'minimal',
   },
   {
     type: 'testimonials',
     label: 'Depoimentos de Clientes',
-    description: 'Prova social com avaliações verificadas de quem já comprou.',
-    defaultTitle: 'Quem recebe, recomenda',
-    defaultSubtitle: 'Avaliação média 4,9/5 baseada em mais de 420 pedidos entregues.',
+    description: 'Relatos reais enviados por clientes que já compraram na loja.',
+    defaultTitle: 'Relatos de clientes',
+    defaultSubtitle: '',
     defaultVariant: 'grid',
   },
   {
     type: 'newsletter',
     label: 'Clube & Newsletter',
-    description: 'Captura de e-mail para oferecer cupom na primeira compra.',
-    defaultTitle: 'Ganhe 10% OFF no primeiro pedido',
-    defaultSubtitle: 'Entre para a lista exclusiva e receba lançamentos antes de todo mundo.',
-    defaultCta: 'Quero meu cupom',
+    description: 'Bloco para divulgar novidades e reposições de estoque.',
+    defaultTitle: 'Novidades e reposições',
+    defaultSubtitle: 'Acompanhe os próximos lançamentos e lotes disponíveis.',
+    defaultCta: 'Ver novidades',
     defaultVariant: 'highlight',
   },
   {
     type: 'footer',
     label: 'Rodapé da Loja',
-    description: 'Links institucionais, canais de atendimento, selos de pagamento e CNPJ.',
-    defaultTitle: 'Atendimento dedicado de segunda a sábado.',
-    defaultSubtitle: 'Pagamentos via Pix, Visa, Mastercard e Elo · Ambiente criptografado',
+    description: 'Identificação da loja, informações de entrega e acompanhamento de pedido.',
+    defaultTitle: 'Atendimento de segunda a sexta.',
+    defaultSubtitle: '',
     defaultVariant: 'minimal',
   },
   {
@@ -485,24 +488,24 @@ export interface StoreTemplate {
 }
 
 export const templates: StoreTemplate[] = [
-  { id: 'linha', name: 'Linha', category: 'Composição editorial, marca ao centro e fotos amplas.', image: '', accent: '#16181d', background: '#f8f8f6', ink: '#16181d', headingFont: 'Newsreader, Georgia, serif', radius: 0, sections: ['announcement', 'hero', 'products', 'editorial-banner', 'footer'] },
-  { id: 'forma', name: 'Forma', category: 'Destaque central, contornos suaves e navegação por categorias.', image: '', accent: '#2f4a3a', background: '#e9ede3', ink: '#1f2b24', headingFont: 'Newsreader, Georgia, serif', radius: 1, sections: ['announcement', 'hero', 'categories', 'products', 'editorial-banner', 'footer'] },
-  { id: 'essencial', name: 'Essencial', category: 'Catálogo em foco, busca em destaque e cartões de produtos.', image: '', accent: '#1d4ed8', background: '#ffffff', ink: '#0f1729', headingFont: 'Space Grotesk, Arial, sans-serif', radius: 0.4, sections: ['announcement', 'hero', 'benefits', 'products', 'footer'] },
-  { id: 'presenca', name: 'Presença', category: 'Abertura imersiva, tipografia de contraste e composição simétrica.', image: '', collection: 'premium', accent: '#6b1f2e', background: '#f7f7f8', ink: '#1a1417', headingFont: 'Bodoni Moda, Georgia, serif', bodyFont: 'Jost, Segoe UI, sans-serif', heroStart: '#35101a', heroEnd: '#6b1f2e', radius: 0.1, sections: ['announcement', 'hero', 'categories', 'products', 'product-detail', 'editorial-banner', 'footer'] },
-  { id: 'impacto', name: 'Impacto', category: 'Títulos expressivos, blocos amplos e catálogo com linhas marcadas.', image: '', collection: 'premium', accent: '#2740ff', background: '#e6e6e3', ink: '#0d0d12', headingFont: 'Barlow Condensed, Impact, sans-serif', bodyFont: 'Barlow, Segoe UI, sans-serif', heroStart: '#2740ff', heroEnd: '#1a2bd0', radius: 0, sections: ['announcement', 'hero', 'categories', 'products', 'product-detail', 'editorial-banner', 'footer'] },
-  { id: 'horizonte', name: 'Horizonte', category: 'Superfícies suaves, respiro entre seções e destaque para os produtos.', image: '', collection: 'premium', accent: '#0e3b43', background: '#f0f4f5', ink: '#0e3b43', headingFont: 'Instrument Serif, Georgia, serif', bodyFont: 'Figtree, Segoe UI, sans-serif', heroStart: '#0e3b43', heroEnd: '#2a6770', radius: 1, sections: ['announcement', 'hero', 'categories', 'products', 'product-detail', 'editorial-banner', 'footer'] },
-  {"id":"pulso","name":"Pulso","category":"Campanha imersiva, produtos em leque e cartão de vidro.","image":"","collection":"movimento","accent":"#173db4","background":"#fafaf8","ink":"#17202a","headingFont":"Archivo Black, Arial, sans-serif","bodyFont":"Bricolage Grotesque, Segoe UI, sans-serif","radius":0.8,"cinematic":{"artwork":"/images/templates/movimento-pulso.webp","alt":"Três embalagens de demonstração com acabamento metálico e padrões marmorizados.","gradient":["#173db4","#10b58e","#f77d66"],"headline":"Feito para\nse destacar.","layout":"cinematic"},"sections":["announcement","hero","categories","products","product-detail","editorial-banner","footer"]},
-  {"id":"ambar","name":"Âmbar","category":"Editorial em duas colunas, narrativa e fotos amplas.","image":"","collection":"movimento","accent":"#291712","background":"#f5f0e8","ink":"#342b24","headingFont":"Instrument Serif, Georgia, serif","bodyFont":"Bricolage Grotesque, Segoe UI, sans-serif","radius":0.8,"cinematic":{"artwork":"/images/templates/movimento-ambar.webp","alt":"Embalagens, garrafa âmbar e cerâmica em uma composição de demonstração.","gradient":["#291712","#ab503b","#e6a758"],"headline":"Tempo de\nsentir.","layout":"editorial"},"sections":["hero","editorial-banner","categories","products","product-detail","footer"]},
-  {"id":"aurora","name":"Aurora","category":"Mosaico assimétrico com blocos de coleção e fotos.","image":"","collection":"movimento","accent":"#b51d59","background":"#fff9f1","ink":"#291728","headingFont":"Archivo Black, Arial, sans-serif","bodyFont":"Bricolage Grotesque, Segoe UI, sans-serif","radius":0.8,"cinematic":{"artwork":"/images/templates/movimento-aurora.webp","alt":"Três garrafas de demonstração com cores cítricas e elementos de frutas.","gradient":["#b51d59","#f15c2e","#f7c844"],"headline":"Uma nova\nenergia.","layout":"mosaic"},"sections":["announcement","hero","categories","editorial-banner","products","product-detail","footer"]},
-  {"id":"prisma","name":"Prisma","category":"Produto ao centro, características e descrição.","image":"","collection":"movimento","accent":"#c93232","background":"#ffffff","ink":"#15191d","headingFont":"Bricolage Grotesque, Arial, sans-serif","bodyFont":"Bricolage Grotesque, Segoe UI, sans-serif","radius":0.8,"cinematic":{"artwork":"/images/templates/movimento-prisma-tecnico.webp","alt":"Produto de demonstração: patinete elétrico em verde-petróleo, visto de lado.","gradient":["#142c54","#6b9fca","#eef7fa"],"headline":"Leve em\ncada detalhe.","layout":"technical"},"sections":["hero","products","product-detail","benefits","footer"]},
-  {"id":"vetor","name":"Vetor","category":"Catálogo primeiro, categorias laterais e busca.","image":"","collection":"movimento","accent":"#1e2826","background":"#f8f9f7","ink":"#17211b","headingFont":"Bricolage Grotesque, Arial, sans-serif","bodyFont":"Bricolage Grotesque, Segoe UI, sans-serif","radius":0.8,"cinematic":{"artwork":"/images/templates/movimento-vetor.webp","alt":"Três calçados de demonstração com texturas de tecido e detalhes em lima.","gradient":["#1e2826","#1d7356","#c8e84b"],"headline":"Seu próximo\nmovimento.","layout":"catalog"},"sections":["announcement","categories","products","hero","product-detail","footer"]},
-  {"id":"eon","name":"Éon","category":"Vitrine escura, fotografia ampla e faixa de produtos.","image":"","collection":"movimento","accent":"#b59059","background":"#151413","ink":"#f6f0e6","headingFont":"Instrument Serif, Georgia, serif","bodyFont":"Bricolage Grotesque, Segoe UI, sans-serif","radius":0.8,"cinematic":{"artwork":"/images/templates/movimento-eon.webp","alt":"Composição de demonstração com relógio, vidro facetado e couro.","gradient":["#19171a","#6a4332","#c0a773"],"headline":"O essencial,\nem outra luz.","layout":"immersive"},"sections":["hero","editorial-banner","products","product-detail","footer"]},
+  { id: 'linha', name: 'Linha', category: 'Editorial de revista: capa panorâmica, marca centralizada e grade em 3 colunas.', image: '', accent: '#16181d', background: '#f8f8f6', ink: '#16181d', headingFont: 'Newsreader, Georgia, serif', bodyFont: 'DM Sans, Segoe UI, sans-serif', radius: 0, sections: ['announcement', 'hero', 'products', 'editorial-banner', 'footer'] },
+  { id: 'forma', name: 'Forma', category: 'Ateliê autoral: molduras em arco, navegação em pílulas e cartões suaves.', image: '', accent: '#2f4a3a', background: '#e9ede3', ink: '#1f2b24', headingFont: 'Newsreader, Georgia, serif', bodyFont: 'Figtree, Segoe UI, sans-serif', radius: 1, sections: ['announcement', 'hero', 'categories', 'products', 'editorial-banner', 'footer'] },
+  { id: 'essencial', name: 'Essencial', category: 'Grande varejo e departamentos: busca no topo, barra de seções e grade de ofertas.', image: '', accent: '#141518', background: '#ffffff', ink: '#141518', headingFont: 'Space Grotesk, Arial, sans-serif', bodyFont: 'DM Sans, Segoe UI, sans-serif', radius: 0.2, sections: ['announcement', 'hero', 'benefits', 'products', 'footer'] },
+  { id: 'presenca', name: 'Presença', category: 'Moda e alfaiataria: capa dividida, tipografia clássica e peça principal ampliada.', image: '', collection: 'premium', accent: '#6b1f2e', background: '#f7f7f8', ink: '#1a1417', headingFont: 'Bodoni Moda, Georgia, serif', bodyFont: 'Jost, Segoe UI, sans-serif', heroStart: '#35101a', heroEnd: '#6b1f2e', radius: 0.1, sections: ['announcement', 'hero', 'categories', 'products', 'product-detail', 'editorial-banner', 'footer'] },
+  { id: 'impacto', name: 'Impacto', category: 'Lançamentos e drops: grade demarcada, tipografia condensada e etiqueta de preço.', image: '', collection: 'premium', accent: '#2740ff', background: '#e6e6e3', ink: '#0d0d12', headingFont: 'Barlow Condensed, Impact, sans-serif', bodyFont: 'Barlow, Segoe UI, sans-serif', heroStart: '#1929a8', heroEnd: '#0e175e', radius: 0, sections: ['announcement', 'hero', 'categories', 'products', 'product-detail', 'editorial-banner', 'footer'] },
+  { id: 'horizonte', name: 'Horizonte', category: 'Casa e rotina: barra flutuante, seções amplas e vitrine arejada.', image: '', collection: 'premium', accent: '#0e3b43', background: '#f0f4f5', ink: '#0e3b43', headingFont: 'Instrument Serif, Georgia, serif', bodyFont: 'Figtree, Segoe UI, sans-serif', heroStart: '#0e3b43', heroEnd: '#1c535c', radius: 1, sections: ['announcement', 'hero', 'categories', 'products', 'product-detail', 'editorial-banner', 'footer'] },
+  { id: 'pulso', name: 'Pulso', category: 'Vitrine de campanha: até três produtos em destaque e ficha completa na página.', image: '', collection: 'movimento', accent: '#173db4', background: '#fafaf8', ink: '#17202a', headingFont: 'Archivo Black, Arial, sans-serif', bodyFont: 'Bricolage Grotesque, Segoe UI, sans-serif', radius: 0.8, cinematic: { artwork: '/images/templates/movimento-pulso.webp', alt: 'Três embalagens de demonstração em composição de estúdio.', gradient: ['#173db4', '#11296b', '#0b1838'], headline: 'Lançamentos\nda estação', layout: 'cinematic' }, sections: ['announcement', 'hero', 'categories', 'products', 'product-detail', 'editorial-banner', 'footer'] },
+  { id: 'ambar', name: 'Âmbar', category: 'Narrativa e origem: abertura em duas colunas, bloco institucional e vitrine dupla.', image: '', collection: 'movimento', accent: '#291712', background: '#f5f0e8', ink: '#342b24', headingFont: 'Instrument Serif, Georgia, serif', bodyFont: 'Figtree, Segoe UI, sans-serif', radius: 0.8, cinematic: { artwork: '/images/templates/movimento-ambar.webp', alt: 'Embalagens, garrafa âmbar e cerâmica em estúdio.', gradient: ['#291712', '#6b3626', '#b87d4b'], headline: 'Peças feitas\ncom calma', layout: 'editorial' }, sections: ['hero', 'editorial-banner', 'categories', 'products', 'product-detail', 'footer'] },
+  { id: 'aurora', name: 'Aurora', category: 'Vitrine em mosaico: destaque lateral de foto, categorias e grade em duas colunas.', image: '', collection: 'movimento', accent: '#9e1c4e', background: '#fff9f1', ink: '#291728', headingFont: 'Bricolage Grotesque, Arial, sans-serif', bodyFont: 'Figtree, Segoe UI, sans-serif', radius: 0.8, cinematic: { artwork: '/images/templates/movimento-aurora.webp', alt: 'Três garrafas de vidro em composição iluminada.', gradient: ['#9e1c4e', '#c94a29', '#e5a93c'], headline: 'Novidades\nem destaque', layout: 'mosaic' }, sections: ['announcement', 'hero', 'categories', 'editorial-banner', 'products', 'product-detail', 'footer'] },
+  { id: 'prisma', name: 'Prisma', category: 'Produto técnico: especificações à esquerda, foto central e catálogo direto.', image: '', collection: 'movimento', accent: '#b82828', background: '#ffffff', ink: '#15191d', headingFont: 'Space Grotesk, Arial, sans-serif', bodyFont: 'DM Sans, Segoe UI, sans-serif', radius: 0.5, cinematic: { artwork: '/images/templates/movimento-prisma-tecnico.webp', alt: 'Produto técnico visto de perfil em estúdio.', gradient: ['#142c54', '#355f8a', '#eef4f8'], headline: 'Desenho limpo,\nuso diário', layout: 'technical' }, sections: ['hero', 'products', 'product-detail', 'benefits', 'footer'] },
+  { id: 'vetor', name: 'Vetor', category: 'Catálogo na entrada: menu lateral de categorias e grade imediata de produtos.', image: '', collection: 'movimento', accent: '#1e2826', background: '#f8f9f7', ink: '#17211b', headingFont: 'Space Grotesk, Arial, sans-serif', bodyFont: 'DM Sans, Segoe UI, sans-serif', radius: 0.4, cinematic: { artwork: '/images/templates/movimento-vetor.webp', alt: 'Três calçados esportivos em estúdio.', gradient: ['#1e2826', '#245243', '#8ca852'], headline: 'Catálogo\ncompleto', layout: 'catalog' }, sections: ['announcement', 'categories', 'products', 'hero', 'product-detail', 'footer'] },
+  { id: 'eon', name: 'Éon', category: 'Vitrine noturna: fundo escuro, fotografia ampla e faixa horizontal de produtos.', image: '', collection: 'movimento', accent: '#b59059', background: '#151413', ink: '#f6f0e6', headingFont: 'Instrument Serif, Georgia, serif', bodyFont: 'Jost, Segoe UI, sans-serif', radius: 0.3, cinematic: { artwork: '/images/templates/movimento-eon.webp', alt: 'Relógio, vidro facetado e couro em fundo escuro.', gradient: ['#151413', '#3b2920', '#8f7349'], headline: 'Série\npermanente', layout: 'immersive' }, sections: ['hero', 'editorial-banner', 'products', 'product-detail', 'footer'] },
 ]
 
 export const templateCollections = [
-  { id: 'original', title: 'Coleção original', description: 'Bases versáteis para começar e personalizar.', templates: templates.filter(item => !item.collection) },
-  { id: 'premium', title: 'Coleção premium', description: 'Composições com abertura imersiva e mais detalhes de produto.', templates: templates.filter(item => item.collection === 'premium') },
-  { id: 'movimento', title: 'Coleção Movimento', description: 'Seis bases distintas: campanha, editorial, mosaico, produto, catálogo e vitrine escura.', templates: templates.filter(item => item.collection === 'movimento') },
+  { id: 'original', title: 'Essenciais de varejo', description: 'Três arquiteturas diretas: editorial, ateliê orgânico e loja de catálogo.', templates: templates.filter(item => !item.collection) },
+  { id: 'premium', title: 'Autorais e lançamentos', description: 'Aberturas marcantes, página de produto integrada e grades com hierarquia própria.', templates: templates.filter(item => item.collection === 'premium') },
+  { id: 'movimento', title: 'Coleção Movimento', description: 'Seis estruturas especializadas: campanha, narrativa, mosaico, ficha técnica, catálogo lateral e vitrine escura.', templates: templates.filter(item => item.collection === 'movimento') },
 ]
 
 export function getStoreTemplate(id: Template): StoreTemplate {
