@@ -48,7 +48,7 @@ async function login(page: Page) {
 test('lojista conecta o Mercado Pago pela autorização do próprio Mercado Pago', async ({ page }) => {
   const state = await api(page)
   await login(page)
-  await page.getByRole('button', { name: 'Recebimentos' }).click()
+  await page.getByRole('tab', { name: 'Recebimentos' }).click()
   await expect(page.getByText('Não é preciso copiar chaves de API', { exact: false })).toBeVisible()
   await page.getByRole('button', { name: 'Conectar Mercado Pago' }).click()
   await expect(page).toHaveURL(/^https:\/\/auth\.mercadopago\.com\/authorization\?client_id=1234/)
@@ -67,7 +67,7 @@ test('lojista desconecta o Mercado Pago depois de confirmar', async ({ page }) =
   const state = await api(page)
   state.connected = true
   await login(page)
-  await page.getByRole('button', { name: 'Recebimentos' }).click()
+  await page.getByRole('tab', { name: 'Recebimentos' }).click()
   await page.getByRole('button', { name: 'Desconectar Mercado Pago' }).click()
   expect(state.disconnects).toBe(0)
   await page.getByRole('button', { name: 'Desconectar', exact: true }).click()

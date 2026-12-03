@@ -10,7 +10,20 @@
   --color-muted-foreground: var(--echo-text-dim);
 }
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; scroll-padding-top: 100px; }
+/*
+ * Syndetis' display face: page titles and a few editorial headings are set in a serif against the Segoe UI
+ * interface (frontend/DESIGN.md, "Product — face de destaque"). Echo has no display-face role, so the project owns this one.
+ * Storefront templates never read it: each store has its own fonts.
+ */
+:root { --font-display: Georgia, 'Times New Roman', serif; }
+/*
+ * Product decision (01/12/2026): no scrollbar is drawn anywhere, in the app, the storefront templates or the
+ * template cards. Scrolling by wheel, touch, trackpad and keyboard keeps working.
+ */
+* { scrollbar-width: none; }
+*::-webkit-scrollbar { display: none; }
+html { scroll-padding-top: 100px; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 body {
   overflow-x: clip;
   margin: 0;

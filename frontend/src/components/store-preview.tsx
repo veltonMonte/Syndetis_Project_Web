@@ -18,7 +18,17 @@ import {
   type PreviewCartLine,
 } from '@/lib/preview-cart'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
-import { Image as ImageIcon, Pencil, ShoppingBag } from 'lucide-react'
+import {
+  CreditCard,
+  Image as ImageIcon,
+  Lock,
+  Pencil,
+  RefreshCw,
+  Search,
+  ShieldCheck,
+  ShoppingBag,
+  Truck,
+} from 'lucide-react'
 import { createEchoTheme } from 'echo-ui-core/theme'
 import { HardwareButton } from '@/components/echo/hardware-button'
 import {
@@ -42,6 +52,7 @@ const shopViews = [['store', 'Vitrine'], ['product', 'Produto'], ['cart', 'Sacol
 
 interface StorePreviewProps {
   config?: LayoutConfig
+  showcaseProducts?: StoreProduct[]
   mobile?: boolean
   selectedComponentId?: string | null
   onSelectComponent?: (id: string, inline?: boolean) => void
@@ -78,6 +89,7 @@ interface StorePreviewProps {
 /** Render the Maker JSON; sample commerce runs only in the merchant's own Maker preview, real commerce only on published stores. */
 export function StorePreview({
   config = initialConfig,
+  showcaseProducts,
   mobile = false,
   selectedComponentId,
   onSelectComponent, onChangeComponent, renderSectionTools, renderInsert, onDropSection,
@@ -87,6 +99,7 @@ export function StorePreview({
   onAddPublicProduct, publicCart, resumeCheckout = false, orderReview, onExitOrder, onCheckoutViewChange, catalogControls, catalogPending, onSelectPublicCategory, publicCategory, catalogFooter, previewNavigation = false, headerAction, verified = false,
 }: StorePreviewProps) {
   const [search, setSearch] = useState('')
+  const [demoCategory, setDemoCategory] = useState('')
   const [cart, setCart] = useState<PreviewCartLine[]>([])
   const [shoppingView, setView] = useState<ShopView>(resumeCheckout ? 'checkout' : 'store')
   const view = orderReview ? 'order' : shoppingView
@@ -206,18 +219,10 @@ export function StorePreview({
     )
   }, [full.branding.backgroundColor, full.branding.textColor, full.branding.radius, preset.radius, full.accent, bodyFont])
   const headerTheme = useMemo(() => {
-    if (!preset.cinematic) return undefined
+    if (layout !== 'immersive') return undefined
     const result = createEchoTheme({
-      chassis:
-        layout === 'immersive' ||
-        (layout === 'cinematic' && accentInk(full.accent) === '#ffffff')
-          ? '#10121b'
-          : '#ffffff',
-      paper:
-        layout === 'immersive' ||
-        (layout === 'cinematic' && accentInk(full.accent) === '#ffffff')
-          ? '#ffffff'
-          : '#000000',
+      chassis: '#151413',
+      paper: '#f6f0e6',
       accent: full.accent,
       finish: 0,
       pills: false,
@@ -228,17 +233,39 @@ export function StorePreview({
         value,
       ]),
     ) as CSSProperties
-  }, [preset.cinematic, full.accent, layout])
-  const sections = full.components.filter(section => section.visible && (!isPublished || ((section.type !== 'testimonials' || !!section.items?.length) && section.type !== 'newsletter' && (section.type !== 'categories' || full.categories.length > 0))))
-  const products = full.products.filter(
-    (product) =>
-      (!activeCategoryFilter || product.categoryId === activeCategoryFilter) &&
-      (!demo ||
-        layout !== 'catalog' ||
-        product.name
-          .toLocaleLowerCase('pt-BR')
-          .includes(search.toLocaleLowerCase('pt-BR'))),
-  )
+  }, [full.accent, layout])
+  const leadProducts = showcaseProducts ?? full.products
+  const editorialHeader = ['linha', 'presenca', 'ambar', 'eon'].includes(preset.id)
+  const selectedCategory = isPublished
+    ? publicCategory || ''
+    : demo
+      ? demoCategory
+      : activeCategoryFilter || ''
+  const canFilterCategory = !!onSelectPublicCategory || demo
+  const hasOffers =
+    !isPublished &&
+    full.products.some((item) => (item.compareAtPrice ?? 0) > item.price)
+  function selectCategory(categoryId: string) {
+    const next = selectedCategory === categoryId ? '' : categoryId
+    if (onSelectPublicCategory) onSelectPublicCategory(next)
+    else if (demo) setDemoCategory(next)
+    jumpToSection('products')
+  }
+  const sections = full.components.filter(section => section.visible && (!isPublished || ((section.type !== 'testimonials' || !!section.items?.length) && section.type !== 'newsletter' && (section.type !== 'categories' || full.categories.length > 0) && (section.type !== 'product-detail' || leadProducts.length > 0))))
+  const normalizedSearch = search.trim().toLocaleLowerCase('pt-BR')
+  const products = full.products.filter((product) => {
+    const matchesCategory =
+      !selectedCategory ||
+      (selectedCategory === '__offers__'
+        ? (product.compareAtPrice ?? 0) > product.price
+        : product.categoryId === selectedCategory)
+    const matchesSearch =
+      !demo ||
+      !normalizedSearch ||
+      product.name.toLocaleLowerCase('pt-BR').includes(normalizedSearch) ||
+      (product.description || '').toLocaleLowerCase('pt-BR').includes(normalizedSearch)
+    return matchesCategory && matchesSearch
+  })
   const style = {
     ...theme,
     '--shop-type-scale': full.branding.typeScale ?? 1,
@@ -262,14 +289,14 @@ export function StorePreview({
     '--shop-body-font': bodyFont,
   } as CSSProperties
 
-  function image(src?: string, alt = 'Adicione uma imagem da sua marca') {
+  function image(src?: string, alt = 'Espaço reservado para imagem') {
     const url = src ? photo(src) : ''
     return isSafeImageSrc(url) ? (
-      <img className="shop-image" src={url} alt={alt} loading="lazy" />
+      <img className="shop-image" src={url} alt={alt} loading="lazy" decoding="async" />
     ) : (
       <div className="shop-placeholder">
-        <ImageIcon size={24} aria-hidden="true" />
-        <span>{onAddPublicProduct ? 'Imagem indisponível' : alt}</span>
+        <ImageIcon size={20} aria-hidden="true" />
+        <span>{onAddPublicProduct ? 'Sem foto cadastrada' : alt}</span>
       </div>
     )
   }
@@ -289,21 +316,24 @@ export function StorePreview({
             />
           )
         return <p className="shop-announcement"><StoreEditorText section={section} field="title" /></p>
-      case 'hero':
+      case 'hero': {
         if (preset.cinematic)
           return (
             <MotionStorefrontHero
               section={section}
               preset={preset}
               name={full.name}
-              products={full.products}
+              products={leadProducts}
               paused={motionPaused}
               userMotion={userMotion}
+              isPublished={isPublished}
               image={image}
             />
           )
+        const heroSrc = section.imageUrl || (isPublished ? leadProducts[0]?.image : undefined)
+        const showHeroMedia = !!heroSrc || (!isPublished && preset.id !== 'impacto')
         return (
-          <div className={'shop-hero shop-hero-' + section.variant}>
+          <div className={'shop-hero shop-hero-' + section.variant} data-no-media={!showHeroMedia || undefined}>
             <div className="shop-hero-copy">
               <h3><StoreEditorText section={section} field="title" /></h3>
               {(section.subtitle || full.description) && (
@@ -313,45 +343,150 @@ export function StorePreview({
                 <StoreAction section={section} className="shop-action">{section.ctaText}</StoreAction>
               )}
             </div>
-            {(!premium || section.imageUrl) && (
+            {showHeroMedia && (
               <div className="shop-hero-image">
                 {image(
-                  section.imageUrl,
-                  section.imageAlt || 'Adicione a foto de destaque',
+                  heroSrc,
+                  section.imageAlt || (heroSrc && leadProducts[0]?.name) || 'Imagem principal da vitrine',
                 )}
               </div>
             )}
           </div>
         )
-      case 'categories':
+      }
+      case 'categories': {
         if (onAddPublicProduct && !full.categories.length) return null
+        const categoryMedia = full.categories.map((category) => {
+          const rawSrc =
+            category.image ||
+            leadProducts.find(
+              (item) => item.categoryId === category.id && item.image,
+            )?.image
+          const resolved = rawSrc ? photo(rawSrc) : ''
+          return isSafeImageSrc(resolved) ? resolved : ''
+        })
+        const showPhotoCards =
+          layout !== 'catalog' && categoryMedia.some(Boolean)
         return (
           <div className="shop-categories">
-            <h4><StoreEditorText section={section} field="title" /></h4>
-            <div className={premium ? 'shop-category-tiles' : 'shop-chips'}>
-              {full.categories.length ? (
-                full.categories.map((category) => (
-                  onSelectPublicCategory
-                    ? <HardwareButton key={category.id} size="sm" held={publicCategory === category.id}
-                        aria-pressed={publicCategory === category.id} onClick={() => {
-                          onSelectPublicCategory(publicCategory === category.id ? '' : category.id)
-                          jumpToSection('products')
-                        }}>{category.name}</HardwareButton>
-                    : <span key={category.id}>{category.name}</span>
-                ))
-              ) : (
-                <p className="shop-empty">Suas categorias aparecerão aqui.</p>
+            <div className="shop-section-head">
+              <h4><StoreEditorText section={section} field="title" /></h4>
+              {section.subtitle && (
+                <p className="shop-description">
+                  <StoreEditorText section={section} field="subtitle" />
+                </p>
               )}
             </div>
+            {!full.categories.length ? (
+              <p className="shop-empty">As categorias cadastradas aparecem aqui.</p>
+            ) : showPhotoCards ? (
+              <div
+                className="shop-department-grid"
+                data-count={Math.min(4, full.categories.length)}
+              >
+                {full.categories.map((category, index) => {
+                  const active = selectedCategory === category.id
+                  const mediaUrl = categoryMedia[index]
+                  return (
+                    <article
+                      key={category.id}
+                      className="shop-department-card"
+                      data-active={active || undefined}
+                    >
+                      {mediaUrl &&
+                        (canFilterCategory ? (
+                          <a
+                            href={'#departamento-' + encodeURIComponent(category.id)}
+                            tabIndex={-1}
+                            aria-label={'Ver departamento ' + category.name}
+                            className="shop-department-media"
+                            onClick={(event) => {
+                              event.preventDefault()
+                              selectCategory(category.id)
+                            }}
+                          >
+                            <img
+                              className="shop-image"
+                              src={mediaUrl}
+                              alt=""
+                              loading="lazy"
+                            />
+                          </a>
+                        ) : (
+                          <div className="shop-department-media">
+                            <img
+                              className="shop-image"
+                              src={mediaUrl}
+                              alt=""
+                              loading="lazy"
+                            />
+                          </div>
+                        ))}
+                      <div className="shop-department-caption">
+                        {canFilterCategory ? (
+                          <HardwareButton
+                            size="sm"
+                            variant="ghost"
+                            held={active}
+                            aria-pressed={active}
+                            onClick={() => selectCategory(category.id)}
+                          >
+                            {category.name}
+                          </HardwareButton>
+                        ) : (
+                          <strong className="shop-department-title">
+                            {category.name}
+                          </strong>
+                        )}
+                        {category.description && (
+                          <p className="shop-department-desc">
+                            {category.description}
+                          </p>
+                        )}
+                      </div>
+                    </article>
+                  )
+                })}
+              </div>
+            ) : (
+              <div className={premium ? 'shop-category-tiles' : 'shop-chips'}>
+                {full.categories.map((category) =>
+                  canFilterCategory ? (
+                    <HardwareButton
+                      key={category.id}
+                      size="sm"
+                      variant="ghost"
+                      held={selectedCategory === category.id}
+                      aria-pressed={selectedCategory === category.id}
+                      onClick={() => selectCategory(category.id)}
+                    >
+                      {category.name}
+                    </HardwareButton>
+                  ) : (
+                    <span key={category.id}>{category.name}</span>
+                  ),
+                )}
+              </div>
+            )}
           </div>
         )
+      }
       case 'products':
         return (
           <div className="shop-catalog">
-            <h4><StoreEditorText section={section} field="title" /></h4>
-            {section.subtitle && (
-              <p className="shop-description"><StoreEditorText section={section} field="subtitle" /></p>
-            )}
+            <div className="shop-catalog-head">
+              <div>
+                <h4><StoreEditorText section={section} field="title" /></h4>
+                {section.subtitle && (
+                  <p className="shop-description"><StoreEditorText section={section} field="subtitle" /></p>
+                )}
+              </div>
+              {!!products.length && (
+                <span className="shop-catalog-count">
+                  {products.length} {products.length === 1 ? 'item' : 'itens'}
+                </span>
+              )}
+            </div>
             {catalogControls}
             {products.length ? (
               <div
@@ -362,39 +497,116 @@ export function StorePreview({
                 }
                 tabIndex={layout === 'immersive' ? 0 : undefined}
               >
-                {products.map((product) => (
-                  <article className="shop-product" key={product.id}>
-                    <div className="shop-product-image">
-                      {image(
-                        product.image,
-                        product.image ? product.name : 'Imagem do produto',
-                      )}
-                      {product.badge && (
-                        <span className="shop-badge">{product.badge}</span>
-                      )}
-                    </div>
-                    <p className="shop-product-name">{product.name}</p>
-                    <p className="shop-price">
-                      {product.compareAtPrice &&
-                      product.compareAtPrice > product.price ? (
-                        <del>{formatBRL(product.compareAtPrice)}</del>
-                      ) : null}
-                      <span>{formatBRL(product.price)}</span>
-                    </p>
-                    {commerceEnabled && (
-                      <div className="shop-product-actions">
-                        <HardwareButton size="sm" onClick={() => viewProduct(product.id)}>{'Ver produto: ' + product.name}</HardwareButton>
-                        {!product.options?.length && <HardwareButton size="sm" variant="ghost"
-                          disabled={availableFor(product) < 1}
-                          onClick={() => addProduct(product)}>{product.stock === 0 ? 'Produto indisponível' : 'Adicionar ao pedido'}</HardwareButton>}
+                {products.map((product) => {
+                  const discountPct =
+                    product.compareAtPrice &&
+                    product.compareAtPrice > product.price
+                      ? Math.round(
+                          (1 - product.price / product.compareAtPrice) * 100,
+                        )
+                      : 0
+                  const maxInst = !isPublished
+                    ? full.settings.maxInstallments || 0
+                    : 0
+                  const optionValues = product.options?.[0]?.values.slice(0, 5)
+                  const media = (
+                    <>
+                      <div className="shop-product-image">
+                        {image(
+                          product.image,
+                          product.image ? product.name : 'Sem foto cadastrada',
+                        )}
+                        {(discountPct > 0 || product.badge) && (
+                          <div className="shop-badges">
+                            {discountPct > 0 && (
+                              <span className="shop-badge shop-badge-discount">
+                                -{discountPct}%
+                              </span>
+                            )}
+                            {product.badge && (
+                              <span className="shop-badge">{product.badge}</span>
+                            )}
+                          </div>
+                        )}
                       </div>
-                    )}
-                  </article>
-                ))}
+                      <p className="shop-product-name">{product.name}</p>
+                    </>
+                  )
+                  return (
+                    <article className="shop-product" key={product.id}>
+                      {commerceEnabled ? (
+                        <a
+                          href={'#produto-' + encodeURIComponent(product.id)}
+                          className="shop-product-card-link"
+                          aria-label={'Ver produto: ' + product.name}
+                          onClick={(event) => {
+                            event.preventDefault()
+                            if (!onSelectComponent) viewProduct(product.id)
+                          }}
+                        >
+                          {media}
+                        </a>
+                      ) : (
+                        media
+                      )}
+                      {!!optionValues?.length && (
+                        <p className="shop-card-options">
+                          {optionValues.join(' · ')}
+                        </p>
+                      )}
+                      <div className="shop-price-group">
+                        <p className="shop-price">
+                          {product.compareAtPrice &&
+                          product.compareAtPrice > product.price ? (
+                            <del>{formatBRL(product.compareAtPrice)}</del>
+                          ) : null}
+                          <strong>{formatBRL(product.price)}</strong>
+                        </p>
+                        {maxInst > 1 && product.price >= 60 && (
+                          <p className="shop-installments">
+                            {'até ' +
+                              maxInst +
+                              'x de ' +
+                              formatBRL(product.price / maxInst) +
+                              ' sem juros'}
+                          </p>
+                        )}
+                      </div>
+                      {commerceEnabled && (
+                        <div className="shop-product-actions">
+                          {product.options?.length ? (
+                            <HardwareButton
+                              size="sm"
+                              variant="ghost"
+                              fullWidth
+                              onClick={() => {
+                                if (!onSelectComponent) viewProduct(product.id)
+                              }}
+                            >
+                              Escolher opções
+                            </HardwareButton>
+                          ) : (
+                            <HardwareButton
+                              size="sm"
+                              variant="ghost"
+                              fullWidth
+                              disabled={availableFor(product) < 1}
+                              onClick={() => addProduct(product)}
+                            >
+                              {product.stock === 0
+                                ? 'Produto indisponível'
+                                : 'Adicionar ao pedido'}
+                            </HardwareButton>
+                          )}
+                        </div>
+                      )}
+                    </article>
+                  )
+                })}
               </div>
             ) : !catalogPending && (
               <div className="shop-empty">
-                {publicCategory || full.products.length
+                {selectedCategory || normalizedSearch || full.products.length
                   ? 'Nenhum produto encontrado neste filtro.'
                   : onAddPublicProduct ? 'Nenhum produto encontrado.' : 'Seu catálogo está vazio. Adicione produtos na aba Produtos.'}
               </div>
@@ -405,8 +617,8 @@ export function StorePreview({
       case 'product-detail': {
         const productId = section.productId
         const product = productId
-          ? full.products.find((item) => item.id === productId)
-          : full.products[0]
+          ? leadProducts.find((item) => item.id === productId)
+          : leadProducts[0]
         return (
           <PremiumProductDetails
             key={product?.id || section.id}
@@ -422,48 +634,174 @@ export function StorePreview({
       }
       case 'editorial-banner':
         return (
-          <div className="shop-story">
-            <h4><StoreEditorText section={section} field="title" /></h4>
-            <div>
-              <p><StoreEditorText section={section} field="subtitle" /></p>
-              {section.ctaText && <span>{section.ctaText}</span>}
+          <div className="shop-story" data-has-image={!!section.imageUrl || undefined}>
+            {section.imageUrl && (
+              <div className="shop-story-media">
+                {image(section.imageUrl, section.imageAlt || section.title || full.name)}
+              </div>
+            )}
+            <div className="shop-story-body">
+              <h4><StoreEditorText section={section} field="title" /></h4>
+              <div>
+                <p><StoreEditorText section={section} field="subtitle" /></p>
+                {section.ctaText && (
+                  <StoreAction section={section} className="shop-story-link">{section.ctaText}</StoreAction>
+                )}
+              </div>
             </div>
           </div>
         )
-      case 'benefits':
+      case 'benefits': {
+        const icons = [CreditCard, Truck, RefreshCw, ShieldCheck]
+        const labels = [
+          'Pagamento facilitado',
+          'Entrega rápida',
+          'Troca fácil',
+          'Compra segura',
+        ]
         return (
           <div className="shop-benefits" aria-label={section.title}>
             {section.subtitle
               .split('\n')
               .filter(Boolean)
-              .map((text, index) => (
-                <div key={index}>
-                  <strong>
-                    {['Pagamento', 'Entrega', 'Trocas'][index] || section.title}
-                  </strong>
-                  <p>{text}</p>
-                </div>
-              ))}
+              .map((text, index) => {
+                const Icon = icons[index % icons.length]
+                return (
+                  <div className="shop-benefit-item" key={index}>
+                    <span className="shop-benefit-icon" aria-hidden="true">
+                      <Icon size={18} />
+                    </span>
+                    <div>
+                      <strong>{labels[index] || section.title}</strong>
+                      <p>{text}</p>
+                    </div>
+                  </div>
+                )
+              })}
           </div>
         )
+      }
       case 'footer':
         return (
           <footer className="shop-footer">
-            <div>
-              <strong>{section.title || full.name}</strong>
-              {section.subtitle && <p><StoreEditorText section={section} field="subtitle" /></p>}
-              {full.settings.supportEmail && (
-                <p>{full.settings.supportEmail}</p>
-              )}
-              {full.settings.whatsapp && <p>{full.settings.whatsapp}</p>}
+            <div className="shop-footer-columns">
+              <div className="shop-footer-brand">
+                <strong>{section.title || full.name}</strong>
+                {section.subtitle ? (
+                  <p><StoreEditorText section={section} field="subtitle" /></p>
+                ) : full.description ? (
+                  <p>{full.description}</p>
+                ) : null}
+                {full.settings.supportEmail && (
+                  <p>{full.settings.supportEmail}</p>
+                )}
+                {full.settings.whatsapp && (
+                  <p>Atendimento: {full.settings.whatsapp}</p>
+                )}
+              </div>
+              {full.categories.length > 0 ? (
+                <div>
+                  <strong>Departamentos</strong>
+                  <nav
+                    className="shop-footer-links"
+                    aria-label="Departamentos no rodapé"
+                  >
+                    {full.categories.slice(0, 5).map((category) => (
+                      <a
+                        key={category.id}
+                        href="#produtos"
+                        onClick={(event) => {
+                          event.preventDefault()
+                          selectCategory(category.id)
+                        }}
+                      >
+                        {category.name}
+                      </a>
+                    ))}
+                  </nav>
+                </div>
+              ) : !isPublished ? (
+                <div>
+                  <strong>Sobre a loja</strong>
+                  <p>
+                    {full.description ||
+                      'Informações institucionais e canais de atendimento.'}
+                  </p>
+                </div>
+              ) : null}
+              <div>
+                <strong>Atendimento</strong>
+                {isPublished && full.settings.deliveryInstructions && (
+                  <p>{full.settings.deliveryInstructions}</p>
+                )}
+                {!isPublished && full.settings.freeShippingThreshold > 0 && (
+                  <p>
+                    Frete grátis em compras acima de{' '}
+                    {formatBRL(full.settings.freeShippingThreshold)}.
+                  </p>
+                )}
+                <nav
+                  className="shop-footer-links"
+                  aria-label="Atendimento e políticas"
+                >
+                  {isPublished ? (
+                    <>
+                      <a
+                        href={
+                          '#/lojas/' +
+                          encodeURIComponent(full.settings.slug) +
+                          '/pedidos'
+                        }
+                      >
+                        Acompanhar pedido
+                      </a>
+                      <a href="#/legal/privacidade">Privacidade</a>
+                    </>
+                  ) : (
+                    <>
+                      <a
+                        href="#sacola"
+                        onClick={(event) => {
+                          event.preventDefault()
+                          if (commerceEnabled) goTo('cart')
+                        }}
+                      >
+                        Minha sacola
+                      </a>
+                      <a
+                        href="#produtos"
+                        onClick={(event) => {
+                          event.preventDefault()
+                          jumpToSection('products')
+                        }}
+                      >
+                        Entregas e trocas
+                      </a>
+                    </>
+                  )}
+                </nav>
+              </div>
+              <div>
+                <strong>Pagamento e segurança</strong>
+                <div
+                  className="shop-payment-tags"
+                  aria-label="Meios de pagamento aceitos"
+                >
+                  <span>Pix</span>
+                  <span>Cartão de crédito</span>
+                  {!isPublished && full.settings.maxInstallments > 1 && (
+                    <span>Até {full.settings.maxInstallments}x</span>
+                  )}
+                </div>
+                <p className="shop-security-note">
+                  <Lock size={13} aria-hidden="true" />
+                  <span>Ambiente criptografado · Mercado Pago</span>
+                </p>
+              </div>
             </div>
-            {(full.description || !isPublished) && <div>
-              <strong>Sobre a loja</strong>
-              <p>{full.description || 'Apresente sua marca e seus canais de atendimento.'}</p>
-            </div>}
-            <div>
-              <strong>Feito com Syndetis</strong>
-              <p>Conteúdo e condições definidos pela loja.</p>
+            <div className="shop-footer-bar">
+              <span>© {new Date().getFullYear()} {section.title || full.name}. Todos os direitos reservados.</span>
+              <span>Tecnologia Syndetis Commerce</span>
             </div>
           </footer>
         )
@@ -473,7 +811,7 @@ export function StorePreview({
             <h4><StoreEditorText section={section} field="title" /></h4>
             <p><StoreEditorText section={section} field="subtitle" /></p>
             {section.ctaText && (
-              <span className="shop-action">{section.ctaText}</span>
+              <StoreAction section={section} className="shop-action">{section.ctaText}</StoreAction>
             )}
           </div>
         )
@@ -515,7 +853,8 @@ export function StorePreview({
   const withInsert = (section: StoreComponent) => <div className="shop-editor-section-wrap" key={section.id}>{renderInsert?.(section.id)}{renderSection(section)}</div>
   const productSection = sections.find(section => section.type === 'product-detail')
   const detailProduct = full.products.find(item => item.id === detailProductId) ??
-    full.products.find(item => item.id === productSection?.productId) ?? full.products[0]
+    leadProducts.find(item => item.id === detailProductId) ??
+    leadProducts.find(item => item.id === productSection?.productId) ?? leadProducts[0]
   const detailContent = productSection ?? { id: 'product-page', type: 'product-detail' as const, title: 'Sobre o produto', subtitle: '', visible: true, variant: 'editorial' as const }
   const screenLabel = view === 'product' ? 'Detalhes do produto' : view === 'cart' ? 'Sua sacola' : view === 'order' ? 'Seu pedido' : 'Finalizar compra'
   return (
@@ -545,31 +884,99 @@ export function StorePreview({
           {sections
             .filter((section) => section.type === 'announcement')
             .map(onChangeComponent ? withInsert : renderSection)}
-          <header className="shop-header" style={headerTheme}>
-            {view === 'store' && (isPublished || demo) && <nav className="shop-header-links" aria-label="Navegação da loja">
-              {([['categories', 'Categorias'], ['products', 'Produtos'], ['footer', 'Sobre a loja']] as const)
-                .filter(([type]) => sections.some(section => section.type === type))
-                .map(([type, label]) => <HardwareButton key={type} size="sm" variant="ghost"
-                  onClick={() => jumpToSection(type)}>{label}</HardwareButton>)}
-            </nav>}
+          <header
+            className="shop-header"
+            data-header-mode={editorialHeader ? 'editorial' : 'retail'}
+            style={headerTheme}
+          >
+            {view === 'store' && editorialHeader && (isPublished || demo) ? (
+              <nav className="shop-header-links" aria-label="Navegação da loja">
+                {([
+                  ['categories', 'Departamentos'],
+                  ['products', 'Coleção'],
+                  ['footer', 'Atendimento'],
+                ] as const)
+                  .filter(([type]) =>
+                    sections.some((section) => section.type === type),
+                  )
+                  .map(([type, label]) => (
+                    <a
+                      key={type}
+                      href={'#secao-' + type}
+                      className="shop-nav-link"
+                      onClick={(event) => {
+                        event.preventDefault()
+                        jumpToSection(type)
+                      }}
+                    >
+                      {label}
+                    </a>
+                  ))}
+              </nav>
+            ) : view === 'store' && editorialHeader && !isPublished ? (
+              <div className="shop-header-links" aria-hidden="true">
+                <span className="shop-nav-link">Novidades</span>
+                <span className="shop-nav-link">Coleção</span>
+              </div>
+            ) : null}
             <strong className="shop-brand" data-verified={verified || undefined}>
               {isSafeImageSrc(full.branding.logoUrl) ? (
-                <img src={full.branding.logoUrl} alt={full.name} />
+                <img src={full.branding.logoUrl} alt={full.name} decoding="async" />
               ) : (
                 full.name
               )}
               {verified && <VerifiedBadge size="sm" />}
             </strong>
-            {view === 'store' && demo && layout === 'catalog' && <div className="showcase-search">
-              <Field aria-label="Buscar produtos no modelo" placeholder="Buscar produtos..." value={search} onValueChange={setSearch} size="sm" />
-            </div>}
+            {view === 'store' && demo && (
+              <div className="showcase-search">
+                <Field
+                  type="search"
+                  aria-label="Buscar produtos no modelo"
+                  placeholder="O que você procura hoje?"
+                  value={search}
+                  onValueChange={setSearch}
+                  size="sm"
+                />
+              </div>
+            )}
+            {view === 'store' && !demo && !isPublished && !editorialHeader && (
+              <div className="shop-search-cue" aria-hidden="true">
+                <Search size={15} />
+                <span>Buscar por produto, departamento ou marca...</span>
+              </div>
+            )}
+            {view === 'store' && !editorialHeader && isPublished && (
+              <nav className="shop-header-links" aria-label="Navegação da loja">
+                {([
+                  ['categories', 'Departamentos'],
+                  ['products', 'Produtos'],
+                  ['footer', 'Atendimento'],
+                ] as const)
+                  .filter(([type]) =>
+                    sections.some((section) => section.type === type),
+                  )
+                  .map(([type, label]) => (
+                    <a
+                      key={type}
+                      href={'#secao-' + type}
+                      className="shop-nav-link"
+                      onClick={(event) => {
+                        event.preventDefault()
+                        jumpToSection(type)
+                      }}
+                    >
+                      {label}
+                    </a>
+                  ))}
+              </nav>
+            )}
             {commerceEnabled ? (
               <div className="shop-bag">
                 {headerAction}
                 <HardwareButton
                   size="sm"
-                  variant={preset.cinematic ? 'neutral' : 'ghost'}
-                  icon={<ShoppingBag size={18} />}
+                  variant="ghost"
+                  icon={<ShoppingBag size={17} />}
                   onClick={() => goTo('cart')}
                 >
                   {'Sacola (' + cartCount + ')'}
@@ -577,11 +984,73 @@ export function StorePreview({
               </div>
             ) : (
               <span className="shop-bag">
-                <ShoppingBag size={18} aria-hidden="true" />
+                <ShoppingBag size={17} aria-hidden="true" />
                 <span>Sacola (0)</span>
               </span>
             )}
           </header>
+          {view === 'store' &&
+            full.categories.length > 0 &&
+            layout !== 'catalog' && (
+              <nav
+                className="shop-department-bar"
+                aria-label="Departamentos"
+                style={headerTheme}
+              >
+                <a
+                  href="#produtos"
+                  className="shop-dept-link"
+                  data-active={!selectedCategory || undefined}
+                  aria-current={
+                    !selectedCategory && canFilterCategory ? 'true' : undefined
+                  }
+                  onClick={(event) => {
+                    event.preventDefault()
+                    if (onSelectPublicCategory) onSelectPublicCategory('')
+                    else if (demo) setDemoCategory('')
+                    jumpToSection('products')
+                  }}
+                >
+                  Novidades
+                </a>
+                {full.categories.map((category) => {
+                  const active = selectedCategory === category.id
+                  return (
+                    <a
+                      key={category.id}
+                      href="#produtos"
+                      className="shop-dept-link"
+                      data-active={active || undefined}
+                      aria-current={active ? 'true' : undefined}
+                      onClick={(event) => {
+                        event.preventDefault()
+                        selectCategory(category.id)
+                      }}
+                    >
+                      {category.name}
+                    </a>
+                  )
+                })}
+                {hasOffers && (
+                  <a
+                    href="#produtos"
+                    className="shop-dept-link shop-dept-offers"
+                    data-active={
+                      selectedCategory === '__offers__' || undefined
+                    }
+                    aria-current={
+                      selectedCategory === '__offers__' ? 'true' : undefined
+                    }
+                    onClick={(event) => {
+                      event.preventDefault()
+                      selectCategory('__offers__')
+                    }}
+                  >
+                    Ofertas
+                  </a>
+                )}
+              </nav>
+            )}
           {view === 'store' ? <>
             {sections.filter(section => section.type !== 'announcement').map(onChangeComponent ? withInsert : renderSection)}
             {renderInsert?.()}

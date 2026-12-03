@@ -11,7 +11,7 @@ import { MakerPublishReview } from '@/components/maker-publish-review'
 import { Accordion } from '@/components/echo/accordion'
 import { Select } from '@/components/echo/select'
 import { applyStoreTemplate } from '@/lib/store-templates'
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useId, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { createEchoTheme } from 'echo-ui-core/theme'
 import { useAppearance } from '@/lib/appearance-context'
 import { MakerCanvas, type CanvasDevice } from '@/components/maker-canvas'
@@ -32,15 +32,17 @@ import {
   FolderPlus,
   GripVertical,
   Layers3,
+  Package,
   PackagePlus,
   Palette,
   Plus,
   Undo2,
   Redo2,
   History,
-  Trash2,
 } from 'lucide-react'
+import { ConfirmButton } from '@/components/echo/confirm-button'
 import { HardwareButton } from '@/components/echo/hardware-button'
+import { ImageUpload } from '@/components/image-upload'
 import { Field } from '@/components/echo/field'
 import { Textarea } from '@/components/echo/textarea'
 import { Panel } from '@/components/echo/panel'
@@ -86,7 +88,8 @@ export function MakerStudio({
   storeId?: string
   onStoreSaved: (id: string) => void
 }) {
-  const full = ensureFullConfig(config)
+  const full = useMemo(() => ensureFullConfig(config), [config])
+  const uid = useId()
   const toast = useToast()
   const controlSize = window.matchMedia('(pointer: coarse)').matches ? 'md' : 'sm'
   const { theme: appearance } = useAppearance()
@@ -281,7 +284,14 @@ export function MakerStudio({
     if (!capabilities.structuralEditing) return
     const index = full.components.findIndex((c) => c.id === id)
     const targetIndex = index + direction
-    if (index < 0 || targetIndex < 0 || targetIndex >= full.components.length) return
+    if (
+      index < 0 ||
+      targetIndex < 0 ||
+      targetIndex >= full.components.length ||
+      isSystemSection(full.components[index]) ||
+      isSystemSection(full.components[targetIndex])
+    )
+      return
     const next = [...full.components]
     const [moved] = next.splice(index, 1)
     next.splice(targetIndex, 0, moved)
@@ -294,10 +304,13 @@ export function MakerStudio({
     if (!sourceId || sourceId === targetId) return
     const fromIdx = full.components.findIndex((c) => c.id === sourceId)
     const toIdx = full.components.findIndex((c) => c.id === targetId)
-    if (fromIdx < 0 || toIdx < 0) return
+    if (fromIdx < 0 || toIdx < 0 || isSystemSection(full.components[fromIdx])) return
     const next = [...full.components]
     const [moved] = next.splice(fromIdx, 1)
-    next.splice(fromIdx < toIdx ? toIdx - 1 : toIdx, 0, moved)
+    const footerIdx = next.findIndex((c) => isSystemSection(c))
+    const desiredIdx = fromIdx < toIdx ? toIdx - 1 : toIdx
+    const insertIdx = footerIdx >= 0 ? Math.min(desiredIdx, footerIdx) : desiredIdx
+    next.splice(insertIdx, 0, moved)
     updateConfig({ components: next })
     draggedCompId.current = null
   }
@@ -331,13 +344,21 @@ export function MakerStudio({
     toast({ title: 'Categoria criada', body: `Categoria "${created.name}" adicionada à loja.` })
   }
 
+  // Deletions are confirmed inline and can be undone from the toast (DESIGN.md, "edição direta e recuperação").
   function handleDeleteCategory(id: string) {
-    const target = full.categories.find((c) => c.id === id)
+    const originalIndex = full.categories.findIndex((c) => c.id === id)
+    const target = full.categories[originalIndex]
+    if (!target) return
     updateConfig({ categories: full.categories.filter((c) => c.id !== id) })
     if (previewCatFilter === id) setPreviewCatFilter(null)
     toast({
       title: 'Categoria excluída',
-      body: target ? `"${target.name}" foi removida.` : 'Categoria removida.',
+      body: <span>{`"${target.name}" foi removida.`} <HardwareButton size="sm" onClick={() => {
+        const current = latestConfig.current.categories
+        if (publicationLock.current || current.some(category => category.id === id)) return
+        const position = Math.min(originalIndex, current.length)
+        updateConfig({ categories: [...current.slice(0, position), target, ...current.slice(position)] })
+      }} aria-label={`Desfazer exclusão de ${target.name}`} icon={<Undo2 size={14} />} iconOnly /></span>,
     })
   }
 
@@ -412,11 +433,18 @@ export function MakerStudio({
   }
 
   function handleDeleteProduct(id: string) {
-    const target = full.products.find((p) => p.id === id)
+    const originalIndex = full.products.findIndex((p) => p.id === id)
+    const target = full.products[originalIndex]
+    if (!target) return
     updateConfig({ products: full.products.filter((p) => p.id !== id) })
     toast({
       title: 'Produto removido',
-      body: target ? `"${target.name}" foi excluído do catálogo.` : 'Produto excluído.',
+      body: <span>{`"${target.name}" foi excluído do catálogo.`} <HardwareButton size="sm" onClick={() => {
+        const current = latestConfig.current.products
+        if (publicationLock.current || current.some(product => product.id === id)) return
+        const position = Math.min(originalIndex, current.length)
+        updateConfig({ products: [...current.slice(0, position), target, ...current.slice(position)] })
+      }} aria-label={`Desfazer exclusão de ${target.name}`} icon={<Undo2 size={14} />} iconOnly /></span>,
     })
   }
 
@@ -484,6 +512,40 @@ export function MakerStudio({
     }
   }
 
+  // The canvas is a whole storefront. Typing in the side forms (a new product's name, a category) re-renders
+  // this component on every key, so the preview is rebuilt only when what it shows or edits changes.
+  // Its handlers read exactly these values, so none of them can act on a stale copy.
+  const canvasPreview = useMemo(() => (
+    <StorePreview
+      config={full}
+      selectedComponentId={selectedCompId}
+      onSelectComponent={(id, inline) => {
+        setSelectedCompId(id)
+        setActiveTab('componentes')
+        if (!inline && window.matchMedia('(max-width: 760px)').matches) {
+          requestAnimationFrame(() => sidebarRef.current?.scrollIntoView({ block: 'start' }))
+        }
+      }}
+      onChangeComponent={(id,patch)=>updateConfig({components:latestConfig.current.components.map(section=>section.id===id ? {...section,...patch} : section)},'inline:'+id+':'+Object.keys(patch).join(','))}
+      onDropSection={capabilities.structuralEditing ? (sourceId,targetId)=>{draggedCompId.current=sourceId;handleDropComponent(targetId)} : undefined}
+      renderSectionTools={section=><div className="maker-floating-tools" data-visible={selectedCompId === section.id || undefined}>
+        <span className="maker-block-name">{SECTION_NAMES[section.type]}</span>
+        {selectedCompId === section.id && <>
+          {capabilities.structuralEditing && !isSystemSection(section) && <FreeMoveHandle section={section} device={frameDevice} label={'Mover ' + SECTION_NAMES[section.type] + ' livremente'} onMove={next => updateConfig({components:latestConfig.current.components.map(item=>item.id===section.id ? {...item,position:withPosition(item,frameDevice,next)} : item)},'position:'+section.id+':'+frameDevice+':'+Date.now())}/>}
+          <HardwareButton size="sm" disabled={!capabilities.structuralEditing || isSystemSection(section)} onClick={()=>duplicateComponent(section.id)}>Duplicar</HardwareButton>
+          <MakerDeleteButton label="Excluir" disabled={!capabilities.structuralEditing || isSystemSection(section)} onRemove={()=>removeComponent(section.id)}/>
+        </>}
+      </div>}
+      renderInsert={capabilities.structuralEditing ? beforeId=>{
+        // Insert points sit only around the selected section, so the page reads as a page and not as a stack of buttons.
+        const index = beforeId ? full.components.findIndex(section=>section.id===beforeId) : full.components.length
+        if (!selectedCompId || (full.components[index]?.id !== selectedCompId && full.components[index-1]?.id !== selectedCompId)) return null
+        return <div className="maker-insert-point"><HardwareButton size="sm" icon={<Plus size={12}/>} aria-label={beforeId ? 'Inserir seção antes de '+SECTION_NAMES[full.components[index].type] : 'Inserir seção no final'} onClick={()=>{setInsertBeforeId(beforeId);setShowComponentCatalog(true);setActiveTab('componentes');sidebarRef.current?.scrollTo({top:0})}}>Adicionar seção aqui</HardwareButton></div>
+      } : undefined}
+      activeCategoryFilter={previewCatFilter}
+    />
+  ), [full, selectedCompId, capabilities, frameDevice, previewCatFilter])
+
   return (
     <section className="maker-page maker-studio visual-maker" style={editorTheme}>
       {/* Top Studio Header */}
@@ -493,7 +555,7 @@ export function MakerStudio({
           <span className="visual-store-name">{full.name}</span>
         </div>
         <div className="maker-header-actions">
-          <span className="visual-sync-status" role="status">{localSaveFailed ? 'Falha ao salvar neste navegador' : sync.phase === 'saving' ? 'Salvando no servidor…' : sync.phase === 'waiting' ? 'Salvo no navegador · sincronizando…' : sync.phase === 'synced' ? 'Salvo automaticamente às ' + new Date(sync.savedAt!).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}) : sync.phase === 'error' ? 'Salvo no navegador · servidor pendente' : 'Rascunho neste navegador'}</span>
+          <span className="visual-sync-status" role="status">{localSaveFailed ? 'Falha ao salvar neste navegador' : sync.phase === 'saving' ? 'Salvando no servidor…' : sync.phase === 'waiting' ? 'Salvo no navegador · sincronizando…' : sync.phase === 'synced' ? 'Salvo automaticamente às ' + new Date(sync.savedAt!).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}) : sync.phase === 'error' ? 'Salvo no navegador · servidor pendente' : 'Rascunho salvo neste navegador'}</span>
           <HardwareButton icon={<Undo2 size={14}/>} disabled={!history.past.length || publishing} onClick={undo} aria-label="Desfazer" iconOnly />
           <HardwareButton icon={<Redo2 size={14}/>} disabled={!history.future.length || publishing} onClick={redo} aria-label="Refazer" iconOnly />
           <MakerTemplatePicker disabled={publishing} name={full.name} current={full.template} onChoose={chooseTemplate}/>
@@ -508,55 +570,52 @@ export function MakerStudio({
         <HardwareButton size={controlSize} held={activeTab === 'identidade'} aria-pressed={activeTab === 'identidade'} icon={<Palette size={14} />} onClick={() => openEditorTab('identidade')}>Sua marca</HardwareButton>
         <HardwareButton size={controlSize} held={activeTab === 'componentes'} aria-pressed={activeTab === 'componentes'} icon={<Layers3 size={14} />} onClick={() => openEditorTab('componentes')}>Sua página</HardwareButton>
 
-        <HardwareButton size={controlSize} variant="ghost" aria-expanded={showMoreTools} aria-controls="maker-more-tools" onClick={() => setShowMoreTools(value => !value)}>Mais ferramentas</HardwareButton>
+        {/* Products, store settings and saving live behind one plainly named disclosure, grouped by what they touch,
+            until the operational forms move to the store dashboard (DESIGN.md, Maker simples). */}
+        <HardwareButton size={controlSize} variant="ghost" icon={<Package size={14} />} aria-expanded={showMoreTools} aria-controls="maker-more-tools" onClick={() => setShowMoreTools(value => !value)}>Produtos e configurações</HardwareButton>
         {showMoreTools && <div id="maker-more-tools" className="visual-more-tools">
-          <p>Edite os itens da prévia, abra o catálogo da loja ou acesse versões do rascunho.</p>
-          <HardwareButton size={controlSize} held={activeTab === 'categorias'} onClick={() => openEditorTab('categorias')}>Categorias da prévia</HardwareButton>
-          <HardwareButton size={controlSize} held={activeTab === 'produtos'} onClick={() => openEditorTab('produtos')}>Produtos da prévia</HardwareButton>
-          <HardwareButton size={controlSize} held={activeTab === 'configuracoes'} onClick={() => openEditorTab('configuracoes')}>Configurações da Loja</HardwareButton>
-          <HardwareButton size={controlSize} href="#/dashboard?tab=products">Gerenciar catálogo da loja</HardwareButton>
-          <HardwareButton size={controlSize} disabled={!storeId || publishing} loading={loadingCatalog} onClick={loadRealCatalog}>Carregar catálogo real na prévia</HardwareButton>
-          {full.settings.published && <HardwareButton size={controlSize} href={'#/lojas/'+encodeURIComponent(full.settings.slug)}>Abrir loja publicada</HardwareButton>}
-          <HardwareButton size={controlSize} href="#/dashboard" icon={<BarChart3 size={14} />}>Painel da loja</HardwareButton>
-          <HardwareButton size={controlSize} onClick={handleSaveDraft} loading={sync.phase === 'saving'}>Sincronizar agora</HardwareButton>
-          <Modal title="Versões neste navegador" description="Até 10 cópias locais por conta e loja. Este histórico não é compartilhado entre dispositivos." trigger={<HardwareButton icon={<History size={14}/>}>Histórico local</HardwareButton>}>
+          <div className="visual-tool-group" role="group" aria-labelledby={uid + '-tools-preview'}>
+            <h2 className="visual-tool-title" id={uid + '-tools-preview'}>Produtos da prévia</h2>
+            <p>O que aparece no editor. A loja publicada mostra os produtos cadastrados no painel.</p>
+            <div className="visual-tool-actions">
+              <HardwareButton size={controlSize} held={activeTab === 'produtos'} onClick={() => openEditorTab('produtos')}>Editar produtos</HardwareButton>
+              <HardwareButton size={controlSize} held={activeTab === 'categorias'} onClick={() => openEditorTab('categorias')}>Editar categorias</HardwareButton>
+              <HardwareButton size={controlSize} disabled={!storeId || publishing} loading={loadingCatalog} onClick={loadRealCatalog}>Trazer meus produtos cadastrados</HardwareButton>
+            </div>
+          </div>
+          <div className="visual-tool-group" role="group" aria-labelledby={uid + '-tools-store'}>
+            <h2 className="visual-tool-title" id={uid + '-tools-store'}>Sua loja</h2>
+            <p>Domínio, entrega, SEO e o cadastro do que você vende.</p>
+            <div className="visual-tool-actions">
+              <HardwareButton size={controlSize} held={activeTab === 'configuracoes'} onClick={() => openEditorTab('configuracoes')}>Configurações da loja</HardwareButton>
+              <HardwareButton size={controlSize} href="#/dashboard?tab=products">Cadastrar produtos à venda</HardwareButton>
+              {full.settings.published && <HardwareButton size={controlSize} href={'#/lojas/'+encodeURIComponent(full.settings.slug)}>Abrir loja publicada</HardwareButton>}
+              <HardwareButton size={controlSize} href="#/dashboard" icon={<BarChart3 size={14} />}>Painel da loja</HardwareButton>
+            </div>
+          </div>
+          <div className="visual-tool-group" role="group" aria-labelledby={uid + '-tools-save'}>
+            <h2 className="visual-tool-title" id={uid + '-tools-save'}>Salvamento</h2>
+            <p>O editor salva sozinho.</p>
+            <div className="visual-tool-actions">
+          <HardwareButton size={controlSize} onClick={handleSaveDraft} loading={sync.phase === 'saving'}>Salvar agora</HardwareButton>
+          <Modal title="Versões neste navegador" description="Até 10 cópias locais por conta e loja. Este histórico não é compartilhado entre dispositivos." trigger={<HardwareButton size={controlSize} icon={<History size={14}/>}>Versões anteriores</HardwareButton>}>
             {versionSaveFailed && <p role="alert">Não foi possível guardar a última cópia do histórico neste navegador. O status de sincronização com o servidor aparece no topo do editor.</p>}
             {!versions.length ? <p>As versões aparecerão após sincronizar, publicar ou trocar de visual.</p> : <Stack gap={8}>{versions.map(version=><div key={version.id}><p>{version.label} · {new Date(version.savedAt).toLocaleString('pt-BR')}</p><Dialog.Close render={<HardwareButton onClick={()=>{restoreSnapshot(version.config, true)}}>Restaurar esta versão</HardwareButton>}/></div>)}</Stack>}
           </Modal>
+            </div>
+          </div>
         </div>}
       </nav>
 
         <div className="visual-preview-area" inert={publishing || undefined}>
-        <div className="visual-device-switch" role="group" aria-label="Dispositivo do canvas">
-          {([['desktop','Computador'], ['tablet','Tablet'], ['phone','Celular']] as const).map(([value,label]) => <HardwareButton key={value} held={device === value} aria-pressed={device === value} onClick={() => setDevice(value)}>{label}</HardwareButton>)}
-        </div>
-
         {sync.phase === 'error' && <div className="maker-sync-problem" role="alert"><p>{sync.error}</p><HardwareButton onClick={handleSaveDraft}>Tentar sincronizar</HardwareButton></div>}
-        <MakerCanvas device={device} onDeselect={()=>setSelectedCompId(null)}>
+        <MakerCanvas device={device} onDeselect={()=>setSelectedCompId(null)} toolbar={
+          <div className="visual-device-switch" role="group" aria-label="Dispositivo do canvas">
+            {([['desktop','Computador'], ['tablet','Tablet'], ['phone','Celular']] as const).map(([value,label]) => <HardwareButton key={value} size="sm" held={device === value} aria-pressed={device === value} onClick={() => setDevice(value)}>{label}</HardwareButton>)}
+          </div>
+        }>
             {full.components.some((component) => component.visible) ? (
-              <StorePreview
-                config={full}
-                selectedComponentId={selectedCompId}
-                onSelectComponent={(id, inline) => {
-                  setSelectedCompId(id)
-                  setActiveTab('componentes')
-                  if (!inline && window.matchMedia('(max-width: 760px)').matches) {
-                    requestAnimationFrame(() => sidebarRef.current?.scrollIntoView({ block: 'start' }))
-                  }
-                }}
-                onChangeComponent={(id,patch)=>updateConfig({components:latestConfig.current.components.map(section=>section.id===id ? {...section,...patch} : section)},'inline:'+id+':'+Object.keys(patch).join(','))}
-                onDropSection={capabilities.structuralEditing ? (sourceId,targetId)=>{draggedCompId.current=sourceId;handleDropComponent(targetId)} : undefined}
-                renderSectionTools={section=><div className="maker-floating-tools" data-visible={selectedCompId === section.id || undefined}>
-                  <span className="maker-block-name">{SECTION_NAMES[section.type]}</span>
-                  {selectedCompId === section.id && <>
-                    {capabilities.structuralEditing && <FreeMoveHandle section={section} device={frameDevice} label={'Mover ' + SECTION_NAMES[section.type] + ' livremente'} onMove={next => updateConfig({components:latestConfig.current.components.map(item=>item.id===section.id ? {...item,position:withPosition(item,frameDevice,next)} : item)},'position:'+section.id+':'+frameDevice+':'+Date.now())}/>}
-                    <HardwareButton size="sm" disabled={!capabilities.structuralEditing || isSystemSection(section)} onClick={()=>duplicateComponent(section.id)}>Duplicar</HardwareButton>
-                    <MakerDeleteButton label="Excluir" disabled={!capabilities.structuralEditing || isSystemSection(section)} onRemove={()=>removeComponent(section.id)}/>
-                  </>}
-                </div>}
-                renderInsert={capabilities.structuralEditing ? beforeId=><div className="maker-insert-point"><HardwareButton size="sm" icon={<Plus size={12}/>} aria-label={beforeId ? 'Inserir seção antes de '+SECTION_NAMES[full.components.find(section=>section.id===beforeId)!.type] : 'Inserir seção no final'} onClick={()=>{setInsertBeforeId(beforeId);setShowComponentCatalog(true);setActiveTab('componentes');sidebarRef.current?.scrollTo({top:0})}}>Inserir aqui</HardwareButton></div> : undefined}
-                activeCategoryFilter={previewCatFilter}
-              />
+              canvasPreview
             ) : (
               <div className="maker-canvas-empty">
                 <Layers3 size={30} aria-hidden="true" />
@@ -584,11 +643,8 @@ export function MakerStudio({
               <div className="maker-panel-head">
                 <div>
                   <h2>O que você quer editar?</h2>
-                  <p>
-                    {capabilities.structuralEditing
-                      ? 'Escolha uma parte abaixo ou use o lápis na prévia.'
-                      : 'Escolha uma parte e altere os textos e imagens. Seu plano mantém a estrutura do modelo.'}
-                  </p>
+                  {/* How to select and edit is said once, under the device bar (maker-canvas.tsx). Here only the plan's limit. */}
+                  {!capabilities.structuralEditing && <p>Seu plano mantém a estrutura do modelo.</p>}
                 </div>
                 <HardwareButton
                   size={controlSize}
@@ -602,105 +658,6 @@ export function MakerStudio({
 
               {showComponentCatalog && <MakerBlockGallery onInsert={addComponent}/>}
 
-              <Select aria-label="Seção da página" value={selectedComponent?.id || ''} options={full.components.map((section, index) => ({ value: section.id, label: String(index + 1) + '. ' + SECTION_NAMES[section.type] + (section.visible ? '' : ' (oculta)') }))} onValueChange={id => { if (id) setSelectedCompId(id) }} />
-              <Accordion><Accordion.Item value="sections"><Accordion.Trigger>Organizar seções</Accordion.Trigger><Accordion.Panel>
-              <div className="component-layer-list" role="list" aria-label="Componentes da vitrine">
-                {full.components.map((comp, index) => {
-                  const isSelected = selectedComponent?.id === comp.id
-                  return (
-                    <div
-                      key={comp.id}
-                      role="listitem"
-                      tabIndex={0}
-                      onKeyDown={(event) => {
-                        if (event.target === event.currentTarget && event.altKey && ['ArrowUp','ArrowDown'].includes(event.key)) {
-                          event.preventDefault()
-                          moveComponent(comp.id,event.key === 'ArrowUp' ? -1 : 1)
-                          return
-                        }
-                        if (
-                          event.target === event.currentTarget &&
-                          (event.key === 'Enter' || event.key === ' ')
-                        ) {
-                          event.preventDefault()
-                          setSelectedCompId(comp.id)
-                        }
-                      }}
-                      draggable={capabilities.structuralEditing}
-                      onDragEnd={() => { draggedCompId.current = null }}
-                      onDragStart={(event) => {
-                        draggedCompId.current = comp.id
-                        event.dataTransfer.effectAllowed = 'move'
-                        event.dataTransfer.setData('text/plain', comp.id)
-                        event.dataTransfer.setData('application/x-syndetis-section', comp.id)
-                      }}
-                      onDragOver={(event) => { event.preventDefault(); event.currentTarget.dataset.dropTarget = 'true' }}
-                      onDragLeave={(event)=>{if(!event.currentTarget.contains(event.relatedTarget as Node | null))delete event.currentTarget.dataset.dropTarget}}
-                      onDrop={(event) => { event.preventDefault(); delete event.currentTarget.dataset.dropTarget; handleDropComponent(comp.id) }}
-                      className={`component-layer-row ${isSelected ? 'is-selected' : ''} ${!comp.visible ? 'is-hidden' : ''}`}
-                    >
-                      <span className="layer-grip" draggable={capabilities.structuralEditing} title="Arraste para reordenar">
-                        <GripVertical size={14} />
-                      </span>
-                      <div className="layer-info">
-                        <HardwareButton fullWidth variant="ghost" onClick={() => { setSelectedCompId(comp.id); setActiveTab('componentes') }}>
-                        <small>{index + 1}. {SECTION_NAMES[comp.type]}{isSystemSection(comp) ? ' · Sistema' : ''}</small>
-                        <strong>{comp.title.replace(/\n/g, ' ')}</strong>
-                        </HardwareButton>
-                      </div>
-                      {isSelected && <div className="layer-actions">
-                        <HardwareButton
-                          size={controlSize}
-                          variant="ghost"
-                          iconOnly
-                          aria-label="Mover para cima"
-                          disabled={!capabilities.structuralEditing || index === 0}
-                          icon={<ArrowUp size={13} />}
-                          onClick={() => moveComponent(comp.id, -1)}
-                        />
-                        <HardwareButton
-                          size={controlSize}
-                          variant="ghost"
-                          iconOnly
-                          aria-label="Mover para baixo"
-                          disabled={
-                            !capabilities.structuralEditing || index === full.components.length - 1
-                          }
-                          icon={<ArrowDown size={13} />}
-                          onClick={() => moveComponent(comp.id, 1)}
-                        />
-                        <HardwareButton
-                          size={controlSize}
-                          variant="ghost"
-                          iconOnly
-                          aria-label={comp.visible ? 'Ocultar componente' : 'Mostrar componente'}
-                          icon={comp.visible ? <Eye size={13} /> : <EyeOff size={13} />}
-                          disabled={!capabilities.structuralEditing || isSystemSection(comp)}
-                          onClick={() => {
-                            if (!capabilities.structuralEditing || isSystemSection(comp)) return
-                            const next = full.components.map((c) =>
-                              c.id === comp.id ? { ...c, visible: !c.visible } : c,
-                            )
-                            updateConfig({ components: next })
-                          }}
-                        />
-                        <HardwareButton
-                          size={controlSize}
-                          variant="ghost"
-                          iconOnly
-                          aria-label="Duplicar componente"
-                          icon={<Copy size={13} />}
-                          disabled={!capabilities.structuralEditing || isSystemSection(comp)}
-                          onClick={() => duplicateComponent(comp.id)}
-                        />
-                        <MakerDeleteButton label="Excluir componente" disabled={!capabilities.structuralEditing || isSystemSection(comp)} onRemove={()=>removeComponent(comp.id)}/>
-
-                      </div>}
-                    </div>
-                  )
-                })}
-              </div>
-              </Accordion.Panel></Accordion.Item></Accordion>
 
 
             </div>
@@ -785,14 +742,10 @@ export function MakerStudio({
                           icon={<ArrowDown size={13} />}
                           onClick={() => moveCategory(cat.id, 1)}
                         />
-                        <HardwareButton
-                          size={controlSize}
-                          variant="ghost"
-                          iconOnly
-                          aria-label={`Excluir categoria ${cat.name}`}
-                          icon={<Trash2 size={13} />}
-                          onClick={() => { if (window.confirm('Excluir esta categoria?')) handleDeleteCategory(cat.id) }}
-                        />
+                        <ConfirmButton size="sm" align="end" confirmLabel="Excluir" cancelLabel="Manter"
+                          onConfirm={() => handleDeleteCategory(cat.id)}>
+                          Excluir<span className="sr-only"> categoria {cat.name}</span>
+                        </ConfirmButton>
                       </div>
                     </div>
                   )
@@ -873,7 +826,7 @@ export function MakerStudio({
                     <div className="product-preset-thumbs">
                       {PRODUCT_IMAGE_PRESETS.map((picture) => (
                         <HardwareButton key={picture.id} aria-label={picture.label} held={newProdImage === picture.id} onClick={() => setNewProdImage(picture.id)}>
-                          <img src={photo(picture.id, 180)} alt="" />
+                          <img src={photo(picture.id, 180)} alt="" loading="lazy" decoding="async" />
                         </HardwareButton>
                       ))}
                     </div>
@@ -900,6 +853,8 @@ export function MakerStudio({
                         src={photo(prod.image, 160)}
                         alt={prod.name}
                         className="product-row-thumb"
+                        loading="lazy"
+                        decoding="async"
                       />
                       <div className="layer-info">
                         <small>
@@ -909,14 +864,10 @@ export function MakerStudio({
                         <span className="product-row-price">{formatBRL(prod.price)}</span>
                       </div>
                       <div className="layer-actions">
-                        <HardwareButton
-                          size={controlSize}
-                          variant="ghost"
-                          iconOnly
-                          aria-label={`Excluir produto ${prod.name}`}
-                          icon={<Trash2 size={13} />}
-                          onClick={() => { if (window.confirm('Excluir este produto?')) handleDeleteProduct(prod.id) }}
-                        />
+                        <ConfirmButton size="sm" align="end" confirmLabel="Excluir" cancelLabel="Manter"
+                          onConfirm={() => handleDeleteProduct(prod.id)}>
+                          Excluir<span className="sr-only"> produto {prod.name}</span>
+                        </ConfirmButton>
                       </div>
                     </div>
                   )
@@ -952,7 +903,7 @@ export function MakerStudio({
                   onValueChange={(v) => updateConfig({ description: v })}
                 />
 
-                <Field label="Logo da loja (URL)" type="url" value={full.branding.logoUrl || ''} placeholder="https://..." onValueChange={logoUrl => updateConfig({ branding: { ...full.branding, logoUrl } })} />
+                <ImageUpload label="Logo da loja" storeId={storeId} value={full.branding.logoUrl || ''} onChange={logoUrl => updateConfig({ branding: { ...full.branding, logoUrl } })} />
                 <MakerStyleControls config={full} onChange={updateConfig}/>
                 <p>Modelo atual: <strong>{getStoreTemplate(full.template).name}</strong></p>
                 <HardwareButton onClick={() => setActiveTab('componentes')}>Editar minha página</HardwareButton>
@@ -1062,12 +1013,10 @@ export function MakerStudio({
           {activeTab === 'componentes' && <div className="visual-inspector" aria-label="Editar seção">
               {selectedComponent && (
                 <Panel variant="screen" className="component-inspector">
+                  {/* One control says which section is being edited and switches to another. */}
                   <div className="inspector-header">
-                    <span className="control-label">
-                      Editando:{' '}
-                      {SECTION_NAMES[selectedComponent.type]}
-                    </span>
-
+                    <span className="control-label" id={uid + "-section"}>Seção que você está editando</span>
+                    <Select aria-labelledby={uid + "-section"} value={selectedComponent.id} options={full.components.map((section, index) => ({ value: section.id, label: String(index + 1) + '. ' + SECTION_NAMES[section.type] + (section.visible ? '' : ' (oculta)') }))} onValueChange={id => { if (id) setSelectedCompId(id) }} />
                   </div>
                   <Stack gap={8}>
                     {!['spacer','divider','button'].includes(selectedComponent.type) && <Field
@@ -1075,7 +1024,7 @@ export function MakerStudio({
                       value={selectedComponent.title}
                       onValueChange={(v) => updateSelectedComponent({ title: v })}
                     />}
-                    {selectedComponent.type === 'hero' && selectedComponent.title.length > 60 && <p role="status">Para o topo da loja, prefira um título de até 60 caracteres. Confira a quebra de linhas no celular.</p>}
+                    {selectedComponent.type === 'hero' && selectedComponent.title.length > 60 && <p role="status">Para a capa da loja, prefira um título de até 60 caracteres. Confira a quebra de linhas no celular.</p>}
                     {!['spacer','divider','button','image'].includes(selectedComponent.type) && <Textarea
                       label={selectedComponent.type === 'text' ? 'Texto' : 'Subtítulo ou texto de apoio'}
                       rows={2}
@@ -1137,11 +1086,11 @@ export function MakerStudio({
                         </div>)}
                       </>}
                     </Stack></Accordion.Panel></Accordion.Item></Accordion>}
-                    {['hero','image','banner'].includes(selectedComponent.type) && <>
-                      <Field label="Imagem de destaque (URL)" type="url" value={selectedComponent.imageUrl || ''} placeholder="https://..." description="Use o endereço HTTPS de uma imagem da sua marca." onValueChange={imageUrl => updateSelectedComponent({ imageUrl })} />
+                    {['hero','editorial-banner','image','banner'].includes(selectedComponent.type) && <>
+                      <ImageUpload label="Imagem de destaque" storeId={storeId} value={selectedComponent.imageUrl || ''} onChange={imageUrl => updateSelectedComponent({ imageUrl })} />
                       <Field label="Descrição da imagem" value={selectedComponent.imageAlt || ''} onValueChange={imageAlt => updateSelectedComponent({ imageAlt })} />
                     </>}
-                    <MakerElementControls section={selectedComponent} device={frameDevice} disabled={!capabilities.structuralEditing} onChange={patch => updateSelectedComponent(patch)} />
+                    <MakerElementControls section={selectedComponent} device={frameDevice} disabled={!capabilities.structuralEditing || isSystemSection(selectedComponent)} onChange={patch => updateSelectedComponent(patch)} />
                     <Accordion><Accordion.Item value="layout"><Accordion.Trigger>Mais opções desta seção</Accordion.Trigger><Accordion.Panel>                    <div>
                       <span className="control-label">Distribuição do conteúdo</span>
                       <Stack direction="row" gap={4}>
@@ -1169,18 +1118,118 @@ export function MakerStudio({
                         )}
                       </Stack>
                     </div>          <Stack gap={8}>
-            <h3>{selectedComponent?.title || 'Selecione uma seção'}</h3>
-            <p>A página se adapta ao celular automaticamente. Abra Organizar seções para mover, ocultar ou duplicar partes da página.</p>
+            <span className="control-label">Posição na página</span>
             {!capabilities.structuralEditing && <p>A estrutura do template é preservada no plano Básico.</p>}
             {selectedComponent && <Stack direction="row" gap={6}>
-              <HardwareButton disabled={!capabilities.structuralEditing || full.components[0]?.id === selectedComponent.id} onClick={() => moveComponent(selectedComponent.id,-1)}>Subir seção</HardwareButton>
-              <HardwareButton disabled={!capabilities.structuralEditing || full.components.at(-1)?.id === selectedComponent.id} onClick={() => moveComponent(selectedComponent.id,1)}>Descer seção</HardwareButton>
+              <HardwareButton disabled={!capabilities.structuralEditing || full.components[0]?.id === selectedComponent.id || isSystemSection(selectedComponent)} onClick={() => moveComponent(selectedComponent.id,-1)}>Subir seção</HardwareButton>
+              <HardwareButton disabled={!capabilities.structuralEditing || full.components.at(-1)?.id === selectedComponent.id || isSystemSection(selectedComponent) || isSystemSection(full.components[full.components.findIndex(c => c.id === selectedComponent.id) + 1])} onClick={() => moveComponent(selectedComponent.id,1)}>Descer seção</HardwareButton>
             </Stack>}
           </Stack>
                     <MakerDeleteButton disabled={!capabilities.structuralEditing || isSystemSection(selectedComponent)} onRemove={()=>removeComponent(selectedComponent.id)}/></Accordion.Panel></Accordion.Item></Accordion>
                   </Stack>
                 </Panel>
               )}
+              <Accordion><Accordion.Item value="sections"><Accordion.Trigger>Ordem das seções</Accordion.Trigger><Accordion.Panel>
+              <div className="component-layer-list" role="list" aria-label="Componentes da vitrine">
+                {full.components.map((comp, index) => {
+                  const isSelected = selectedComponent?.id === comp.id
+                  return (
+                    <div
+                      key={comp.id}
+                      role="listitem"
+                      tabIndex={0}
+                      onKeyDown={(event) => {
+                        if (event.target === event.currentTarget && event.altKey && ['ArrowUp','ArrowDown'].includes(event.key)) {
+                          event.preventDefault()
+                          moveComponent(comp.id,event.key === 'ArrowUp' ? -1 : 1)
+                          return
+                        }
+                        if (
+                          event.target === event.currentTarget &&
+                          (event.key === 'Enter' || event.key === ' ')
+                        ) {
+                          event.preventDefault()
+                          setSelectedCompId(comp.id)
+                        }
+                      }}
+                      draggable={capabilities.structuralEditing}
+                      onDragEnd={() => { draggedCompId.current = null }}
+                      onDragStart={(event) => {
+                        draggedCompId.current = comp.id
+                        event.dataTransfer.effectAllowed = 'move'
+                        event.dataTransfer.setData('text/plain', comp.id)
+                        event.dataTransfer.setData('application/x-syndetis-section', comp.id)
+                      }}
+                      onDragOver={(event) => { event.preventDefault(); event.currentTarget.dataset.dropTarget = 'true' }}
+                      onDragLeave={(event)=>{if(!event.currentTarget.contains(event.relatedTarget as Node | null))delete event.currentTarget.dataset.dropTarget}}
+                      onDrop={(event) => { event.preventDefault(); delete event.currentTarget.dataset.dropTarget; handleDropComponent(comp.id) }}
+                      className={`component-layer-row ${isSelected ? 'is-selected' : ''} ${!comp.visible ? 'is-hidden' : ''}`}
+                    >
+                      <span className="layer-grip" draggable={capabilities.structuralEditing} title="Arraste para reordenar">
+                        <GripVertical size={14} />
+                      </span>
+                      <div className="layer-info">
+                        <HardwareButton fullWidth variant="ghost" onClick={() => { setSelectedCompId(comp.id); setActiveTab('componentes') }}>
+                        <small>{index + 1}. {SECTION_NAMES[comp.type]}{isSystemSection(comp) ? ' · Sistema' : ''}</small>
+                        <strong>{comp.title.replace(/\n/g, ' ')}</strong>
+                        </HardwareButton>
+                      </div>
+                      {isSelected && <div className="layer-actions">
+                        <HardwareButton
+                          size={controlSize}
+                          variant="ghost"
+                          iconOnly
+                          aria-label="Mover para cima"
+                          disabled={!capabilities.structuralEditing || index === 0 || isSystemSection(comp)}
+                          icon={<ArrowUp size={13} />}
+                          onClick={() => moveComponent(comp.id, -1)}
+                        />
+                        <HardwareButton
+                          size={controlSize}
+                          variant="ghost"
+                          iconOnly
+                          aria-label="Mover para baixo"
+                          disabled={
+                            !capabilities.structuralEditing ||
+                            index === full.components.length - 1 ||
+                            isSystemSection(comp) ||
+                            isSystemSection(full.components[index + 1])
+                          }
+                          icon={<ArrowDown size={13} />}
+                          onClick={() => moveComponent(comp.id, 1)}
+                        />
+                        <HardwareButton
+                          size={controlSize}
+                          variant="ghost"
+                          iconOnly
+                          aria-label={comp.visible ? 'Ocultar componente' : 'Mostrar componente'}
+                          icon={comp.visible ? <Eye size={13} /> : <EyeOff size={13} />}
+                          disabled={!capabilities.structuralEditing || isSystemSection(comp)}
+                          onClick={() => {
+                            if (!capabilities.structuralEditing || isSystemSection(comp)) return
+                            const next = full.components.map((c) =>
+                              c.id === comp.id ? { ...c, visible: !c.visible } : c,
+                            )
+                            updateConfig({ components: next })
+                          }}
+                        />
+                        <HardwareButton
+                          size={controlSize}
+                          variant="ghost"
+                          iconOnly
+                          aria-label="Duplicar componente"
+                          icon={<Copy size={13} />}
+                          disabled={!capabilities.structuralEditing || isSystemSection(comp)}
+                          onClick={() => duplicateComponent(comp.id)}
+                        />
+                        <MakerDeleteButton label="Excluir componente" disabled={!capabilities.structuralEditing || isSystemSection(comp)} onRemove={()=>removeComponent(comp.id)}/>
+
+                      </div>}
+                    </div>
+                  )
+                })}
+              </div>
+              </Accordion.Panel></Accordion.Item></Accordion>
           {editorProblem(full) && <p role="alert">{editorProblem(full)}</p>}
         </div>}
         </aside>

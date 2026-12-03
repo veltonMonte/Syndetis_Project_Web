@@ -9,6 +9,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  /* A box never gives way to its label: in a flex row a long label would squash it below the 24px target. */
+  flex: none;
   width: 22px;
   height: 22px;
   padding: 0;

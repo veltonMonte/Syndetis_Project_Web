@@ -106,7 +106,7 @@ Raised parts catch light on their top edge and cast a shadow below; recessed par
 
 ## Components
 
-Installed here: accordion, card, checkbox, field, hardware-button, layout, modal, number-field, pagination, panel, progress, roll, segmented, select, sheet, size, skeleton, table, textarea, toast. `npx echo-ui-cli which` names the rest by job.
+Installed here: accordion, card, checkbox, field, file-upload, hardware-button, layout, modal, number-field, pagination, panel, progress, roll, segmented, select, sheet, size, skeleton, table, tabs, textarea, toast. `npx echo-ui-cli which` names the rest by job.
 
 ## Do's and Don'ts
 
@@ -139,7 +139,7 @@ Installed here: accordion, card, checkbox, field, hardware-button, layout, modal
 
 ## Product — presença do fundo fluido
 
-- Após a revisão do usuário, a presença foi ampliada além dos 50%: opacidade de 62% nas telas e 82% no destaque da página inicial. As máscaras mantêm a borda suave; no tema claro, degradês protegem os textos e a base da composição.
+- Decisão do usuário em 01/12/2026, substituindo a de 62%/82%: todas as telas com fundo (início, Maker, Modelos, Sobre, Planos) usam a mesma fotografia da página inicial, de uma borda à outra da janela, por trás do cabeçalho e com a mesma intensidade (opacidade 100%). Um véu na cor da superfície protege o texto: lateral onde o texto fica à esquerda, central em Sobre e Planos, cujo texto é centralizado. A base se dissolve na página. Na galeria de modelos, a descrição fica sob o título, do lado do véu.
 - A entrada do Maker, a galeria de modelos e a página Sobre compartilham esse fundo, além das telas que já o utilizavam.
 
 - A área de abertura da página inicial estabelece um contexto próprio de empilhamento para manter o líquido atrás do conteúdo e acima do fundo da página. A textura é mais ampla, com maior presença à direita dos textos.
@@ -196,8 +196,9 @@ Installed here: accordion, card, checkbox, field, hardware-button, layout, modal
 - Pedido do usuário: criar a loja deve ser fácil, com menos ferramentas simultâneas. A entrada recomenda templates e informa que a geração com IA ainda está em integração.
 - Após o assistente de segmento, visual e marca, o editor abre em Sua página. Sua marca reúne nome, apresentação, logo, cores, fontes e cantos. O canvas ocupa a outra coluna; não há um quarto painel de propriedades.
 - A capa é a seção selecionada inicialmente. Usar nomes cotidianos (Capa da loja, Imagem e texto), sem exigir conhecimento de hero, camadas ou CTA.
-- Organizar seções, enquadramento, composição com catálogo e aparência avançada começam recolhidos. Trocar visual permanece visível no cabeçalho. Ações estruturais aparecem somente para a seção selecionada e continuam sujeitas ao plano. No celular, tocar no lápis traz os controles de volta à tela.
-- Formulários operacionais legados continuam acessíveis em Mais ferramentas até a migração para Gerenciamento, sem criar rotas ou módulos fictícios. Rascunhos, publicação, modelos e dados existentes continuam nos contratos atuais.
+- Ordem das seções, enquadramento, composição com catálogo e aparência avançada começam recolhidos. Trocar visual permanece visível no cabeçalho. Ações estruturais aparecem somente para a seção selecionada e continuam sujeitas ao plano. No celular, tocar no lápis traz os controles de volta à tela.
+- Formulários operacionais legados continuam acessíveis em Produtos e configurações (em três grupos: Produtos da prévia, Sua loja, Salvamento) até a migração para Gerenciamento, sem criar rotas ou módulos fictícios. Rascunhos, publicação, modelos e dados existentes continuam nos contratos atuais.
+- Um controle por tarefa no painel: o seletor "Seção que você está editando" abre o inspetor e troca a seção; Ordem das seções fica abaixo dele, só para mover, ocultar e duplicar. "Adicionar seção aqui" aparece só acima e abaixo da seção selecionada. Dispositivo e zoom dividem uma única barra acima da página, com a dica de uso logo abaixo. As ferramentas da seção ficam no canto superior direito, ao lado do lápis, para não cobrir o título.
 
 
 ## Product — edição direta e recuperação
@@ -211,3 +212,46 @@ Installed here: accordion, card, checkbox, field, hardware-button, layout, modal
 
 - Decisão do usuário em 19/11/2026: a animação da logo (o bloco livre erguido, levado em arco e assentado no encaixe) e o bloco que marca a aba atual na barra de navegação do celular tocam para todos, mesmo quando o sistema pede movimento reduzido. Sem o trajeto, o bloco parecia se teletransportar. Isso vale só para esses dois movimentos, curtos e disparados pela própria pessoa (passar o mouse, focar, tocar numa aba); os demais continuam respeitando o movimento reduzido.
 - Os dois movimentos animam só `transform`, num elemento HTML (não SVG), e rodam no compositor.
+
+## Product — revisão de interface do app (01/12/2026)
+
+- Painel: o título nomeia o contexto (Painel da loja), sem saudação nem frase de efeito. Abaixo dele, uma linha com o nome da loja e o estado da vitrine.
+- O estado da vitrine é um LED: plástico apagado enquanto a vitrine não está no ar, aceso (`--echo-accent-glow`) quando está publicada. É o único lugar em que esse detalhe aparece.
+- As áreas do painel (Pedidos, Produtos e estoque, Recebimentos, Plano e limites, Minha conta) usam o Tabs do Echo, com o trilho aceso na área aberta. No celular a lista rola para o lado.
+- Filtro de status e Atualizar pedidos ficam na mesma linha do título da tabela. A legenda da tabela é só para leitores de tela.
+- Entrada do Maker: os três cards de escolha não levam ilustrações de exemplo; o contexto (plano, loja, limite de produtos) é texto, sem pílulas.
+
+## Product — barras de rolagem
+
+- Decisão do usuário em 01/12/2026: nenhuma barra de rolagem visível no app, nos templates de loja ou nos cards de template. A rolagem continua funcionando por roda do mouse, toque, trackpad e teclado. Regra global em `src/index.css`.
+
+## Product — navbar
+
+- Decisão do usuário em 01/12/2026: a navbar é uma barra arredondada (cápsula) que flutua dentro da coluna da página, sem ocupar a largura inteira da janela. Ela fica fixa no topo ao rolar, com 12px de respiro acima; o espaço em volta deixa ver o conteúdo e não bloqueia cliques. Fundo translúcido com desfoque, linha fina e a sombra `--echo-shadow-tooltip`.
+
+## Product — cards de modelo
+
+- Revisão de 01/12/2026: as duas ações ficam numa linha só, abaixo da descrição. "Usar <modelo>" ocupa o espaço e "Pré-visualizar" fica ao lado, como botão discreto com ícone (o nome acessível continua "Pré-visualizar <modelo>"). A miniatura mantém a altura comum de 15rem e se dissolve na base em vez de cortar o texto da vitrine.
+- As miniaturas são montadas quando chegam perto da tela (600px antes) e não são desmontadas depois. Até lá, o quadro de 15rem fica vazio, sem deslocar a grade.
+
+## Product — face de destaque
+
+- Títulos de página (`h1`, `h2` sem classe) e alguns títulos editoriais da plataforma usam uma serifada contra a interface em Segoe UI. O Echo não tem papel de fonte de destaque, então o projeto define `--font-display` em `src/index.css` (Georgia, 'Times New Roman', serif). Não escreva o nome da fonte nas regras; use o token.
+- Os modelos de loja não leem esse token: cada loja tem as próprias fontes (`headingFont`/`bodyFont`).
+
+## Product — refatoração visual (02/12/2026)
+
+- Sem rótulo acima de título (eyebrow) em nenhuma tela da plataforma: o título fala sozinho. A classe `.eyebrow` saiu do CSS. Rótulos de controle (`.control-label`) usam a mesma voz dos rótulos de Field (sans, semibold), não a fonte mono.
+- Um parágrafo sob o título só quando diz algo que o título e a tela não dizem. Saíram: a faixa "Ferramentas da loja" da Home (repetia a lista de passos e o botão levava aos Modelos, já no menu), o subtítulo da entrada do Maker (os três cards já explicam), a instrução repetida do painel lateral do Maker (fica só a dica sob a barra de dispositivo; no Básico, a linha do limite do plano), o kicker e o subtítulo da aba de planos do Painel, a frase de "Encerrar sessão" em Minha conta e a de "Gerencie os produtos" no catálogo.
+- Uma ação principal por chamada final: Home e Planos ficam só com "Criar minha conta grátis" (o "Entrar" continua no cabeçalho e na barra do celular). O cabeçalho logado perdeu "Abrir o Maker", que levava ao mesmo lugar do link "Maker" do menu.
+- Planos: sem "Início Rápido" no Standard; o selo "Mais completo" do Maker é um contorno, sem preenchimento. A linha de IA da tabela diz "Em breve", como os cards. O destaque do plano Maker usa `--echo-shadow-lifted`, sem halo violeta. As perguntas usam o Accordion do Echo. Os textos sobre gratuidade na fase de testes ficaram como estavam (pergunta em aberto com o dono).
+- Painel, aba Plano e limites: o plano atual é a Card `raised`, os demais `screen`; nenhuma regra de fora mira `.echo-card`.
+- Corpo de texto das páginas públicas subiu de 12–14px para 15–17px, com medida de 36 a 52 caracteres e entrelinha 1,7. Espaçamentos novos usam a escala `--echo-space-*`.
+- Heróis centralizados (Sobre, Planos) no celular: o véu se mantém até o fim do texto, que antes caía sobre a parte escura da fotografia.
+- O anel de foco de `<main>` após trocar de rota continua: só aparece para quem navega pelo teclado. Capturas automáticas que trocam o hash sem clique o mostram; é esperado.
+
+## Product — imagens por upload (02/12/2026)
+
+- Pedido do usuário: nenhuma tela pede o endereço (URL) de uma imagem. Logo (guia de criação e Sua marca), imagem de destaque das seções e foto do produto no catálogo usam `ImageUpload` (`src/components/image-upload.tsx`), sobre o `FileUpload` do Echo: o arquivo é escolhido ou solto na bandeja, a imagem atual aparece abaixo com "Remover imagem" (ConfirmButton). O "Endereço do botão" continua sendo um link, não uma imagem.
+- O envio segue o contrato do módulo de mídia do integration-hub (`/api/integrations/media/stores/{id}/uploads`, PUT assinado e `finalize`), em `src/lib/media.ts`. JPG, PNG ou WebP até 8 MB; o hub devolve a URL pública em WebP, que é o que o layout e o catálogo guardam. Sem loja criada, a bandeja fica desativada e diz por quê.
+- Os textos do `FileUpload` foram traduzidos para o português no próprio componente.

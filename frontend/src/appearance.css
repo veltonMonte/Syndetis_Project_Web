@@ -7,61 +7,24 @@
 :root:not([data-theme='dark']) body {
   background: var(--echo-surface);
 }
-/* A shared, softly masked backdrop also covers creation, templates and About. */
-:is(.maker-entry, .template-section.standalone, .about-hero, .plans-hero) {
+/*
+ * Every page backdrop wears the home hero's photograph (product decision, 01/12/2026): edge to edge across the
+ * viewport, up behind the translucent header, at full strength, with the same veil behind the copy and the same
+ * melt into the page at the bottom. body has overflow-x: clip, so reaching the viewport edges adds no sideways scroll.
+ */
+:is(.maker-entry, .template-section.standalone, .about-hero, .plans-hero, .maker-studio) {
   position: relative;
   isolation: isolate;
 }
-:is(.maker-entry, .template-section.standalone, .about-hero, .plans-hero)::before {
+:root :is(.maker-entry, .template-section.standalone, .about-hero, .plans-hero, .maker-studio)::before {
   content: '';
   position: absolute;
-  inset: 0;
-  height: min(34rem, 100%);
   z-index: -1;
   pointer-events: none;
-  background: url('/images/liquid-chrome-hd.jpg') center top / cover no-repeat;
-  opacity: 0.24;
-  mask-image: radial-gradient(ellipse 85% 75% at 50% 30%, var(--echo-seam) 12%, transparent 90%);
-  -webkit-mask-image: radial-gradient(
-    ellipse 85% 75% at 50% 30%,
-    var(--echo-seam) 12%,
-    transparent 90%
-  );
-}
-:is(
-  .hero,
-  .auth-section,
-  .maker-studio,
-  .dashboard-page,
-  .final-cta,
-  .maker-entry,
-  .template-section.standalone,
-  .about-hero,
-  .plans-hero
-)::before {
-  opacity: 0.62;
-}
-/* More metallic texture, with a light veil below copy. (The home hero has its own veil, below.) */
-:root:not([data-theme='dark'])
-  :is(
-    .auth-section,
-    .maker-studio,
-    .dashboard-page,
-    .final-cta,
-    .maker-entry,
-    .template-section.standalone,
-    .about-hero,
-    .plans-hero
-  )::before {
-  background-image:
-    linear-gradient(
-      100deg,
-      var(--echo-surface) 0%,
-      color-mix(in srgb, var(--echo-surface) 72%, transparent) 35%,
-      color-mix(in srgb, var(--echo-surface) 15%, transparent) 75%,
-      transparent 100%
-    ),
-    url('/images/liquid-chrome-hd.jpg');
+  inset: calc(-1 * var(--hero-header-offset)) calc(50% - 50vw) auto;
+  block-size: calc(var(--hero-header-offset) + min(44rem, 100%));
+  opacity: 1;
+  filter: none;
 }
 /* Keep the hero artwork above the page background and beneath its content. */
 .shell.hero {
@@ -76,6 +39,8 @@
 :root .shell.hero::before {
   inset: calc(-1 * var(--hero-header-offset)) calc(50% - 50vw) 0;
   opacity: 1;
+}
+:root :is(.shell.hero, .maker-entry, .template-section.standalone, .about-hero, .plans-hero, .maker-studio)::before {
   background-image:
     linear-gradient(
       100deg,
@@ -86,19 +51,41 @@
       transparent 82%
     ),
     linear-gradient(to bottom, transparent 72%, var(--echo-surface) 100%),
-    url('/images/liquid-chrome-hd.jpg');
+    url('/images/liquid-chrome-hd.webp');
   background-size: cover;
   background-position: 70% 40%;
   background-repeat: no-repeat;
   mask-image: none;
   -webkit-mask-image: none;
 }
-.shell.hero {
-  --hero-header-offset: 88px;
+:root {
+  --hero-header-offset: 72px;
+}
+/* Centered heroes (About, Plans) keep the same photograph; the veil sits behind their centered copy instead. */
+@media (min-width: 901px) {
+  :root .shell:is(.about-hero, .plans-hero)::before {
+    background-image:
+      radial-gradient(
+        ellipse 58% 64% at 50% 55%,
+        var(--echo-surface) 0%,
+        color-mix(in srgb, var(--echo-surface) 92%, transparent) 50%,
+        color-mix(in srgb, var(--echo-surface) 55%, transparent) 72%,
+        color-mix(in srgb, var(--echo-surface) 12%, transparent) 88%,
+        transparent 100%
+      ),
+      linear-gradient(to bottom, transparent 72%, var(--echo-surface) 100%),
+      url('/images/liquid-chrome-hd.webp');
+  }
+}
+/* The template gallery's description sits under its title, on the veiled side of the photograph. */
+.template-section.standalone .section-heading {
+  flex-direction: column;
+  align-items: start;
+  gap: var(--echo-space-8);
 }
 /* One column: the copy sits above the devices, so the veil runs top to bottom instead. */
 @media (max-width: 900px) {
-  :root .shell.hero::before {
+  :root :is(.shell.hero, .maker-entry, .template-section.standalone, .about-hero, .plans-hero, .maker-studio)::before {
     background-image:
       linear-gradient(
         to bottom,
@@ -107,13 +94,22 @@
         color-mix(in srgb, var(--echo-surface) 28%, transparent) 72%,
         var(--echo-surface) 100%
       ),
-      url('/images/liquid-chrome-hd.jpg');
+      url('/images/liquid-chrome-hd.webp');
     background-position: 60% 30%;
   }
 }
-@media (max-width: 640px) {
-  .shell.hero {
-    --hero-header-offset: 72px;
+/* Centered heroes on a phone: their copy runs to the bottom of the block, so the veil holds until the copy ends. */
+@media (max-width: 900px) {
+  :root .shell:is(.about-hero, .plans-hero)::before {
+    background-image:
+      linear-gradient(
+        to bottom,
+        color-mix(in srgb, var(--echo-surface) 84%, transparent) 0%,
+        color-mix(in srgb, var(--echo-surface) 93%, transparent) 60%,
+        color-mix(in srgb, var(--echo-surface) 96%, transparent) 88%,
+        var(--echo-surface) 100%
+      ),
+      url('/images/liquid-chrome-hd.webp');
   }
 }
 .appearance-option {

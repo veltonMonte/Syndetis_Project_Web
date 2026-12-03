@@ -43,7 +43,7 @@ async function openMakerWithTemplate(page: Page) {
   await page.getByRole('button', { name: 'Entrar na minha conta', exact: true }).click()
   await expect(page).toHaveURL(/#\/dashboard$/)
   await page.goto('/#/criar')
-  const notice = page.getByRole('button', { name: 'Dismiss notification', exact: true })
+  const notice = page.getByRole('button', { name: 'Fechar aviso', exact: true })
   if (await notice.isVisible()) await notice.click()
   await page.getByRole('button', { name: 'Usar template', exact: true }).click()
   await page.getByRole('button', { name: 'Escolher visual', exact: true }).click()
@@ -72,7 +72,7 @@ test('arrasta um elemento na diagonal, salva por dispositivo e a vitrine públic
   const before = (await hero.boundingBox())!
 
   // Diagonal: both axes at once.
-  await drag(page, page.getByRole('button', { name: 'Mover Topo da loja livremente', exact: true }), 120, 90)
+  await drag(page, page.getByRole('button', { name: 'Mover Capa da loja livremente', exact: true }), 120, 90)
   const after = (await hero.boundingBox())!
   expect(after.x - before.x).toBeCloseTo(120, -1)
   expect(after.y - before.y).toBeCloseTo(90, -1)
@@ -95,8 +95,8 @@ test('arrasta um elemento na diagonal, salva por dispositivo e a vitrine públic
   // The phone keeps its own position; until moved there, it uses the desktop one.
   await page.getByRole('group', { name: 'Dispositivo do canvas' }).getByRole('button', { name: 'Celular', exact: true }).click()
   await expect(page.locator('.maker-canvas-surface .store-preview')).toHaveAttribute('data-frame-device', 'mobile')
-  await page.getByRole('combobox', { name: 'Seção da página' }).click()
-  await page.getByRole('option', { name: /Topo da loja/ }).click()
+  await page.getByRole('combobox', { name: 'Seção que você está editando' }).click()
+  await page.getByRole('option', { name: /Capa da loja/ }).click()
   await page.getByRole('button', { name: 'Posição e aparência', exact: true }).click()
   const vertical = page.getByLabel('Vertical no celular (px)', { exact: true })
   await expect(vertical).toHaveValue(String(desktop.y))
@@ -113,8 +113,8 @@ test('arrasta um elemento na diagonal, salva por dispositivo e a vitrine públic
   expect(reloaded).toEqual({ left: desktop.x + '%', top: desktop.y + 'px' })
 
   // Saved to the core-service with the section, then rendered by the public storefront.
-  await page.getByRole('button', { name: 'Mais ferramentas', exact: true }).click()
-  await page.getByRole('button', { name: 'Sincronizar agora', exact: true }).click()
+  await page.getByRole('button', { name: 'Produtos e configurações', exact: true }).click()
+  await page.getByRole('button', { name: 'Salvar agora', exact: true }).click()
   await expect(page.getByText('Rascunho sincronizado', { exact: true })).toBeVisible()
   const saved = state.layout!.sections.find(section => section.editorType === 'hero')!
   expect(saved.position).toEqual({ desktop, mobile: { x: desktop.x, y: 24 } })
@@ -168,8 +168,8 @@ test('novos elementos e propriedades por elemento chegam à vitrine; layout anti
   await page.getByRole('button', { name: 'Inserir Divisor', exact: true }).click()
   await expect(canvasSection(page, 'divider').locator('hr')).toBeVisible()
 
-  await page.getByRole('button', { name: 'Mais ferramentas', exact: true }).click()
-  await page.getByRole('button', { name: 'Sincronizar agora', exact: true }).click()
+  await page.getByRole('button', { name: 'Produtos e configurações', exact: true }).click()
+  await page.getByRole('button', { name: 'Salvar agora', exact: true }).click()
   await expect(page.getByText('Rascunho sincronizado', { exact: true })).toBeVisible()
   const savedText = state.layout!.sections.find(section => section.editorType === 'text')!
   expect(savedText).toMatchObject({ type: 'text', style: { width: 60, zIndex: 5, borderWidth: 2, borderRadius: 16, align: 'end', shadow: 'strong' } })

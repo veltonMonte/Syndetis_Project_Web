@@ -1,7 +1,7 @@
 # Loja demo "Casa Brisa"
 
-Um script popula uma loja completa pelas APIs públicas, como o frontend faria: conta de lojista, loja, 3 categorias, 12 produtos com imagens e estoque, layout do Maker publicado (com elementos em
-posição livre) e 10 pedidos em todas as situações, para o painel mostrar vendas, pedidos e estoque.
+Um script popula uma loja completa pelas APIs públicas, como o frontend faria: conta de lojista, loja, 4 categorias (Casa, Cozinha, Acessórios e Bem-estar), 24 produtos com imagens e estoque, layout do Maker publicado (com elementos em
+posição livre) e 17 pedidos em todas as situações, para o painel mostrar vendas, pedidos e estoque.
 
 ## Rodar
 
@@ -16,6 +16,11 @@ node scripts/demo-store/seed.mjs
 Rodar de novo não duplica nada: contas, loja, categorias e produtos são reaproveitados, e pedidos só são criados
 numa loja sem pedidos. As imagens dos produtos são SVGs gerados localmente em `frontend/public/images/demo/`
 (`node scripts/demo-store/generate-images.mjs` recria).
+
+O layout da Casa Brisa usa elementos em posição livre, que só o plano Maker permite. Com `BILLING_ENABLED=true` no
+`.env`, toda loja nova nasce no plano Standard e o `PUT /layout` do seed responde 409. Para a loja demo, rode o
+Compose com `BILLING_ENABLED=false` (o modo de prévia local libera a edição estrutural) ou dê à loja uma
+assinatura Maker ativa antes de rodar o seed.
 
 ## Acesso
 

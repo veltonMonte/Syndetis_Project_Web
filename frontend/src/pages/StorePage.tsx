@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react'
 import { PackageSearch } from 'lucide-react'
 import { Field } from '@/components/echo/field'
 import { Select } from '@/components/echo/select'
-import { Stack } from '@/components/echo/layout'
 import { HardwareButton } from '@/components/echo/hardware-button'
 import { StorePreview } from '@/components/store-preview'
 import { publishedLayout } from '@/lib/published-layout'
@@ -36,6 +35,10 @@ function Storefront({ slug }: { slug: string }) {
   if (category) filters.set('category', category)
   if (query) filters.set('q', query)
   const products = useResource<Page<Product>>(catalogPath + '/products?' + filters)
+  const [leadProducts, setLeadProducts] = useState<Product[] | null>(null)
+  if (!category && !query && page === 0 && products.data && leadProducts !== products.data.content) {
+    setLeadProducts(products.data.content)
+  }
   function chooseCategory(value: string) {
     setCategory(value)
     setPage(0)
@@ -62,10 +65,11 @@ function Storefront({ slug }: { slug: string }) {
         <h1 className="sr-only">{published.name}</h1>
         <StorePreview
           config={publishedLayout(published, products.data?.content ?? [], categories.data ?? [])}
+          showcaseProducts={leadProducts ? publishedLayout(published, leadProducts, []).products : undefined}
           onSelectPublicCategory={chooseCategory}
           publicCategory={category}
           catalogPending={products.loading || !!products.error}
-          catalogControls={<Stack gap={6}>
+          catalogControls={<div className="shop-catalog-controls">
             <form className="shop-catalog-search" role="search" onSubmit={event => {
               event.preventDefault()
               setQuery(search.trim())
@@ -74,13 +78,15 @@ function Storefront({ slug }: { slug: string }) {
               <Field label="Buscar produtos" type="search" value={search} onValueChange={setSearch} />
               <HardwareButton type="submit">Buscar</HardwareButton>
             </form>
-            {!!categories.data?.length && <Select aria-label="Filtrar por categoria" value={category || 'all'}
+            {!!categories.data?.length && <div className="shop-catalog-filter"><Select aria-label="Filtrar por categoria" value={category || 'all'}
               options={[{value:'all',label:'Todas as categorias'},...categories.data.map(item => ({value:item.id,label:item.name}))]}
-              onValueChange={value => chooseCategory(value === 'all' ? '' : value || '')} />}
-            <Feedback error={products.error || categories.error} loading={products.loading || categories.loading} />
-            {products.error && <HardwareButton onClick={products.reload}>Tentar carregar produtos novamente</HardwareButton>}
-            {categories.error && <HardwareButton onClick={categories.reload}>Tentar carregar categorias novamente</HardwareButton>}
-          </Stack>}
+              onValueChange={value => chooseCategory(value === 'all' ? '' : value || '')} /></div>}
+            <div className="shop-catalog-status">
+              <Feedback error={products.error || categories.error} loading={products.loading || categories.loading} />
+              {products.error && <HardwareButton onClick={products.reload}>Tentar carregar produtos novamente</HardwareButton>}
+              {categories.error && <HardwareButton onClick={categories.reload}>Tentar carregar categorias novamente</HardwareButton>}
+            </div>
+          </div>}
           resumeCheckout={params.get('etapa') === 'finalizar'}
           orderReview={validOrderId ? <OrderDetails key={validOrderId} orderId={validOrderId} storeId={published.id} /> : undefined}
           onExitOrder={() => {
@@ -96,8 +102,8 @@ function Storefront({ slug }: { slug: string }) {
           }}
           catalogFooter={<Pagination page={page} totalPages={products.data?.totalPages ?? 0} onChange={setPage} />}
           verified={published.verified === true}
-          headerAction={<HardwareButton size="sm" variant="ghost" icon={<PackageSearch size={16} />}
-            href={`#/lojas/${encodeURIComponent(slug)}/pedidos`}>Meus pedidos</HardwareButton>}
+          headerAction={<a className="shop-nav-link shop-orders-link"
+            href={`#/lojas/${encodeURIComponent(slug)}/pedidos`}><PackageSearch size={15} aria-hidden="true" /><span>Meus pedidos</span></a>}
           onAddPublicProduct={id => {
             const product = catalogProduct(id)
             if (product) quantity(product, (lines.find(line => line.product.id === id)?.quantity ?? 0) + 1)

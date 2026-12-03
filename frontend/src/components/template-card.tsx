@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Eye } from 'lucide-react'
 import { Card } from '@/components/echo/card'
 import { HardwareButton } from '@/components/echo/hardware-button'
@@ -6,7 +6,7 @@ import { Modal } from '@/components/echo/modal'
 import { Segmented } from '@/components/echo/segmented'
 import { Stack } from '@/components/echo/layout'
 import { StorePreviewFrame } from '@/components/store-preview-frame'
-import { createMakerDraft } from '@/lib/maker-project'
+import { templateShowcase } from '@/lib/store-templates'
 import { type LayoutConfig, type StoreTemplate } from '@/lib/maker'
 
 export function TemplateCard({
@@ -23,8 +23,7 @@ export function TemplateCard({
   const [device, setDevice] = useState<'desktop' | 'phone'>(() =>
     window.matchMedia('(max-width: 760px)').matches ? 'phone' : 'desktop',
   )
-  // The gallery shows exactly the store the Maker would start: the template's look, no sample catalog.
-  const draft = createMakerDraft(name || 'Sua marca', template.id)
+  const showcase = templateShowcase(template.id, name)
   return (
     <Card
       variant="screen"
@@ -34,24 +33,24 @@ export function TemplateCard({
         <span className="template-card-description">{template.category}</span>
       }
       media={
-        <TemplateThumbnail config={draft} />
+        <TemplateThumbnail config={showcase} />
       }
       footer={
-        <Stack gap={6}>
+        <div className="template-card-actions">
           <HardwareButton fullWidth onClick={onChoose}>
             Usar {template.name}
           </HardwareButton>
           <Modal
             size="lg"
             title={'Prévia de ' + template.name}
-            description="Assim sua loja começa com este modelo. Produtos, categorias e imagens você adiciona no Maker."
+            description="Vitrine demonstrativa. Ao usar este modelo, sua loja começa limpa para cadastrar seus próprios produtos, categorias e imagens no Maker."
             trigger={
               <HardwareButton
-                fullWidth
                 variant="ghost"
                 icon={<Eye size={16} />}
+                aria-label={'Pré-visualizar ' + template.name}
               >
-                {'Pré-visualizar ' + template.name}
+                Pré-visualizar
               </HardwareButton>
             }
           >
@@ -64,25 +63,40 @@ export function TemplateCard({
                 }
                 options={['Computador', 'Celular']}
               />
-              <TemplateViewport device={device} config={draft} />
+              <TemplateViewport device={device} config={showcase} />
               <HardwareButton fullWidth onClick={onChoose}>
                 {'Usar ' + template.name + ' no Maker'}
               </HardwareButton>
             </Stack>
           </Modal>
-        </Stack>
+        </div>
       }
     />
   )
 }
 
+/**
+ * A whole storefront drawn small. The gallery has twelve, so each one is built only when it comes near the
+ * screen, and stays once built; the frame keeps its height meanwhile, so the grid never shifts.
+ */
 function TemplateThumbnail({config}: {config: LayoutConfig}) {
-  return <div className="template-thumbnail" aria-hidden="true" inert>
-    <StorePreviewFrame config={config} staticPreview />
+  const ref = useRef<HTMLDivElement>(null)
+  const [near, setNear] = useState(() => typeof IntersectionObserver === 'undefined')
+  useEffect(() => {
+    const element = ref.current
+    if (near || !element) return
+    const observer = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) { setNear(true); observer.disconnect() }
+    }, { rootMargin: '600px 0px' })
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [near])
+  return <div ref={ref} className="template-thumbnail" data-template={config.template} aria-hidden="true" inert>
+    {near && <StorePreviewFrame config={config} staticPreview />}
   </div>
 }
 function TemplateViewport({device,config}: {device:'desktop'|'phone'; config: LayoutConfig}) {
   return <div className="template-inspection" data-device={device}>
-    <StorePreviewFrame config={config} device={device} />
+    <StorePreviewFrame config={config} device={device} interactiveDemo previewNavigation />
   </div>
 }

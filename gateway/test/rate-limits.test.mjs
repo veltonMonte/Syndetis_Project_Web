@@ -53,6 +53,17 @@ it('limita cotacoes autenticadas sem alterar regras de acesso', async () => {
   const fresh = await listen(app());
   assert.equal((await fetch(`${fresh}/api/integrations/shipping/quotes`, { method: 'POST' })).status, 401);
 });
+it('limita reservas e finalizacoes de imagem num grupo proprio', async () => {
+  const base = await listen(createApp({ ...loadConfig({}), authUrl: upstream, coreUrl: upstream, integrationsUrl: upstream,
+    mediaRateLimit: 2, shippingRateLimit: 100 }, async () => {}));
+  const path = `${base}/api/integrations/media/stores/7b3cda7a-33f4-4f64-8eef-664b187d6ca5/uploads`;
+  const options = { method: 'POST', headers: { Authorization: 'Bearer test' } };
+  assert.equal((await fetch(path, options)).status, 200);
+  assert.equal((await fetch(`${path}/4d28c395-3c72-43a0-b9c7-4ea0a621e388/finalize`, options)).status, 200);
+  assert.equal((await fetch(path, options)).status, 429);
+  assert.equal((await fetch(`${base}/api/integrations/shipping/quotes`, options)).status, 200);
+  assert.equal(loadConfig({}).mediaRateLimit, 60);
+});
 it('aplica teto de webhook independente de leitura publica', async () => {
   const base = await listen(app());
   for (const path of ['/api/billing/webhooks/asaas', '/api/payments/webhooks/mercadopago']) {

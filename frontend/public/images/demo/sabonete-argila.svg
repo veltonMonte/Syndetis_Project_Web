@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 920" role="img" aria-label="Sabonete Artesanal Argila">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4efe9"/><stop offset="1" stop-color="#e6dacb"/></linearGradient></defs>
+<rect width="920" height="920" fill="url(#bg)"/>
+<ellipse cx="460" cy="730" rx="250" ry="38" fill="#000" opacity=".12"/>
+<rect x="270" y="470" width="300" height="170" rx="40" fill="#7b5a43" opacity=".3"/><rect x="330" y="380" width="300" height="190" rx="44" fill="#d7b9a0"/><rect x="330" y="380" width="300" height="60" rx="30" fill="#f1e3d5" opacity=".6"/><circle cx="420" cy="490" r="14" fill="#7b5a43" opacity=".35"/><circle cx="540" cy="510" r="10" fill="#7b5a43" opacity=".35"/><circle cx="480" cy="470" r="8" fill="#7b5a43" opacity=".35"/>
+</svg>

@@ -1,13 +1,12 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 import {
   Check,
-  Zap,
   ArrowRight,
   ShieldCheck,
   Bot,
-  ChevronDown,
 } from 'lucide-react'
 import gsap from 'gsap'
+import { Accordion } from '@/components/echo/accordion'
 import { HardwareButton } from '@/components/echo/hardware-button'
 import { Card } from '@/components/echo/card'
 import { Panel } from '@/components/echo/panel'
@@ -17,7 +16,8 @@ function Reveal({ children, className = '' }: { children: ReactNode; className?:
   const ref = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const element = ref.current
-    if (!element) return
+    // Under reduced motion the content is simply there: no fade, no rise.
+    if (!element || matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const context = gsap.context(() => {
       gsap.set(element, { opacity: 0, y: 24, scale: 0.985 })
       gsap.to(element, {
@@ -59,7 +59,7 @@ const FAQS: FaqItem[] = [
   {
     question: 'Preciso ter CNPJ?',
     answer:
-      'Não. Você pode abrir a loja com o seu CPF (com a data de nascimento) ou com um CNPJ. O documento precisa estar ativo na Receita Federal.',
+      'Não. Você cria a conta e a loja só com o seu e-mail e vende normalmente. O CNPJ é opcional: se você informar um CNPJ ativo na Receita Federal (MEI também vale), no cadastro ou depois pelo painel, a loja ganha o selo Verificado Syndetis.',
   },
   {
     question: 'Como vai funcionar a IA do plano Maker?',
@@ -69,7 +69,6 @@ const FAQS: FaqItem[] = [
 ]
 
 export function PlansPage({ isAuthenticated }: PlansPageProps) {
-  const [openFaq, setOpenFaq] = useState<number | null>(null)
   const targetCta = isAuthenticated ? '#/dashboard' : '#/cadastro'
 
   return (
@@ -77,17 +76,12 @@ export function PlansPage({ isAuthenticated }: PlansPageProps) {
       {/* HERO SECTION */}
       <section className="shell plans-hero">
         <Reveal>
-          <span className="eyebrow">Planos & Preços</span>
           <h1>
             Preço simples para
             <br />
             <em>quem quer construir e vender.</em>
           </h1>
-          <p>
-            Sem taxas ocultas sobre suas vendas ou contratos de fidelidade.
-            <br />
-            Escolha o plano ideal para a sua fase e coloque sua vitrine no ar hoje mesmo.
-          </p>
+          <p>Dois planos, sem comissão sobre as suas vendas.</p>
         </Reveal>
       </section>
 
@@ -105,17 +99,12 @@ export function PlansPage({ isAuthenticated }: PlansPageProps) {
                   <Card
                     variant={isMaker ? 'raised' : 'screen'}
                     size="lg"
-                    title={
-                      <div className="plans-card-title-row">
-                        <span className="plans-card-name">{plan.name}</span>
-                        {isMaker ? (
-                          <span className="plans-badge plans-badge-highlight">
-                            Mais completo
-                          </span>
-                        ) : (
-                          <span className="plans-badge">Início Rápido</span>
-                        )}
-                      </div>
+                    headingLevel={2}
+                    title={<span className="plans-card-name">{plan.name}</span>}
+                    action={
+                      isMaker ? (
+                        <span className="plans-badge">Mais completo</span>
+                      ) : undefined
                     }
                     description={plan.description}
                     footer={
@@ -162,26 +151,18 @@ export function PlansPage({ isAuthenticated }: PlansPageProps) {
                           </li>
                         ))}
                         {isMaker ? (
-                          <>
-                            <li>
-                              <span className="plans-check-icon">
-                                <Bot size={14} />
-                              </span>
-                              <span>IA para textos e layouts (em breve): 30 pedidos por dia</span>
-                            </li>
-                            <li>
-                              <span className="plans-check-icon">
-                                <Zap size={14} />
-                              </span>
-                              <span>Suporte prioritário da equipe</span>
-                            </li>
-                          </>
+                          <li>
+                            <span className="plans-check-icon">
+                              <Bot size={14} />
+                            </span>
+                            <span>IA para textos e layouts (em breve): 30 pedidos por dia</span>
+                          </li>
                         ) : (
                           <li>
                             <span className="plans-check-icon">
                               <Check size={14} />
                             </span>
-                            <span>Painel de pedidos, chat e métricas financeiras</span>
+                            <span>Painel de pedidos</span>
                           </li>
                         )}
                       </ul>
@@ -197,10 +178,8 @@ export function PlansPage({ isAuthenticated }: PlansPageProps) {
       {/* COMPARISON / SPECS MATRIX */}
       <section className="shell section plans-matrix-section">
         <Reveal>
-          <div className="section-heading text-center">
-            <span className="eyebrow">Comparativo Detalhado</span>
+          <div className="plans-section-heading">
             <h2>Recursos lado a lado</h2>
-            <p>Compare as capacidades de cada plano com total transparência.</p>
           </div>
 
           <Panel variant="screen" className="plans-matrix-panel">
@@ -247,7 +226,8 @@ export function PlansPage({ isAuthenticated }: PlansPageProps) {
                     </td>
                     <td><span className="text-dim">—</span></td>
                     <td className="highlight-col">
-                      <strong>30 req / dia</strong>
+                      <strong>30 pedidos por dia</strong>
+                      <small>Em breve</small>
                     </td>
                   </tr>
                   <tr>
@@ -255,21 +235,13 @@ export function PlansPage({ isAuthenticated }: PlansPageProps) {
                       <strong>Comissão sobre vendas</strong>
                       <small>Taxa retida pela plataforma</small>
                     </td>
-                    <td><strong>0%</strong> (Zero)</td>
-                    <td className="highlight-col"><strong>0%</strong> (Zero)</td>
+                    <td><strong>0%</strong></td>
+                    <td className="highlight-col"><strong>0%</strong></td>
                   </tr>
                   <tr>
                     <td>
-                      <strong>Painel financeiro & Pix</strong>
-                      <small>Acompanhe recebíveis e solicite repasses</small>
-                    </td>
-                    <td><Check size={16} className="table-check" /></td>
-                    <td className="highlight-col"><Check size={16} className="table-check" /></td>
-                  </tr>
-                  <tr>
-                    <td>
-                      <strong>Chat em tempo real com clientes</strong>
-                      <small>Converse diretamente com seus compradores</small>
+                      <strong>Recebimentos pelo Mercado Pago</strong>
+                      <small>O dinheiro de cada venda cai direto na sua conta</small>
                     </td>
                     <td><Check size={16} className="table-check" /></td>
                     <td className="highlight-col"><Check size={16} className="table-check" /></td>
@@ -284,38 +256,21 @@ export function PlansPage({ isAuthenticated }: PlansPageProps) {
       {/* FAQ ACCORDION SECTION */}
       <section className="shell section plans-faq-section">
         <Reveal>
-          <div className="section-heading text-center">
-            <span className="eyebrow">Dúvidas Frequentes</span>
-            <h2>Perguntas comuns sobre os planos</h2>
-            <p>Tudo o que você precisa saber para começar com tranquilidade.</p>
+          <div className="plans-section-heading">
+            <h2>Perguntas sobre os planos</h2>
           </div>
 
           <div className="plans-faq-list">
-            {FAQS.map((faq, index) => {
-              const isOpen = openFaq === index
-              return (
-                <div
-                  key={faq.question}
-                  className={`plans-faq-item ${isOpen ? 'is-open' : ''}`}
-                >
-                  <button
-                    type="button"
-                    className="plans-faq-question"
-                    onClick={() => setOpenFaq(isOpen ? null : index)}
-                    aria-expanded={isOpen}
-                  >
-                    <span>{faq.question}</span>
-                    <ChevronDown size={18} className="plans-faq-chevron" />
-                  </button>
-                  {isOpen && (
-                    <div className="plans-faq-answer">
-                      <p>{faq.answer}</p>
-                    </div>
-                  )}
-                </div>
-              )
-            })}
+            <Accordion>
+              {FAQS.map((faq) => (
+                <Accordion.Item key={faq.question} value={faq.question}>
+                  <Accordion.Trigger>{faq.question}</Accordion.Trigger>
+                  <Accordion.Panel>{faq.answer}</Accordion.Panel>
+                </Accordion.Item>
+              ))}
+            </Accordion>
           </div>
+
           <p className="section-footnote">
             Nesta fase de testes, nada é cobrado.{' '}
             <a href="#/legal/assinatura">Veja as regras da assinatura</a>.
@@ -325,7 +280,6 @@ export function PlansPage({ isAuthenticated }: PlansPageProps) {
 
       {/* FINAL CALL TO ACTION */}
       <Reveal className="shell final-cta plans-final-cta">
-        <span className="eyebrow">O próximo passo é seu</span>
         <h2>
           Pronto para colocar sua ideia
           <br />
@@ -335,13 +289,7 @@ export function PlansPage({ isAuthenticated }: PlansPageProps) {
           <HardwareButton href={targetCta} variant="primary" size="lg">
             {isAuthenticated ? 'Acessar meu Painel' : 'Criar minha conta grátis'}
           </HardwareButton>
-          {!isAuthenticated && (
-            <HardwareButton href="#/entrar" size="lg">
-              Fazer login
-            </HardwareButton>
-          )}
         </div>
-        <p>Crie sua conta em 1 minuto e comece a construir sua loja autoral.</p>
       </Reveal>
     </div>
   )

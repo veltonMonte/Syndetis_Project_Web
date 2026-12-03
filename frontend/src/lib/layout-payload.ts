@@ -93,7 +93,7 @@ export function toCoreLayoutPayload(full: Required<LayoutConfig>): Layout {
             description: section.subtitle,
             ...(section.ctaText ? { buttonText: section.ctaText } : {}),
             ...(section.ctaUrl ? { buttonUrl: section.ctaUrl } : {}),
-            ...(section.imageUrl && ['image', 'banner'].includes(section.type)
+            ...(section.imageUrl && ['editorial-banner', 'image', 'banner'].includes(section.type)
               ? { imageUrl: section.imageUrl, imageAlt: section.imageAlt || '' }
               : {}),
           }

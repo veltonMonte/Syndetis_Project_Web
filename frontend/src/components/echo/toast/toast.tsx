@@ -205,7 +205,7 @@ export function useToast() {
 function ToastCloseKey() {
   const press = usePressable<HTMLButtonElement>({}, { lift: 0, travel: 1, tilt: 0 });
   return (
-    <BaseToast.Close className="echo-toast__close" aria-label="Dismiss notification" aria-hidden={false} {...press}>
+    <BaseToast.Close className="echo-toast__close" aria-label="Fechar aviso" aria-hidden={false} {...press}>
       <svg viewBox="0 0 12 12" aria-hidden="true" focusable="false">
         <path d="M3 3l6 6M9 3l-6 6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
       </svg>

@@ -82,6 +82,7 @@ export function AuthPage({ mode, notice, onAuthenticated }: AuthPageProps) {
   const nameInput = useRef<HTMLInputElement>(null)
   const emailInput = useRef<HTMLInputElement>(null)
   const passwordInput = useRef<HTMLInputElement>(null)
+  const legalBox = useRef<HTMLButtonElement>(null)
   const [firstName, setFirstName] = useState('')
   const [storeName, setStoreName] = useState('')
   const [email, setEmail] = useState('')
@@ -124,7 +125,7 @@ export function AuthPage({ mode, notice, onAuthenticated }: AuthPageProps) {
       .then((session) => {
         toast({
           title: 'Autenticação concluída',
-          body: `Bem-vindo de volta, ${session.user.firstName}.`,
+          body: `Olá de novo, ${session.user.firstName}.`,
         })
         onAuthenticated(session, '/dashboard')
       })
@@ -185,6 +186,7 @@ export function AuthPage({ mode, notice, onAuthenticated }: AuthPageProps) {
       else if (nextErrors.document) documentInput.current?.focus()
       else if (nextErrors.email) emailInput.current?.focus()
       else if (nextErrors.password) passwordInput.current?.focus()
+      else if (nextErrors.legal) legalBox.current?.focus()
       return
     }
     setErrors({})
@@ -195,14 +197,14 @@ export function AuthPage({ mode, notice, onAuthenticated }: AuthPageProps) {
         const session = await registerUserAccount(firstName, email, password, storeName, 'seller', taxDocument ? { document: taxDocument } : undefined, LEGAL_VERSIONS)
         toast({
           title: 'Conta criada com sucesso',
-          body: `Bem-vindo à Syndetis, ${session.user.firstName}! Confira seus acessos no painel.`,
+          body: `Conta criada, ${session.user.firstName}. Seus acessos estão no painel.`,
         })
         onAuthenticated(session, '/criar')
       } else {
         const session = await loginWithCredentials(email, password)
         toast({
           title: 'Sessão iniciada',
-          body: `Bem-vindo de volta, ${session.user.firstName}.`,
+          body: `Olá de novo, ${session.user.firstName}.`,
         })
         onAuthenticated(session, '/dashboard')
       }
@@ -422,6 +424,7 @@ export function AuthPage({ mode, notice, onAuthenticated }: AuthPageProps) {
                   }}
                   error={errors.legal}
                   disabled={loading}
+                  boxRef={legalBox}
                 />
               )}
 

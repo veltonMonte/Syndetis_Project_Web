@@ -1,4 +1,5 @@
 import { toEditorDocument, type EditorDocument } from './editor-document'
+import { hasFreeLayout } from './maker-elements'
 import { templateSections } from './store-templates'
 import {
   defaultSettings,
@@ -123,6 +124,7 @@ export function canResumeMakerProject(
 ) {
   if (!project) return false
   if (capabilities.structuralEditing) return true
+  if (capabilities.layoutAdaptationRequired) return false
   if (project.mode !== 'template' || project.config.template === 'blank') return false
   const sections = project.config.components || []
   // Legacy drafts used a three-section skeleton; preserve their compatibility.
@@ -130,6 +132,11 @@ export function canResumeMakerProject(
     ? ['hero', 'products', 'footer']
     : getStoreTemplate(project.config.template).sections
   return sections.length === expected.length && sections.every(
-    (section, index) => section.visible && section.type === expected[index],
+    (section, index) =>
+      section.visible &&
+      section.type === expected[index] &&
+      !hasFreeLayout(section) &&
+      !section.items?.length &&
+      !section.targetDate,
   )
 }

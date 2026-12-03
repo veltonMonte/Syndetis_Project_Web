@@ -2,11 +2,7 @@ import { MakerCreationGuide, SEGMENT_COPY, type CreationDetails } from '@/compon
 import { useRef, useState } from 'react'
 import {
   ArrowLeft,
-  Bot,
-  FilePlus2,
-  LayoutTemplate,
   LockKeyhole,
-  PenLine,
   RefreshCw,
 } from 'lucide-react'
 import { HardwareButton } from '@/components/echo/hardware-button'
@@ -174,8 +170,8 @@ function MakerDocument({
     if (project) {
       config.products = project.config.products || []
       config.categories = project.config.categories || []
-      config.branding = project.config.branding
-      config.accent = project.config.accent
+      const preservedLogo = details?.logo || project.config.branding?.logoUrl
+      config.branding = preservedLogo ? { logoUrl: preservedLogo } : {}
       config.description = project.config.description
       config.settings = {
         ...config.settings!,
@@ -223,28 +219,24 @@ function MakerDocument({
     <section className="shell maker-entry">
       <Stack gap={11}>
         <header className="maker-entry-heading">
-          <span className="eyebrow">Sessão Maker</span>
           <h1>
             {screen === 'home'
               ? 'Como você quer criar sua loja?'
               : screen === 'templates'
-                ? 'Escolha o seu ponto de partida.'
-                : 'Conte a ideia da sua loja.'}
+                ? 'Crie sua loja com um modelo'
+                : 'Conte a ideia da sua loja'}
           </h1>
-          <p>
-            {screen === 'home'
-              ? 'Comece com uma ideia, uma página em branco ou um modelo. Depois, confira o resultado em Visualizar.'
-              : screen === 'templates'
-                ? 'Nenhum modelo é aplicado antes da sua escolha. Seu catálogo começa vazio.'
-                : 'Descreva sua marca, os produtos e o estilo que você imagina para a vitrine.'}
-          </p>
+          {/* The three option cards say what each path does; the heading needs no paragraph repeating them. */}
+          {screen !== 'home' && <p>
+            {screen === 'templates'
+              ? 'Nenhum modelo é aplicado antes da sua escolha.'
+              : 'Descreva sua marca, os produtos e o estilo que você imagina para a vitrine.'}
+          </p>}
         </header>
         <div className="maker-entry-context">
-          <span className="maker-plan-label">
-            {paidMaker ? 'Maker' : 'Básico'}
-            {!capabilities.enforced ? ' · ambiente de testes' : ''}
-          </span>
-          {store && <span>Loja: {store.name}</span>}
+          <span className="maker-plan-label">Plano {paidMaker ? 'Maker' : 'Básico'}</span>
+          {!capabilities.enforced && <span>Ambiente de testes</span>}
+          {store && <span>Loja {store.name}</span>}
           <span>Até {capabilities.productLimit} produtos</span>
         </div>
         {session.user.role === 'CUSTOMER' && (
@@ -275,17 +267,8 @@ function MakerDocument({
                 description="O jeito mais rápido: escolha um visual e personalize com a sua marca."
                 variant="screen"
                 onClick={() => setScreen('templates')}
-                footer={<span className="maker-option-note">Recomendado para começar · incluído no seu plano</span>}
-              >
-                <div className="maker-option-art" aria-hidden="true">
-                  <LayoutTemplate size={34} />
-                  <div className="maker-art-template">
-                    <i />
-                    <i />
-                    <i />
-                  </div>
-                </div>
-              </Card>
+                footer={<span className="maker-option-note">Recomendado para começar</span>}
+              />
               <Card
                 headingLevel={2}
                 title="Criar com IA"
@@ -303,16 +286,7 @@ function MakerDocument({
                     </HardwareButton>
                   )
                 }
-              >
-                <div className="maker-option-art" aria-hidden="true">
-                  <Bot size={34} />
-                  <div className="maker-art-lines">
-                    <i />
-                    <i />
-                    <i />
-                  </div>
-                </div>
-              </Card>
+              />
               <Card
                 headingLevel={2}
                 title="Criar sozinho"
@@ -321,27 +295,20 @@ function MakerDocument({
                 onClick={paidMaker ? () => start('blank') : undefined}
                 footer={
                   paidMaker ? (
-                    <span className="maker-option-note">Página em branco, sem modelo aplicado</span>
+                    <span className="maker-option-note">Sem modelo aplicado</span>
                   ) : (
                     <HardwareButton disabled icon={<LockKeyhole size={15} />}>
                       Disponível no Maker
                     </HardwareButton>
                   )
                 }
-              >
-                <div className="maker-option-art" aria-hidden="true">
-                  <FilePlus2 size={34} />
-                  <div className="maker-art-canvas">
-                    <PenLine size={21} />
-                  </div>
-                </div>
-              </Card>
+              />
 
             </Grid>
           </>
         ) : (
           <>
-            <div>
+            {screen !== 'templates' && <div>
               <HardwareButton
                 variant="ghost"
                 icon={<ArrowLeft size={16} />}
@@ -352,10 +319,10 @@ function MakerDocument({
               >
                 Voltar às opções
               </HardwareButton>
-            </div>
+            </div>}
             {screen === 'ai' && <Field label="Nome da sua loja" value={name} maxLength={60} onValueChange={setName} />}
             {screen === 'templates' ? (
-              <MakerCreationGuide initialName={name} intent={templateIntent} onFinish={start}/>
+              <MakerCreationGuide initialName={name} intent={templateIntent} storeId={store?.id} onFinish={start} onExit={() => { setScreen('home'); setError('') }}/>
             ) : (
               capabilities.ai && (
                 <Stack gap={9}>

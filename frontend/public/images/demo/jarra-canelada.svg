@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 920" role="img" aria-label="Jarra de Vidro Canelada">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eaf2f4"/><stop offset="1" stop-color="#d2e3e8"/></linearGradient></defs>
+<rect width="920" height="920" fill="url(#bg)"/>
+<ellipse cx="460" cy="730" rx="250" ry="38" fill="#000" opacity=".12"/>
+<path d="M360 300h200l-20 40q60 80 50 200q-10 120-40 150H370q-30-30-40-150q-10-120 50-200z" fill="#bcdbe3" opacity=".85"/><path d="M560 300l50-10-40 50" fill="#bcdbe3"/><path d="M590 400q90 20 70 130q-15 70-80 80" fill="none" stroke="#bcdbe3" stroke-width="28"/><path d="M390 380v290M430 370v300M470 370v300M510 370v300" stroke="#f2fafc" stroke-width="10" opacity=".7"/><path d="M345 470h230" stroke="#3f6f7c" stroke-width="6" opacity=".25"/>
+</svg>

@@ -1,22 +1,18 @@
 import { HashRouter, Routes, Route } from 'react-router-dom'
-import { StorePage } from '@/pages/StorePage'
-import { OrderPage, OrdersPage } from '@/pages/OrdersPage'
-import { StoreOrdersPage } from '@/pages/StoreOrdersPage'
 import { TemplateCard } from '@/components/template-card'
 import { createMakerDraft } from '@/lib/maker-project'
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import {
   ArrowDown,
   ArrowUpRight,
   Globe2,
-  LayoutTemplate,
   LogOut,
   Package,
   Settings2,
   MousePointer2,
   Palette,
   ShoppingBag,
-  Sparkles,
+  UserPlus,
   User,
   Wand2,
 } from 'lucide-react'
@@ -29,13 +25,6 @@ import { useToast } from '@/components/echo/toast'
 import { MacbookPro } from '@/components/ui/macbook-pro'
 import { Iphone } from '@/components/ui/iphone'
 import { DeviceStorefront } from '@/components/device-storefront'
-import { AuthPage } from '@/components/auth-page'
-import { AppearanceSettings } from '@/components/appearance-settings'
-import { MakerEntry } from '@/components/maker-entry'
-import { StoreDashboard } from '@/components/store-dashboard'
-import { PlansPage } from '@/components/plans-page'
-import { LegalIndex, LegalPage } from '@/components/legal-page'
-import { LegalAcceptancePage } from '@/components/legal-acceptance'
 import { LEGAL_DOCUMENTS } from '@/lib/legal-documents'
 import { acceptLegalTerms, clearLegalIntent, fetchLegalStatus, hasLegalIntent } from '@/lib/legal-api'
 import { isLegalSlug, SYNDETIS_COMPANY } from '@/lib/legal-versions'
@@ -43,6 +32,25 @@ import { templateCollections, type LayoutConfig } from '@/lib/maker'
 import { logoutSession, readSession, type AuthSession } from '@/lib/api'
 import './App.css'
 import './components/ui/device-hardware.css'
+
+// Each route's screen loads when it is first visited: a buyer opening a store never downloads the Maker,
+// and a visitor on the home page never downloads the checkout.
+const StorePage = lazy(() => import('@/pages/StorePage').then(m => ({ default: m.StorePage })))
+const OrdersPage = lazy(() => import('@/pages/OrdersPage').then(m => ({ default: m.OrdersPage })))
+const OrderPage = lazy(() => import('@/pages/OrdersPage').then(m => ({ default: m.OrderPage })))
+const StoreOrdersPage = lazy(() => import('@/pages/StoreOrdersPage').then(m => ({ default: m.StoreOrdersPage })))
+const AuthPage = lazy(() => import('@/components/auth-page').then(m => ({ default: m.AuthPage })))
+const AppearanceSettings = lazy(() => import('@/components/appearance-settings').then(m => ({ default: m.AppearanceSettings })))
+const MakerEntry = lazy(() => import('@/components/maker-entry').then(m => ({ default: m.MakerEntry })))
+const StoreDashboard = lazy(() => import('@/components/store-dashboard').then(m => ({ default: m.StoreDashboard })))
+const PlansPage = lazy(() => import('@/components/plans-page').then(m => ({ default: m.PlansPage })))
+const LegalIndex = lazy(() => import('@/components/legal-page').then(m => ({ default: m.LegalIndex })))
+const LegalPage = lazy(() => import('@/components/legal-page').then(m => ({ default: m.LegalPage })))
+const LegalAcceptancePage = lazy(() => import('@/components/legal-acceptance').then(m => ({ default: m.LegalAcceptancePage })))
+
+function RouteLoading() {
+  return <p className="shell route-loading" role="status">Carregando…</p>
+}
 
 function Brand({ session }: { session?: AuthSession | null }) {
   return (
@@ -83,12 +91,6 @@ function Header({
                 <User size={13} />
                 <span>{session.user.firstName}</span>
               </a>
-              {/* The tab bar already leads to the Maker on small screens. */}
-              <span className="header-wide-only">
-                <HardwareButton href="#/criar" size="sm" variant="primary">
-                  Abrir o Maker
-                </HardwareButton>
-              </span>
               <HardwareButton
                 href="#/configuracoes"
                 size="sm"
@@ -160,7 +162,6 @@ function TemplateGallery({
       <div>
         <div className="section-heading">
           <div>
-            <span className="eyebrow">Um ponto de partida, infinitas possibilidades</span>
             {standalone ? (
               <h1>Modelos de loja virtual</h1>
             ) : (
@@ -171,11 +172,7 @@ function TemplateGallery({
               </h2>
             )}
           </div>
-          <p>
-            Composições para diferentes identidades de loja.
-            <br />
-            Escolha o estilo e aplique a identidade da sua marca no Maker.
-          </p>
+          <p>12 modelos prontos para receber a identidade da sua marca no Maker.</p>
         </div>
       </div>
       {templateCollections.map(collection => <div key={collection.id} className="template-collection">
@@ -183,7 +180,7 @@ function TemplateGallery({
         <Grid minItemWidth="max(17rem, calc((100% - var(--echo-space-10) * 2) / 3))" gap={10}>{collection.templates.map(template => <div key={template.id} className="template-card-wrapper"><TemplateCard template={template} headingLevel={standalone ? 3 : 4} onChoose={() => onChoose(createMakerDraft('Minha loja', template.id))} /></div>)}</Grid>
       </div>)}
       <p className="section-footnote">
-        Modelos demonstrativos. Faça login para personalizar e publicar sua loja no Maker.
+        Fotos e produtos dos modelos são demonstrativos.
       </p>
     </section>
   )
@@ -205,7 +202,7 @@ function Home({
       <section className="shell hero">
         <div className="hero-copy">
           <h1>Crie sua loja virtual</h1>
-          <p>Escolha um modelo, personalize a vitrine no Maker e cadastre os produtos que quer vender.</p>
+          <p>Escolha um dos 12 modelos, personalize a vitrine no Maker e cadastre os produtos que quer vender.</p>
           <div className="hero-actions">
             <HardwareButton href={startHref} size="lg" variant="primary" impact>
               {isAuthenticated ? 'Continuar no Maker' : 'Começar minha loja'}
@@ -223,27 +220,6 @@ function Home({
         <Devices />
       </section>
 
-      <div className="shell categories-strip">
-        <span><strong>Ferramentas da loja</strong></span>
-        <div>
-          <ShoppingBag /> Construtor Visual de Lojas
-        </div>
-        <div>
-          <Package /> Acompanhamento de pedidos
-        </div>
-        <div>
-          <LayoutTemplate /> Gestão de produtos e estoque
-        </div>
-        <div className="categories-browse">
-          <HardwareButton
-            href="#/modelos"
-            size="sm"
-            iconOnly
-            aria-label="Explorar modelos"
-            icon={<ArrowDown size={18} />}
-          />
-        </div>
-      </div>
 
       <section className="shell section maker-intro">
         <div className="intro-copy">
@@ -264,24 +240,9 @@ function Home({
 
       <div className="shell final-cta">
         <h2>Abra o Maker para montar sua vitrine</h2>
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'center',
-            gap: 14,
-            flexWrap: 'wrap',
-          }}
-        >
-          <HardwareButton href={startHref} variant="primary" size="lg">
-            {isAuthenticated ? 'Acessar Sessão Maker' : 'Criar minha conta grátis'}
-          </HardwareButton>
-          {!isAuthenticated && (
-            <HardwareButton href="#/entrar" size="lg">
-              Fazer login
-            </HardwareButton>
-          )}
-        </div>
-        <p>Entre com sua conta para acessar o Maker.</p>
+        <HardwareButton href={startHref} variant="primary" size="lg">
+          {isAuthenticated ? 'Acessar Sessão Maker' : 'Criar minha conta grátis'}
+        </HardwareButton>
       </div>
     </>
   )
@@ -293,7 +254,7 @@ function About({ isAuthenticated }: { isAuthenticated: boolean }) {
     {
       title: 'Crie sua conta.',
       text: 'Cadastre-se com e-mail e senha para acessar os recursos disponíveis para o seu perfil.',
-      icon: Sparkles,
+      icon: UserPlus,
     },
     {
       title: 'Monte sua vitrine no Maker.',
@@ -315,7 +276,6 @@ function About({ isAuthenticated }: { isAuthenticated: boolean }) {
     <>
       <section className="shell about-hero">
         <div>
-          <span className="eyebrow">Sobre a Syndetis</span>
           <h1>
             Boas marcas conectam.
             <br />
@@ -331,7 +291,6 @@ function About({ isAuthenticated }: { isAuthenticated: boolean }) {
       </section>
       <section className="shell about-manifesto">
         <div>
-          <span className="eyebrow">Um ecossistema, a sua identidade</span>
           <h2>
             A tecnologia cuida da operação.
             <br />
@@ -347,7 +306,6 @@ function About({ isAuthenticated }: { isAuthenticated: boolean }) {
       </section>
       <section className="shell section tutorial" id="tutorial">
         <div>
-          <span className="eyebrow">Da criação à publicação</span>
           <h2>
             Como montar sua loja
           </h2>
@@ -372,7 +330,6 @@ function About({ isAuthenticated }: { isAuthenticated: boolean }) {
         </div>
       </section>
       <div className="shell final-cta">
-        <span className="eyebrow">Agora é com você</span>
         <h2>
           Vamos tirar essa ideia
           <br />
@@ -391,7 +348,6 @@ function Footer({ session }: { session: AuthSession | null }) {
     <footer className="shell footer">
       <div>
         <Brand session={session} />
-        <p>Conectando ideias. Criando possibilidades.</p>
       </div>
       <nav aria-label="Links do rodapé">
         {session ? (
@@ -502,7 +458,9 @@ export default function App() {
     if (!route.startsWith('/lojas/') && route !== '/pedidos' && !route.startsWith('/pedidos/'))
       document.title = `Syndetis — ${titles[route] || 'Página não encontrada'}`
     if (route === '/sobre/tutorial') {
-      document.getElementById('tutorial')?.scrollIntoView({ behavior: 'smooth' })
+      document.getElementById('tutorial')?.scrollIntoView({
+        behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+      })
     } else if (previousRoute.current !== null && previousRoute.current !== route) {
       document.getElementById('main')?.focus({ preventScroll: true })
     }
@@ -556,7 +514,7 @@ export default function App() {
   }
 
   const publicStoreRoute = route.startsWith('/lojas/') || route === '/pedidos' || route.startsWith('/pedidos/')
-  if (publicStoreRoute) return <HashRouter><Routes><Route path="/lojas/:slug" element={<StorePage />} /><Route path="/lojas/:slug/pedidos" element={<StoreOrdersPage />} /><Route path="/pedidos" element={<OrdersPage />} /><Route path="/pedidos/:orderId" element={<OrderPage />} /></Routes></HashRouter>
+  if (publicStoreRoute) return <Suspense fallback={<RouteLoading />}><HashRouter><Routes><Route path="/lojas/:slug" element={<StorePage />} /><Route path="/lojas/:slug/pedidos" element={<StoreOrdersPage />} /><Route path="/pedidos" element={<OrdersPage />} /><Route path="/pedidos/:orderId" element={<OrderPage />} /></Routes></HashRouter></Suspense>
 
   const legalSlug = route.startsWith('/legal/') ? route.slice('/legal/'.length) : ''
   const legalRoute = route === '/legal' || isLegalSlug(legalSlug)
@@ -576,15 +534,16 @@ export default function App() {
       >
         Pular para o conteúdo
       </a>
+      {/* Not keyed by route: it holds no state of its own, and remounting it rebuilt every button's lens on each page. */}
       <Header
-        key={`${route}-${session?.user.email || 'guest'}`}
         route={route}
         session={session}
         onLogout={handleLogout}
       />
-      {/* Outside the Header, which remounts on every route: the bar stays, so its marker can travel between tabs. */}
+      {/* The bar stays mounted across routes, so its marker can travel between tabs. */}
       <TabBar items={primaryNav(route, Boolean(session))} />
       <main id="main" tabIndex={-1}>
+        <Suspense fallback={<RouteLoading />}>
         {route === '/planos' ? (
           <PlansPage isAuthenticated={Boolean(session)} />
         ) : legalRoute ? (
@@ -594,9 +553,8 @@ export default function App() {
         ) : session ? (
           route === '/configuracoes' ? (
             <section className="shell dashboard-page appearance-page">
-              <header className="appearance-page-heading">
+              <header className="dashboard-header">
                 <h1>Configurações</h1>
-                <p>Deixe o painel confortável para o seu dia a dia.</p>
               </header>
               <AppearanceSettings />
             </section>
@@ -637,6 +595,7 @@ export default function App() {
             <HardwareButton href="#/">Voltar ao início</HardwareButton>
           </section>
         )}
+        </Suspense>
       </main>
       <Footer session={session} />
     </>

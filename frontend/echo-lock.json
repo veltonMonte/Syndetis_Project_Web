@@ -34,6 +34,14 @@
         "field/index.ts": "e0078808499d64e9f48967ea8bb662723f3c20a07440ace5a04cc86e7c55809b"
       }
     },
+    "file-upload": {
+      "version": "0.3.0",
+      "files": {
+        "file-upload/file-upload.css": "c16b0ee1d1c9f4478c8bd98644eb7a0024e345fce698e7aa538666e8acd9b3c7",
+        "file-upload/file-upload.tsx": "c66192a0fda318ad820235cc294012cc80ccd9f9c7aa05c1912ff18646fca5d6",
+        "file-upload/index.ts": "4239a1cd8be3f4dd9c6af157d5e129ac27b8a5c456550f327050a476cef4a4ed"
+      }
+    },
     "hardware-button": {
       "version": "0.3.3",
       "files": {
@@ -147,6 +155,14 @@
         "table/table.tsx": "dd474e2bff8360a3e5b7ad7c7a0f008fff1c3e7d01ee4f8ad9f3fae5958dd400",
         "table/table-data.tsx": "c586ee5be9c1b0a7b876833e41374c87e339dfaafcf93be968d8c682b9e750d2",
         "table/index.ts": "dd6b7d358dd7e1d1e5bd57a35a50b96175f20f69727a9833357ca6986567ec2e"
+      }
+    },
+    "tabs": {
+      "version": "0.3.3",
+      "files": {
+        "tabs/tabs.css": "cf30a5780cbd052825d90b2175ac9683423868385067bc8e86cc82b83fbc3c6d",
+        "tabs/tabs.tsx": "c63e59534cd9ae77a2b51c436a6b17f0c94c1b51a9be836208aa4df01cb0eeaf",
+        "tabs/index.ts": "4c6acfd3f7dadbf30236d8063fb4b40a05e3962e8c3627f31e70c1907685655d"
       }
     },
     "textarea": {

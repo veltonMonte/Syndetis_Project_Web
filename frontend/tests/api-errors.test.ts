@@ -23,3 +23,10 @@ test('respostas sem texto útil, não textuais ou longas demais viram mensagem s
   assert.equal(long.length, 300)
   assert.equal(safeServerMessage(409, { detail: 'linha 1\n\n   linha 2' }), 'linha 1 linha 2')
 })
+
+test('falha sem explicação diz o tipo de falha pelo status', () => {
+  assert.match(safeServerMessage(502, null), /não respondeu/)
+  assert.match(safeServerMessage(504, { detail: '' }), /não respondeu/)
+  assert.match(safeServerMessage(403, null), /não tem acesso/)
+  assert.match(safeServerMessage(404, null), /Não encontramos/)
+})
