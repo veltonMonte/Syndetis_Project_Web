@@ -190,12 +190,17 @@ h1 em, h2 em { color: color-mix(in srgb, var(--echo-accent-ink) 45%, var(--echo-
   width: 100%; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
   gap: 72px; align-items: center;
 }
+/* The pitch sits on moving metal: full-strength text with a halo of surface so it reads on every frame. */
+.auth-pitch > p,
+.auth-highlights li {
+  text-shadow: 0 0 2px var(--echo-surface), 0 0 14px var(--echo-surface);
+}
 .auth-pitch > p {
-  color: var(--echo-text-dim); font-size: 14px; line-height: 1.85;
+  color: var(--echo-text); font-size: 14px; line-height: 1.85;
   margin-block: var(--echo-space-9) var(--echo-space-10); max-width: 500px;
 }
 .auth-highlights { display: grid; gap: var(--echo-space-6); list-style: none; padding: 0; margin: 0; max-width: 500px; }
-.auth-highlights li { display: flex; align-items: flex-start; gap: var(--echo-space-5); font-size: 13px; line-height: 1.6; color: var(--echo-text-dim); }
+.auth-highlights li { display: flex; align-items: flex-start; gap: var(--echo-space-5); font-size: 13px; line-height: 1.6; color: var(--echo-text); }
 .auth-highlights svg { color: var(--echo-accent-ink); flex-shrink: 0; margin-top: 3px; }
 .auth-highlights strong { color: var(--echo-text); font-weight: 600; }
 .auth-card {
