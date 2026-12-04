@@ -68,7 +68,7 @@ body:has(.dashboard-page, .visual-maker)::before {
       color-mix(in srgb, var(--echo-surface) 72%, transparent) 46%,
       color-mix(in srgb, var(--echo-surface) 88%, transparent) 100%
     ),
-    url('/images/liquid-chrome-hd.jpg') 60% 30% / cover no-repeat;
+    url('/images/liquid-chrome-hd.webp') 60% 30% / cover no-repeat;
 }
 :root[data-theme='dark'] body:has(.dashboard-page, .visual-maker)::before {
   background:
@@ -78,7 +78,7 @@ body:has(.dashboard-page, .visual-maker)::before {
       color-mix(in srgb, var(--echo-well) 72%, transparent) 46%,
       color-mix(in srgb, var(--echo-well) 88%, transparent) 100%
     ),
-    url('/images/liquid-chrome-hd.jpg') 60% 30% / cover no-repeat;
+    url('/images/liquid-chrome-hd.webp') 60% 30% / cover no-repeat;
 }
 
 /* The per-page fluid ran only as wide as the content column and ended in a
