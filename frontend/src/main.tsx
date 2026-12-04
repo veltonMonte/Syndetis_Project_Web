@@ -12,8 +12,11 @@ import { AppearanceProvider } from './components/appearance-provider'
 import { initializeAppearance } from './lib/appearance'
 import './appearance.css'
 import './liquid-glass.css'
+import { installDemoApi } from './lib/demo-api'
 
 initializeAppearance()
+// Modo demonstração: só existe no servidor de desenvolvimento; o build de produção descarta o módulo.
+if (import.meta.env.DEV) installDemoApi()
 
 // External providers return to regular paths. Keep their query for the callback.
 if (!location.hash && (/^\/pedidos\/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\/?$/i.test(location.pathname) ||
