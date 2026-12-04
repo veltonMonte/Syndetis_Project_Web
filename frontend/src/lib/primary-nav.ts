@@ -21,10 +21,10 @@ export type NavItem = {
 
 /** The platform's main destinations, shared by the header links (wide screens) and the tab bar (phones, tablets). */
 export function primaryNav(route: string, signedIn: boolean): NavItem[] {
+  // Signed in, the templates live inside the Maker ("Trocar visual"); the gallery is for visitors only.
   if (signedIn) {
     return [
       { href: '#/criar', label: 'Maker', icon: Blocks, current: route === '/criar' || route === '/' },
-      { href: '#/modelos', label: 'Modelos', icon: LayoutTemplate, current: route === '/modelos' },
       { href: '#/dashboard', label: 'Painel', icon: LayoutDashboard, current: route === '/dashboard' },
       { href: '#/planos', label: 'Planos', icon: CreditCard, current: route === '/planos' },
     ]

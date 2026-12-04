@@ -48,13 +48,13 @@ class AuthController(
     private val legal: LegalAcceptanceService,
 ) {
     /**
-     * The social logins this deployment offers: Google and GitHub are switched on by the oauth-google and
-     * oauth-github profiles, with their credentials. The sign-in screen shows only these buttons.
+     * The social logins this deployment offers: Google, GitHub and Mercado Pago are switched on by the oauth-google,
+     * oauth-github and oauth-mercadopago profiles, with their credentials. The sign-in screen shows only these buttons.
      */
     @GetMapping("/providers")
     fun providers(): ResponseEntity<Map<String, List<String>>> {
         val repository = registrations.ifAvailable as? Iterable<*>
-        val enabled = listOf("google", "github").filter { id ->
+        val enabled = listOf("google", "github", "mercadopago").filter { id ->
             repository?.any { (it as? ClientRegistration)?.registrationId == id } == true
         }
         return ResponseEntity.ok().cacheControl(CacheControl.maxAge(java.time.Duration.ofMinutes(5))).body(mapOf("oauth" to enabled))

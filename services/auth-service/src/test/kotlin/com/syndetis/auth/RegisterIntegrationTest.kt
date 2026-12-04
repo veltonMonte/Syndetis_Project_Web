@@ -156,7 +156,7 @@ class RegisterIntegrationTest {
     @Test
     fun `Syndetis signup creates a merchant and still ignores a role sent by the client`() {
         receita = { digits -> TaxIdRecord(type = "CNPJ", document = digits, status = "ACTIVE", name = "LIA ME", mei = true) }
-        val payload = """{"firstName":"Lia","email":"lia@example.com","password":"SecurePassword123!","role":"ADMIN","document":"33.000.167/0001-01","acceptedTermsVersion":"2026-12-01","acceptedPrivacyVersion":"2026-12-01"}"""
+        val payload = """{"firstName":"Lia","email":"lia@example.com","password":"SecurePassword123!","role":"ADMIN","document":"33.000.167/0001-01","acceptedTermsVersion":"2026-12-02","acceptedPrivacyVersion":"2026-12-02"}"""
 
         mockMvc.perform(post("/api/auth/register/seller").contentType(MediaType.APPLICATION_JSON).content(payload))
             .andExpect(status().isCreated)
@@ -186,7 +186,7 @@ class RegisterIntegrationTest {
         var asked = 0
         receita = { digits -> asked++; TaxIdRecord(type = "CNPJ", document = digits, status = "ACTIVE", name = "BIA ME", mei = true) }
         mockMvc.perform(post("/api/auth/register/seller").contentType(MediaType.APPLICATION_JSON)
-            .content("""{"firstName":"Bia","email":"bia@example.com","password":"SecurePassword123!","document":"","acceptedTermsVersion":"2026-12-01","acceptedPrivacyVersion":"2026-12-01"}"""))
+            .content("""{"firstName":"Bia","email":"bia@example.com","password":"SecurePassword123!","document":"","acceptedTermsVersion":"2026-12-02","acceptedPrivacyVersion":"2026-12-02"}"""))
             .andExpect(status().isCreated)
         assertEquals(0, asked)
         val login = mockMvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
@@ -205,7 +205,7 @@ class RegisterIntegrationTest {
 
     @Test
     fun `a CNPJ sent at signup must be active and is never a CPF`() {
-        val payload = """{"firstName":"Rui","email":"rui@example.com","password":"SecurePassword123!","document":"11.222.333/0001-81","acceptedTermsVersion":"2026-12-01","acceptedPrivacyVersion":"2026-12-01"}"""
+        val payload = """{"firstName":"Rui","email":"rui@example.com","password":"SecurePassword123!","document":"11.222.333/0001-81","acceptedTermsVersion":"2026-12-02","acceptedPrivacyVersion":"2026-12-02"}"""
         // A CPF is refused before the Receita Federal is asked.
         var asked = 0
         receita = { digits -> asked++; TaxIdRecord(type = "CNPJ", document = digits, status = "ACTIVE") }

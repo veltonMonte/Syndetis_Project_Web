@@ -447,8 +447,8 @@ test('cadastro novo entra no início do Maker sem herdar rascunho de outra conta
   expect(state.signup).toMatchObject({
     document: '33000167000101',
     email: 'nova@example.test',
-    acceptedTermsVersion: '2026-12-01',
-    acceptedPrivacyVersion: '2026-12-01',
+    acceptedTermsVersion: '2026-12-02',
+    acceptedPrivacyVersion: '2026-12-02',
   })
   expect(state.signup).not.toHaveProperty('birthDate')
   await expect(
@@ -1131,7 +1131,8 @@ test('Vetor começa pelo catálogo na vitrine demonstrativa e cria rascunho limp
   const preview = dialog.locator('.shop-template')
   await expect(preview).toHaveAttribute('data-motion-layout', 'catalog')
   await expect(preview.locator('.shop-product')).toHaveCount(6)
-  await preview.getByRole('searchbox', { name: 'Buscar produtos no modelo' }).fill('Grafite')
+  await preview.getByRole('searchbox', { name: 'Buscar produtos' }).fill('Grafite')
+  await preview.getByRole('button', { name: 'Buscar', exact: true }).click()
   await expect(preview.locator('.shop-product')).toHaveCount(1)
   await expect(preview.locator('.shop-product')).toContainText('Tênis Vetor Nitro Knit Grafite')
   await expect(preview).not.toContainText('Produto de exemplo')

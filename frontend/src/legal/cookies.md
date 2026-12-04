@@ -1,6 +1,6 @@
 # Política de Cookies da Syndetis
 
-Versão 2026-12-01 · Em vigor a partir da publicação em https://syndetis.online
+Versão 2026-12-02 · Em vigor a partir da publicação em https://syndetis.online
 
 
 Cookies são pequenos arquivos que um site grava no seu navegador. O armazenamento local (`localStorage` e `sessionStorage`) faz algo parecido, guardando informações no próprio navegador. Esta Política lista o que a Syndetis grava e por quê.
@@ -16,14 +16,14 @@ Cookies são pequenos arquivos que um site grava no seu navegador. O armazenamen
 
 | Nome | Quem grava | Para quê | Duração |
 | --- | --- | --- | --- |
-| `SESSION` | Serviço de autenticação da Syndetis | Concluir com segurança o login com Google ou GitHub. É `HttpOnly` e `SameSite=Lax` | Até o fim do login ou do tempo de inatividade da sessão |
+| `SESSION` | Serviço de autenticação da Syndetis | Concluir com segurança o login com Google, GitHub ou Mercado Pago. É `HttpOnly` e `SameSite=Lax` | Até o fim do login ou do tempo de inatividade da sessão |
 
 ## 3. Armazenamento local da Syndetis
 
 | Chave | Tipo | Para quê | Duração |
 | --- | --- | --- | --- |
 | `syndetis.session.v2` e `syndetis-auth-meta-v1` | `sessionStorage` | Manter você conectado nesta aba (tokens de acesso e nome exibido) | Até fechar a aba ou sair da conta |
-| `syndetis-legal-intent-v1` | `sessionStorage` | Lembrar, durante o login com Google ou GitHub, que você aceitou os Termos na página de cadastro | Até voltar do login ou fechar a aba |
+| `syndetis-legal-intent-v1` | `sessionStorage` | Lembrar, durante o login com Google, GitHub ou Mercado Pago, que você aceitou os Termos na página de cadastro | Até voltar do login ou fechar a aba |
 | `cart:<loja>` | `sessionStorage` | Guardar o carrinho de uma loja | Até fechar a aba |
 | `checkout:<conta>:<loja>` | `sessionStorage` | Evitar pedidos duplicados se a página recarregar durante o pagamento | Até o pedido ser concluído ou a aba fechada |
 | `syndetis-maker-v1`, `syndetis-maker-project-v1:*`, `syndetis-maker-name-v1:*`, `syndetis-maker-versions:*`, `syndetis-maker-previous:*` | `localStorage` | Guardar rascunhos, versões e o nome da loja na Sessão Maker, para você não perder o trabalho | Até você apagar os dados do navegador |
@@ -35,7 +35,7 @@ Alguns serviços que usamos gravam cookies nos próprios domínios, sob as polí
 
 - **Cloudflare**, que entrega o site, pode gravar cookies de segurança (como `__cf_bm`) para diferenciar pessoas de robôs. São necessários para proteger o site.
 - **Google e GitHub** gravam cookies nas próprias páginas quando você escolhe entrar com essas contas.
-- **Mercado Pago** grava cookies nas próprias páginas quando o Comprador paga um pedido.
+- **Mercado Pago** grava cookies nas próprias páginas quando o Comprador paga um pedido e quando você escolhe entrar com a conta do Mercado Pago.
 - **Google Fonts** e **Unsplash** entregam as fontes do site e as imagens de demonstração. Eles não gravam cookies pela Syndetis, mas recebem o endereço IP do seu navegador ao carregar esses arquivos.
 
 ## 5. Como controlar

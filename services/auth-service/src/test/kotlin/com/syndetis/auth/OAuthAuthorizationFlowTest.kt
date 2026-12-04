@@ -20,8 +20,10 @@ import org.testcontainers.postgresql.PostgreSQLContainer
     "GOOGLE_CLIENT_SECRET=test-google-secret",
     "GITHUB_CLIENT_ID=test-github-client",
     "GITHUB_CLIENT_SECRET=test-github-secret",
+    "MERCADOPAGO_LOGIN_CLIENT_ID=test-mp-client",
+    "MERCADOPAGO_LOGIN_CLIENT_SECRET=test-mp-secret",
 ])
-@ActiveProfiles("oauth-google", "oauth-github")
+@ActiveProfiles("oauth-google", "oauth-github", "oauth-mercadopago")
 @AutoConfigureMockMvc
 @Testcontainers(disabledWithoutDocker = true)
 class OAuthAuthorizationFlowTest {
@@ -42,7 +44,19 @@ class OAuthAuthorizationFlowTest {
             .andExpect(status().is3xxRedirection).andReturn().response
         assertTrue(github.redirectedUrl!!.startsWith("https://github.com/login/oauth/authorize"))
 
+        // Mercado Pago: its own authorization page, platform_id=mp and PKCE; platform_id goes to no one else.
+        val mercadoPago = mvc.perform(get("/oauth2/authorization/mercadopago"))
+            .andExpect(status().is3xxRedirection).andReturn().response.redirectedUrl!!
+        assertTrue(mercadoPago.startsWith("https://auth.mercadopago.com/authorization?"))
+        assertTrue("platform_id=mp" in mercadoPago)
+        assertTrue("code_challenge_method=S256" in mercadoPago && "code_challenge=" in mercadoPago)
+        assertTrue("redirect_uri=http://localhost/login/oauth2/code/mercadopago" in mercadoPago || "redirect_uri=http%3A%2F%2Flocalhost%2Flogin%2Foauth2%2Fcode%2Fmercadopago" in mercadoPago)
+        assertTrue("platform_id" !in google.redirectedUrl!!)
+
+        val providers = mvc.perform(get("/api/auth/providers")).andExpect(status().isOk).andReturn().response.contentAsString
+        assertTrue(providers.contains("\"mercadopago\""))
+
         val sessions = jdbc.queryForObject("SELECT COUNT(*) FROM SPRING_SESSION", Int::class.java)
-        assertTrue((sessions ?: 0) >= 2)
+        assertTrue((sessions ?: 0) >= 3)
     }
 }

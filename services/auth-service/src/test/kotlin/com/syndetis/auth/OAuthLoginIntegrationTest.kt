@@ -102,6 +102,25 @@ class OAuthLoginIntegrationTest {
         assertEquals("github@example.com", users.findById(id).orElseThrow { AssertionError("Usuário ausente") }.email)
     }
 
+    @Test
+    fun `Mercado Pago identity creates a merchant named by first name and needs an e-mail`() {
+        val principal = DefaultOAuth2User(
+            listOf(SimpleGrantedAuthority("OAUTH2_USER")),
+            mapOf("id" to 123456789L, "email" to "Loja@Example.com", "first_name" to "Marina", "nickname" to "MARINA123"),
+            "id",
+        )
+        val id = identities.resolve("mercadopago", principal)
+        assertEquals(id, identities.resolve("mercadopago", principal))
+        val user = users.findById(id).orElseThrow { AssertionError("Usuário ausente") }
+        assertEquals("loja@example.com", user.email)
+        assertEquals("Marina", user.firstName)
+        assertEquals("SELLER", user.role.name)
+        assertEquals("123456789", accounts.findAll().single().providerSubject)
+
+        val withoutEmail = DefaultOAuth2User(listOf(SimpleGrantedAuthority("OAUTH2_USER")), mapOf("id" to 99L, "nickname" to "SEM"), "id")
+        assertThrows(BadCredentialsException::class.java) { identities.resolve("mercadopago", withoutEmail) }
+    }
+
     private fun googlePrincipal(email: String, verified: Boolean): DefaultOidcUser {
         val now = Instant.now()
         val idToken = OidcIdToken("id-token", now, now.plusSeconds(300), mapOf(
