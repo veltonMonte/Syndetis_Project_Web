@@ -19,6 +19,7 @@ import { validateDocument, type DocumentErrors } from '@/lib/tax-id'
 import { Field } from '@/components/echo/field'
 import { Panel } from '@/components/echo/panel'
 import { LiquidBackdrop } from '@/components/liquid-backdrop'
+import { DEMO_EMAIL } from '@/lib/demo-api'
 import { Stack } from '@/components/echo/layout'
 import { useToast } from '@/components/echo/toast'
 import {
@@ -494,6 +495,30 @@ export function AuthPage({ mode, notice, onAuthenticated }: AuthPageProps) {
               </span>
             )}
           </div>
+          {import.meta.env.DEV && (
+            <div className="auth-demo">
+              <HardwareButton
+                variant="ghost"
+                fullWidth
+                disabled={loading || oauthLoading !== null}
+                onClick={async () => {
+                  setLoading(true)
+                  try {
+                    const session = await loginWithCredentials(DEMO_EMAIL, 'demonstracao')
+                    toast({ title: 'Modo demonstração', body: 'Conta fictícia com dados de exemplo. Nada é enviado ao servidor.' })
+                    onAuthenticated(session, '/dashboard')
+                  } catch (err) {
+                    setFormError(errorMessage(err))
+                  } finally {
+                    setLoading(false)
+                  }
+                }}
+              >
+                Entrar com conta de demonstração
+              </HardwareButton>
+              <p>Só no ambiente de desenvolvimento: dados de exemplo, sem backend.</p>
+            </div>
+          )}
         </Panel>
       </div>
     </section>

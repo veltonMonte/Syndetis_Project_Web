@@ -603,3 +603,6 @@ h1 em, h2 em { color: color-mix(in srgb, var(--echo-accent-ink) 45%, var(--echo-
 /* Shown while a route's screen downloads; holds the page open so the footer does not jump up and back. */
 .route-loading { min-height: 60vh; padding-block: var(--echo-space-12); color: var(--echo-text-dim); font: var(--echo-type-body); }
 
+/* Modo demonstração (só em desenvolvimento): uma porta discreta abaixo do card de login. */
+.auth-demo { display: grid; gap: var(--echo-space-3); margin-top: var(--echo-space-8); padding-top: var(--echo-space-8); border-top: var(--echo-border-hairline) dashed color-mix(in srgb, var(--echo-text) 18%, transparent); }
+.auth-demo p { margin: 0; text-align: center; font: var(--echo-type-caption); color: var(--echo-text-dim); }
