@@ -180,65 +180,143 @@ h1 em, h2 em { color: color-mix(in srgb, var(--echo-accent-ink) 45%, var(--echo-
    and the pill would crowd the mark's clear space (docs/product/marca.md) and push the account keys out of the bar. */
 @media (max-width: 640px) { .user-session-pill { display: none; } }
 
-/* --- Auth Page (/entrar, /cadastro) --- */
-.auth-section {
-  position: relative; isolation: isolate;
-  padding-block: 72px 96px; min-height: 82vh;
-  display: flex; align-items: center;
+/* --- Auth Page (/entrar, /cadastro) ---
+   The liquid-metal photograph is shown whole, as a framed piece beside the form: no veil, no motion.
+   Only its foot carries a deep violet shade, so the white heading reads on it. */
+.auth-section { padding-block: var(--echo-space-9) var(--echo-space-12); }
+.auth-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(360px, 1fr);
+  gap: var(--echo-space-12);
+  align-items: start;
 }
-.auth-grid {
-  width: 100%; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
-  gap: 72px; align-items: center;
+.auth-art {
+  --auth-art-height: calc(100svh - var(--hero-header-offset) - var(--echo-space-12));
+  position: sticky;
+  top: calc(var(--hero-header-offset) + var(--echo-space-6));
+  isolation: isolate;
+  display: flex;
+  align-items: flex-end;
+  min-height: max(560px, var(--auth-art-height));
+  overflow: hidden;
+  border-radius: var(--echo-radius-3xl);
+  background: var(--echo-accent-7) url('/images/liquid-waves.webp') 30% 50% / cover no-repeat;
+  box-shadow: var(--echo-shadow-panel);
 }
-/* The pitch sits on moving metal: full-strength text with a halo of surface so it reads on every frame. */
-.auth-pitch > p,
+/* A glass edge, like the rest of the app's liquid surfaces. */
+.auth-art::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 1px solid color-mix(in srgb, var(--echo-primary-cap-ink) 24%, transparent);
+  pointer-events: none;
+}
+/* The shade lives on the caption, so it grows with the text (the sign-up pitch is taller) and the rest of
+   the photograph stays untouched. */
+.auth-art__caption {
+  width: 100%;
+  padding: calc(var(--echo-space-12) * 2) var(--echo-space-12) var(--echo-space-11);
+  color: var(--echo-primary-cap-ink);
+  background: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--echo-accent-7) 88%, transparent) 0%,
+    color-mix(in srgb, var(--echo-accent-7) 70%, transparent) 55%,
+    transparent 100%
+  );
+}
+.auth-art__caption > * { max-width: 560px; }
+.auth-art__title {
+  font-family: var(--font-display);
+  font-size: clamp(44px, 4.6vw, 72px);
+  font-weight: 400;
+  line-height: 1.02;
+  letter-spacing: -.035em;
+  text-wrap: balance;
+  color: var(--echo-primary-cap-ink);
+  text-shadow: 0 2px 24px color-mix(in srgb, var(--echo-accent-7) 55%, transparent);
+}
+.auth-art__title em { font-style: italic; color: var(--echo-accent-1); }
+.auth-art__lede {
+  max-width: 44ch;
+  text-wrap: pretty;
+  margin-top: var(--echo-space-9);
+  font-size: var(--echo-text-lg);
+  line-height: 1.6;
+  color: color-mix(in srgb, var(--echo-primary-cap-ink) 88%, transparent);
+}
+/* Sign-up only: what the account brings, under the form, on the page's own surface. */
+.auth-highlights {
+  display: grid;
+  gap: var(--echo-space-6);
+  margin: var(--echo-space-10) 0 0;
+  padding: var(--echo-space-10) 0 0;
+  list-style: none;
+  border-top: 1px solid var(--echo-seam);
+}
 .auth-highlights li {
-  text-shadow: 0 0 2px var(--echo-surface), 0 0 14px var(--echo-surface);
+  display: flex; align-items: flex-start; gap: var(--echo-space-5);
+  font-size: var(--echo-text-sm); line-height: 1.55; color: var(--echo-text-dim);
 }
-.auth-pitch > p {
-  color: var(--echo-text); font-size: 14px; line-height: 1.85;
-  margin-block: var(--echo-space-9) var(--echo-space-10); max-width: 500px;
-}
-.auth-highlights { display: grid; gap: var(--echo-space-6); list-style: none; padding: 0; margin: 0; max-width: 500px; }
-.auth-highlights li { display: flex; align-items: flex-start; gap: var(--echo-space-5); font-size: 13px; line-height: 1.6; color: var(--echo-text); }
-.auth-highlights svg { color: var(--echo-accent-ink); flex-shrink: 0; margin-top: 3px; }
+.auth-highlights svg { color: var(--echo-accent-ink); flex-shrink: 0; margin-top: var(--echo-space-1); }
 .auth-highlights strong { color: var(--echo-text); font-weight: 600; }
-.auth-card {
-  padding: var(--echo-space-11) !important;
-  border-radius: var(--echo-radius-3xl) !important;
+
+/* The form sits on the page's own surface, centred beside the frame: no card around it. */
+.auth-form-column {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: max(560px, calc(100svh - var(--hero-header-offset) - var(--echo-space-12)));
+  padding-block: var(--echo-space-11);
 }
-.auth-grid > * { min-width: 0; }
-.auth-card-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--echo-space-6); margin-bottom: var(--echo-space-8); }
-.auth-brand-pill { display: inline-flex; align-items: center; gap: var(--echo-space-3); font: 600 13px var(--echo-font-mono); color: var(--echo-accent-ink); }
-.auth-mode-switch { display: inline-flex; gap: var(--echo-space-2); }
-.auth-card-title h2 { font: 32px/1.1 Georgia, serif; letter-spacing: -.02em; margin-bottom: var(--echo-space-4); }
-.auth-card-title p { font-size: 12px; color: var(--echo-text-dim); line-height: 1.6; margin-bottom: var(--echo-space-8); }
+.auth-form-inner { width: 100%; max-width: 400px; }
+.auth-card-header { display: flex; margin-bottom: var(--echo-space-11); }
+.auth-mode-switch {
+  display: inline-flex; gap: var(--echo-space-2); padding: var(--echo-space-2);
+  border-radius: var(--echo-radius-full); background: var(--echo-well);
+}
+.auth-card-title h2 {
+  font-family: var(--font-display); font-size: 36px; font-weight: 400;
+  line-height: 1.08; letter-spacing: -.025em; margin-bottom: var(--echo-space-10);
+}
 .oauth-buttons-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--echo-space-6); }
 /* Mercado Pago is the account the store gets paid through: its sign-in leads, across the row. */
 .oauth-button-wide { grid-column: 1 / -1; }
 .auth-divider {
   display: flex; align-items: center; gap: var(--echo-space-6);
-  margin-block: var(--echo-space-8); font-size: var(--echo-text-xs); color: var(--echo-text-dim);
+  margin-block: var(--echo-space-10); font-size: var(--echo-text-xs); color: var(--echo-text-dim);
 }
-.auth-divider::before, .auth-divider::after { content: ''; flex: 1; height: 1px; background: var(--echo-cap); }
+.auth-divider::before, .auth-divider::after { content: ''; flex: 1; height: 1px; background: var(--echo-seam); }
 .auth-submit-row { margin-top: var(--echo-space-4); }
-/* Lives with the auth page (it was in the dashboard's CSS, which the sign-in screen never loads). */
 .auth-notice {
   font: var(--echo-type-body-sm);
   color: var(--echo-text);
   padding: var(--echo-space-8);
   background: var(--echo-well);
-  border: 1px solid var(--echo-cap-highlight);
+  border: 1px solid var(--echo-seam);
   border-radius: var(--echo-radius-md);
   margin-bottom: var(--echo-space-8);
 }
-.auth-card-footer {
-  margin-top: var(--echo-space-8); padding-top: var(--echo-space-6);
-  border-top: 1px solid var(--echo-cap); text-align: center;
-  font-size: 12px; color: var(--echo-text-dim);
+.auth-callback { display: grid; justify-items: start; gap: var(--echo-space-8); }
+.auth-callback svg { color: var(--echo-accent-ink); }
+.auth-callback h1 { font-size: 36px; letter-spacing: -.025em; }
+.auth-callback p { color: var(--echo-text-dim); line-height: 1.6; }
+
+@media (max-width: 900px) {
+  .auth-section { padding-block-start: var(--echo-space-6); }
+  .auth-split { grid-template-columns: 1fr; gap: var(--echo-space-10); }
+  /* On phones the frame becomes a band at the top that still carries the page's heading. */
+  /* On phones the frame becomes a band at the top: the photograph keeps its upper half bare,
+     and only the heading sits on the shade. */
+  .auth-art { position: relative; top: auto; min-height: 0; aspect-ratio: 4 / 3; }
+  .auth-art__caption { padding: var(--echo-space-12) var(--echo-space-10) var(--echo-space-10); }
+  .auth-art__title { font-size: clamp(32px, 8.6vw, 44px); }
+  .auth-art__lede { display: none; }
+  .auth-card-header { margin-bottom: var(--echo-space-10); }
+  .auth-card-title h2 { font-size: 26px; margin-bottom: var(--echo-space-9); }
+  .auth-form-column { min-height: 0; padding-block: 0 var(--echo-space-11); }
+  .auth-form-inner { max-width: 480px; }
 }
-.auth-card-footer a { color: var(--echo-accent-ink); font-weight: 600; margin-left: 4px; }
-.auth-callback-panel { max-width: 480px; margin: 80px auto; padding: var(--echo-space-11) !important; text-align: center; display: grid; place-items: center; gap: var(--echo-space-6); }
 
 /* --- Complete Maker Studio (/criar) --- */
 .maker-studio { position: relative; isolation: isolate; }
@@ -578,7 +656,7 @@ h1 em, h2 em { color: color-mix(in srgb, var(--echo-accent-ink) 45%, var(--echo-
 }
 
 @media (max-width: 1100px) {
-  .auth-grid, .maker-workspace-grid {
+  .maker-workspace-grid {
     grid-template-columns: 1fr;
   }
   
@@ -588,21 +666,6 @@ h1 em, h2 em { color: color-mix(in srgb, var(--echo-accent-ink) 45%, var(--echo-
     grid-template-columns: 1fr;
   }
   
-}
-
-@media (max-width: 1100px) {
-  .auth-section { padding-block-start: var(--echo-space-9); align-items: start; }
-  .auth-grid { gap: var(--echo-space-10); }
-  .auth-card { grid-row: 1; }
-}
-@media (max-width: 720px) {
-  /* The pitch gives way to the form on phones, but its heading stays the page's h1 for assistive tech. */
-  .auth-pitch { display: contents; }
-  .auth-pitch > :not(h1) { display: none; }
-  .auth-pitch > h1 {
-    position: absolute; width: 1px; height: 1px; padding: 0;
-    overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
-  }
 }
 
 /* Shown while a route's screen downloads; holds the page open so the footer does not jump up and back. */
