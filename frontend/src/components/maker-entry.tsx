@@ -2,6 +2,9 @@ import { MakerCreationGuide, SEGMENT_COPY, type CreationDetails } from '@/compon
 import { useRef, useState } from 'react'
 import {
   ArrowLeft,
+  Bot,
+  FilePlus2,
+  LayoutTemplate,
   LockKeyhole,
   RefreshCw,
 } from 'lucide-react'
@@ -265,15 +268,19 @@ function MakerDocument({
                 headingLevel={2}
                 title="Usar template"
                 description="O jeito mais rápido: escolha um visual e personalize com a sua marca."
-                variant="screen"
+                variant="glass"
                 onClick={() => setScreen('templates')}
                 footer={<span className="maker-option-note">Recomendado para começar</span>}
-              />
+              >
+                <span className="maker-option-icon" aria-hidden="true">
+                  <LayoutTemplate size={22} />
+                </span>
+              </Card>
               <Card
                 headingLevel={2}
                 title="Criar com IA"
                 description="Prepare um briefing. A geração com IA ainda está em integração."
-                variant="screen"
+                variant="glass"
                 onClick={aiAllowed ? () => setScreen('ai') : undefined}
                 footer={
                   aiAllowed ? (
@@ -286,12 +293,16 @@ function MakerDocument({
                     </HardwareButton>
                   )
                 }
-              />
+              >
+                <span className="maker-option-icon" aria-hidden="true">
+                  <Bot size={22} />
+                </span>
+              </Card>
               <Card
                 headingLevel={2}
                 title="Criar sozinho"
                 description="Comece do zero e monte cada seção da loja."
-                variant="screen"
+                variant="glass"
                 onClick={paidMaker ? () => start('blank') : undefined}
                 footer={
                   paidMaker ? (
@@ -302,7 +313,11 @@ function MakerDocument({
                     </HardwareButton>
                   )
                 }
-              />
+              >
+                <span className="maker-option-icon" aria-hidden="true">
+                  <FilePlus2 size={22} />
+                </span>
+              </Card>
 
             </Grid>
           </>

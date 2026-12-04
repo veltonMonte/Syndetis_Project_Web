@@ -35,7 +35,7 @@ export interface CardProps {
   /** Actions along the bottom; their controls default to `sm`. */
   footer?: ReactNode;
   /** `raised` plastic (default), or a `screen` well for a readout. */
-  variant?: "raised" | "screen";
+  variant?: "raised" | "screen" | "glass";
   /** Padding and gaps: `sm` for dense dashboards, `md` (default), `lg` for a feature. */
   size?: ControlSize;
   /** The whole card goes here. */

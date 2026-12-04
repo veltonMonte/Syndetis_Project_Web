@@ -1,11 +1,19 @@
-/* Clean SaaS Interactive HardwareButton */
+/* HardwareButton as a liquid-glass capsule (DESIGN.md): a clear pill with a
+   hairline edge; the primary action is the one filled with the accent. */
 .echo-hw {
+  /* Glass roles, mixed here so they follow whichever Echo scope the button is in. */
+  --glass-control-fill: color-mix(in srgb, var(--echo-surface) 66%, transparent);
+  --glass-control-fill-focus: color-mix(in srgb, var(--echo-surface) 90%, transparent);
+  --glass-control-line: color-mix(in srgb, var(--echo-text) 18%, transparent);
+  --glass-control-line-strong: color-mix(in srgb, var(--echo-text) 34%, transparent);
+  --glass-control-blur: blur(14px) saturate(150%);
+  --glass-current: color-mix(in srgb, var(--echo-accent-ink) 14%, transparent);
   --hw-well: 0px;
-  --hw-outer: 38px;
+  --hw-outer: 40px;
   --hw-h: var(--hw-outer);
-  --hw-px: 14px;
-  --hw-font: 13px;
-  --hw-radius: var(--echo-radius-sm, 6px);
+  --hw-px: var(--echo-space-8);
+  --hw-font: var(--echo-text-sm);
+  --hw-radius: var(--echo-radius-full);
   --hw-gap: var(--echo-space-4, 8px);
   --hw-icon: var(--echo-icon-md, 16px);
   position: relative;
@@ -17,19 +25,17 @@
 }
 .echo-hw[data-size="sm"] {
   --hw-well: 0px;
-  --hw-outer: 32px;
-  --hw-px: 10px;
-  --hw-font: 12px;
+  --hw-outer: var(--echo-control-compact);
+  --hw-px: var(--echo-space-6);
+  --hw-font: var(--echo-text-xs);
   --hw-gap: var(--echo-space-3, 6px);
   --hw-icon: var(--echo-icon-sm, 14px);
-  --hw-radius: var(--echo-radius-sm, 6px);
 }
 .echo-hw[data-size="lg"] {
   --hw-well: 0px;
-  --hw-outer: 44px;
-  --hw-px: 18px;
-  --hw-font: 14px;
-  --hw-radius: var(--echo-radius-md, 8px);
+  --hw-outer: 48px;
+  --hw-px: var(--echo-space-10);
+  --hw-font: var(--echo-text-md);
 }
 .echo-hw[data-full-width] {
   display: flex;
@@ -58,20 +64,23 @@
   box-sizing: border-box;
   padding: 0 var(--hw-px);
   border-radius: var(--hw-radius);
-  border: 1px solid color-mix(in srgb, var(--echo-text, #0f172a) 18%, transparent);
-  background: var(--echo-surface);
-  /* Neutral shade on purpose, not an --echo-shadow-* recipe: storefronts set their own roles, and the shadow
-     recipes are not among them, so a recipe here would carry the platform's light or dark into a shop. */
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  border: var(--echo-border-hairline, 1px) solid var(--glass-control-line);
+  background: var(--glass-control-fill);
+  -webkit-backdrop-filter: var(--glass-control-blur);
+  backdrop-filter: var(--glass-control-blur);
   text-shadow: none;
-  color: var(--echo-text, #0f172a);
-  font: 500 var(--hw-font)/1.3 var(--echo-font-sans, system-ui, -apple-system, sans-serif);
+  color: var(--echo-text);
+  font: var(--echo-weight-semibold, 600) var(--hw-font)/1.3 var(--echo-font-sans, system-ui, -apple-system, sans-serif);
   text-transform: none;
   text-decoration: none;
   cursor: pointer;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
-  transition: border-color 140ms ease, background-color 140ms ease, box-shadow 140ms ease, transform 100ms ease;
+  transition:
+    border-color var(--echo-duration-swap) var(--echo-ease-swap),
+    background-color var(--echo-duration-swap) var(--echo-ease-swap),
+    color var(--echo-duration-swap) var(--echo-ease-swap),
+    transform var(--echo-duration-press) var(--echo-ease-press, ease);
 }
 .echo-hw__cap::after {
   content: '';
@@ -81,23 +90,31 @@
   border-radius: inherit;
 }
 .echo-hw__cap:not(:disabled):hover {
-  border-color: color-mix(in srgb, var(--echo-text, #0f172a) 36%, transparent);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
-  background: color-mix(in srgb, var(--echo-text) 2%, var(--echo-surface));
+  border-color: var(--glass-control-line-strong);
+  background: var(--glass-control-fill-focus);
+}
+/* The one that is on: the current tab, the chosen device. Said with the
+   accent's ink on the edge and a tint, and by aria-pressed for everyone else. */
+.echo-hw__cap[aria-pressed="true"],
+.echo-hw__cap[aria-pressed="true"]:not(:disabled):hover {
+  border-color: var(--echo-accent-ink);
+  background: var(--glass-current);
+  color: var(--echo-text);
 }
 .echo-hw__cap:active:not(:disabled) {
   transform: translateY(1px);
 }
 .echo-hw__cap[data-variant="primary"] {
-  background: var(--echo-accent, #2563eb);
-  border-color: var(--echo-accent, #2563eb);
+  background: linear-gradient(180deg, var(--echo-primary-cap-top), var(--echo-primary-cap-mid) 55%, var(--echo-primary-cap-base));
+  border-color: var(--echo-primary-cap-base);
+  border-top-color: var(--echo-accent-highlight);
   color: var(--echo-primary-cap-ink);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08), 0 2px 4px color-mix(in srgb, var(--echo-accent, #2563eb) 25%, transparent);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 .echo-hw__cap[data-variant="primary"]:not(:disabled):hover {
-  background: color-mix(in srgb, var(--echo-accent, #2563eb) 88%, black);
-  border-color: color-mix(in srgb, var(--echo-accent, #2563eb) 88%, black);
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.12), 0 4px 8px color-mix(in srgb, var(--echo-accent, #2563eb) 35%, transparent);
+  background: linear-gradient(180deg, var(--echo-primary-cap-mid), var(--echo-primary-cap-base));
+  border-color: var(--echo-primary-cap-base);
 }
 .echo-hw[data-variant="ghost"] .echo-hw__well {
   padding: 0;
@@ -105,13 +122,14 @@
 .echo-hw__cap[data-variant="ghost"] {
   border-color: transparent;
   background: transparent;
-  box-shadow: none;
-  color: var(--echo-text-dim, #64748b);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  color: var(--echo-text-dim);
 }
 .echo-hw__cap[data-variant="ghost"]:not(:disabled):hover {
   border-color: transparent;
-  color: var(--echo-text, #0f172a);
-  background: color-mix(in srgb, var(--echo-text, #000) 6%, transparent);
+  color: var(--echo-text);
+  background: color-mix(in srgb, var(--echo-text) 7%, transparent);
 }
 /* The chosen option of a set (`held`). Said by shape and weight as well as hue: a doubled accent rim and a
    heavier label, on a faint accent tint. accent-ink is AA on every ground the theme makes, the stores' too. */

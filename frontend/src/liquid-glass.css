@@ -1,0 +1,297 @@
+/*
+ * Liquid glass. One material for the platform chrome: a clear pane with a
+ * hairline edge, sitting over the liquid chrome the home hero already uses.
+ * Every value is mixed from the Echo roles, so both appearances and the
+ * Maker's scoped theme follow without a second palette.
+ *
+ * The tokens are declared on each scope that redefines --echo-* (a custom
+ * property resolves var() where it is declared, not where it is used).
+ */
+:root,
+.visual-maker {
+  --glass-fill: color-mix(in srgb, var(--echo-surface) 58%, transparent);
+  --glass-fill-strong: color-mix(in srgb, var(--echo-surface) 84%, transparent);
+  --glass-line: color-mix(in srgb, var(--echo-text) 13%, transparent);
+  --glass-line-strong: color-mix(in srgb, var(--echo-text) 26%, transparent);
+  --glass-shine: color-mix(in srgb, var(--echo-primary-cap-ink) 46%, transparent);
+  --glass-blur: blur(22px) saturate(165%);
+  --glass-control-fill: color-mix(in srgb, var(--echo-surface) 66%, transparent);
+  --glass-control-fill-focus: color-mix(in srgb, var(--echo-surface) 90%, transparent);
+  --glass-control-line: color-mix(in srgb, var(--echo-text) 18%, transparent);
+  --glass-control-line-strong: color-mix(in srgb, var(--echo-text) 34%, transparent);
+  --glass-control-blur: blur(14px) saturate(150%);
+  --glass-focus-ring: 0 0 0 var(--echo-space-2) color-mix(in srgb, var(--echo-accent-ink) 24%, transparent);
+  --glass-hover: color-mix(in srgb, var(--echo-text) 7%, transparent);
+  --glass-current: color-mix(in srgb, var(--echo-accent-ink) 14%, transparent);
+}
+:root[data-theme='dark'],
+:root[data-theme='dark'] .visual-maker {
+  --glass-shine: color-mix(in srgb, var(--echo-text) 20%, transparent);
+  --glass-fill: color-mix(in srgb, var(--echo-surface) 52%, transparent);
+}
+
+/* The pane itself. Use on a container; controls take the --glass-control-* set. */
+.glass {
+  background: var(--glass-fill);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: var(--echo-border-hairline) solid var(--glass-line);
+  border-top-color: var(--glass-shine);
+  border-radius: var(--echo-radius-2xl);
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root,
+  .visual-maker {
+    --glass-fill: var(--echo-surface);
+    --glass-fill-strong: var(--echo-surface);
+    --glass-control-fill: var(--echo-surface);
+    --glass-blur: none;
+    --glass-control-blur: none;
+  }
+}
+
+/*
+ * The fluid. Signed-in work screens (panel, settings, editor) get the same
+ * liquid chrome as the home hero, fixed behind the page so glass has something
+ * to sit on while content scrolls. A veil of the surface keeps text at AA.
+ */
+body:has(.dashboard-page, .visual-maker)::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      160deg,
+      color-mix(in srgb, var(--echo-surface) 94%, transparent) 0%,
+      color-mix(in srgb, var(--echo-surface) 72%, transparent) 46%,
+      color-mix(in srgb, var(--echo-surface) 88%, transparent) 100%
+    ),
+    url('/images/liquid-chrome-hd.jpg') 60% 30% / cover no-repeat;
+}
+:root[data-theme='dark'] body:has(.dashboard-page, .visual-maker)::before {
+  background:
+    linear-gradient(
+      160deg,
+      color-mix(in srgb, var(--echo-well) 90%, transparent) 0%,
+      color-mix(in srgb, var(--echo-well) 72%, transparent) 46%,
+      color-mix(in srgb, var(--echo-well) 88%, transparent) 100%
+    ),
+    url('/images/liquid-chrome-hd.jpg') 60% 30% / cover no-repeat;
+}
+
+/* The per-page fluid ran only as wide as the content column and ended in a
+   hard vertical edge. It now bleeds to the viewport; body clips the overflow. */
+:is(.maker-entry, .template-section.standalone, .about-hero, .plans-hero, .auth-section)::before {
+  inset-inline: calc(50% - 50vw);
+}
+
+/* ------------------------------------------------------------------ nav bar */
+.header {
+  position: sticky;
+  top: var(--echo-space-6);
+  z-index: 30;
+  margin-top: var(--echo-space-6);
+  background: none;
+  border: 0;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  pointer-events: none;
+}
+.header-inner {
+  position: relative;
+  height: var(--echo-control-large);
+  gap: var(--echo-space-8);
+  padding-inline: var(--echo-space-10) var(--echo-space-5);
+  border: var(--echo-border-hairline) solid var(--glass-line);
+  border-top-color: var(--glass-shine);
+  border-radius: var(--echo-radius-full);
+  background: var(--glass-fill);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--echo-shadow-popover);
+  pointer-events: auto;
+}
+.header .brand {
+  font-size: var(--echo-text-xl);
+  letter-spacing: -0.03em;
+  flex: none;
+}
+.header .brand > svg {
+  width: var(--echo-space-10);
+  height: var(--echo-space-10);
+}
+.navigation {
+  gap: var(--echo-space-2);
+  font-size: var(--echo-text-md);
+  min-width: 0;
+}
+.navigation > a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--echo-control-compact);
+  padding-inline: var(--echo-space-7);
+  border-radius: var(--echo-radius-full);
+  white-space: nowrap;
+  transition:
+    color var(--echo-duration-swap) var(--echo-ease-swap),
+    background-color var(--echo-duration-swap) var(--echo-ease-swap);
+}
+.navigation > a:hover {
+  background: var(--glass-hover);
+}
+.navigation > a[aria-current] {
+  color: var(--echo-text);
+  background: var(--glass-current);
+  font-weight: var(--echo-weight-semibold);
+}
+.navigation > a:focus-visible,
+.user-session-pill:focus-visible {
+  outline-offset: var(--echo-space-1);
+}
+.nav-divider {
+  margin-inline: var(--echo-space-5);
+  background: var(--glass-line-strong);
+}
+.nav-auth-cluster {
+  gap: var(--echo-space-3);
+}
+.user-session-pill {
+  min-height: var(--echo-control-compact);
+  max-width: 11rem;
+  padding: 0 var(--echo-space-6) 0 var(--echo-space-2);
+  gap: var(--echo-space-4);
+  border-color: var(--glass-line);
+  background: var(--glass-hover);
+  font-size: var(--echo-text-sm);
+  font-weight: var(--echo-weight-semibold);
+  transition: border-color var(--echo-duration-swap) var(--echo-ease-swap);
+}
+.user-session-pill:hover {
+  border-color: var(--glass-line-strong);
+}
+.user-session-pill > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.user-session-initial {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--echo-space-10);
+  height: var(--echo-space-10);
+  border-radius: var(--echo-radius-full);
+  background: var(--echo-primary-cap-mid);
+  color: var(--echo-primary-cap-ink);
+  font-size: var(--echo-text-xs);
+  font-weight: var(--echo-weight-bold);
+  text-transform: uppercase;
+}
+
+/* The links no longer fit beside the brand well before a phone: the menu takes
+   over at tablet width, as a sheet of the same glass hanging from the bar. */
+@media (max-width: 900px) {
+  .header-inner {
+    padding-inline: var(--echo-space-9) var(--echo-space-4);
+  }
+  .mobile-menu {
+    display: block;
+  }
+  .navigation {
+    display: none;
+  }
+  .navigation.navigation-open {
+    position: absolute;
+    top: calc(100% + var(--echo-space-4));
+    left: 0;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--echo-space-2);
+    padding: var(--echo-space-6);
+    border: var(--echo-border-hairline) solid var(--glass-line);
+    border-top-color: var(--glass-shine);
+    border-radius: var(--echo-radius-3xl);
+    background: var(--glass-fill-strong);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    box-shadow: var(--echo-shadow-popover);
+  }
+  .navigation-open > a {
+    min-height: var(--echo-control-default);
+    padding: 0 var(--echo-space-8);
+    font-size: var(--echo-text-lg);
+  }
+  .navigation-open .nav-divider {
+    display: block;
+    width: auto;
+    height: var(--echo-border-hairline);
+    margin: var(--echo-space-4) var(--echo-space-6);
+  }
+  .navigation-open .nav-auth-cluster {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--echo-space-4);
+    padding: var(--echo-space-2) var(--echo-space-4);
+  }
+  .navigation-open .user-session-pill {
+    flex: 1;
+    max-width: none;
+    min-height: var(--echo-control-default);
+  }
+}
+@media (max-width: 640px) {
+  .header-inner {
+    height: var(--echo-control-large);
+  }
+  .header .brand {
+    font-size: var(--echo-text-lg);
+  }
+}
+
+/* ------------------------------------------------------- shared page pieces */
+.page-heading {
+  display: grid;
+  gap: var(--echo-space-4);
+}
+.page-heading h1 {
+  font-size: clamp(2rem, 3.4vw, 2.75rem);
+  letter-spacing: -0.02em;
+}
+.page-heading p {
+  color: var(--echo-text-dim);
+  font: var(--echo-type-body);
+  max-width: 60ch;
+}
+.status-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--echo-space-3);
+  min-height: var(--echo-space-10);
+  padding-inline: var(--echo-space-5);
+  border: var(--echo-border-hairline) solid var(--glass-line);
+  border-radius: var(--echo-radius-full);
+  background: var(--glass-hover);
+  color: var(--echo-text);
+  font: var(--echo-type-caption);
+  font-weight: var(--echo-weight-semibold);
+  white-space: nowrap;
+}
+.status-chip::before {
+  content: '';
+  width: var(--echo-space-3);
+  height: var(--echo-space-3);
+  border-radius: var(--echo-radius-full);
+  background: var(--echo-text-dim);
+}
+.status-chip[data-tone='live']::before {
+  background: var(--echo-accent-ink);
+}
+.status-chip[data-tone='plain']::before {
+  display: none;
+}

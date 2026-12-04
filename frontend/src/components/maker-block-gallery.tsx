@@ -23,7 +23,7 @@ export function MakerBlockGallery({ onInsert }: { onInsert: (type: StoreComponen
   return <div className="maker-block-gallery">{groups.map(group => <section key={group.title}>
     <h3>{group.title}</h3><div className="maker-block-options">{group.types.map(type => {
       const block = COMPONENT_LIBRARY.find(item => item.type === type)!
-      return <Card key={type} variant="screen" headingLevel={4} title={SECTION_NAMES[type]} media={<SectionSketch type={type} />} footer={<HardwareButton fullWidth onClick={() => onInsert(type)}>Inserir {SECTION_NAMES[type]}</HardwareButton>} description={block.type === 'testimonials' ? 'Depoimentos reais que você recebeu de compradores.' : block.type === 'benefits' ? 'Condições de compra informadas pela sua loja.' : block.type === 'newsletter' ? 'Apresentação da sua lista de novidades.' : ['text', 'image', 'button', 'banner', 'spacer', 'divider', 'countdown'].includes(block.type) ? block.description : undefined} />
+      return <Card key={type} variant="glass" headingLevel={4} title={SECTION_NAMES[type]} media={<SectionSketch type={type} />} footer={<HardwareButton fullWidth onClick={() => onInsert(type)}>Inserir {SECTION_NAMES[type]}</HardwareButton>} description={block.type === 'testimonials' ? 'Depoimentos reais que você recebeu de compradores.' : block.type === 'benefits' ? 'Condições de compra informadas pela sua loja.' : block.type === 'newsletter' ? 'Apresentação da sua lista de novidades.' : ['text', 'image', 'button', 'banner', 'spacer', 'divider', 'countdown'].includes(block.type) ? block.description : undefined} />
     })}</div>
   </section>)}</div>
 }

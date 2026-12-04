@@ -120,7 +120,7 @@ function Feedback({
   retry?: () => void
 }) {
   return (
-    <Panel variant="screen" className="store-panel">
+    <Panel variant="glass" className="store-panel">
       <Stack gap={8}>
         <h2 className="store-section-title">{title}</h2>
         <div className="store-feedback-message" role={retry ? 'alert' : undefined}>
@@ -309,7 +309,7 @@ function Orders({ store }: { store: Store }) {
   const closeDetails = () => selectOrder(null)
   return (
     <Stack gap={10}>
-      <Panel variant="screen" className="store-panel">
+      <Panel variant="glass" className="store-panel">
         <div className="orders-panel-head">
           <div>
             <h2 className="store-section-title">Pedidos da loja</h2>
@@ -399,7 +399,12 @@ function Orders({ store }: { store: Store }) {
                     </Table.HeaderCell>
                     <Table.Cell>{date(order.createdAt, true)}</Table.Cell>
                     <Table.Cell>
-                      {STATUS[order.status]}
+                      <span
+                        className="status-chip"
+                        data-tone={order.status === 'PAID' || order.status === 'SHIPPED' ? 'live' : undefined}
+                      >
+                        {STATUS[order.status]}
+                      </span>
                       {order.paymentReviewRequired && (
                         <small className="store-review">Pagamento em revisão</small>
                       )}
@@ -504,7 +509,7 @@ function OrderDetails({
   return (
     <Card
       headingLevel={2}
-      variant="screen"
+      variant="glass"
       title={`Pedido #${order.id.slice(0, 8)}`}
       description={`${STATUS[order.status]} · ${date(order.createdAt, true)}`}
       action={
@@ -666,7 +671,7 @@ function Plan({ store }: { store: Store }) {
               </p>
             )}
             <Grid minItemWidth="15rem" gap={8}>
-              <Card variant="screen" title="Produtos" description="Uso do catálogo">
+              <Card variant="glass" title="Produtos" description="Uso do catálogo">
                 <p className="store-readout">
                   {limits.products.used}{' '}
                   <small>
@@ -681,7 +686,7 @@ function Plan({ store }: { store: Store }) {
                       : 'Contagem atual de produtos cadastrados.'}
                 </p>
               </Card>
-              <Card variant="screen" title="Personalização" description={planName(limits.planId)}>
+              <Card variant="glass" title="Personalização" description={planName(limits.planId)}>
                 <p>
                   {limits.capabilities.structuralEditing
                     ? 'Pode mover, remover e configurar componentes.'
@@ -692,7 +697,7 @@ function Plan({ store }: { store: Store }) {
                 )}
               </Card>
               <Card
-                variant="screen"
+                variant="glass"
                 title="Uso de IA"
                 description={
                   limits.capabilities.ai ? 'Franquia diária' : 'Indisponível neste plano'
@@ -727,7 +732,7 @@ function Plan({ store }: { store: Store }) {
         billing && (
           <Card
             headingLevel={2}
-            variant="screen"
+            variant="glass"
             title="Assinatura"
             description={
               billing.enabled
@@ -807,7 +812,7 @@ function Account({ session, store }: { session: AuthSession; store?: Store }) {
       {store && <StoreVerification session={session} verified={!!store.ownerVerified} />}
       <Card
         headingLevel={2}
-        variant="screen"
+        variant="glass"
         title="Minha conta"
         description="Identidade usada nesta sessão"
       >

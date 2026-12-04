@@ -5,14 +5,16 @@
  * Composes var(--echo-*) only.
  */
 .echo-textarea {
-  --input-fill: color-mix(in oklab, var(--echo-text) 4%, transparent);
-  --input-fill-hover: color-mix(in oklab, var(--echo-text) 6%, transparent);
-  --input-line: color-mix(in oklab, var(--echo-text-dim) 72%, transparent);
-  --input-line-hover: var(--echo-text-dim);
-  --input-line-focus: var(--echo-accent-ink, var(--echo-accent-glow));
+  /* Glass roles, mixed here so they follow whichever Echo scope the control is in. */
+  --glass-control-fill: color-mix(in srgb, var(--echo-surface) 66%, transparent);
+  --glass-control-fill-focus: color-mix(in srgb, var(--echo-surface) 90%, transparent);
+  --glass-control-line: color-mix(in srgb, var(--echo-text) 18%, transparent);
+  --glass-control-line-strong: color-mix(in srgb, var(--echo-text) 34%, transparent);
+  --glass-control-blur: blur(14px) saturate(150%);
+  --glass-focus-ring: 0 0 0 var(--echo-space-2) color-mix(in srgb, var(--echo-accent-ink) 24%, transparent);
   display: flex;
   flex-direction: column;
-  gap: var(--echo-space-4);
+  gap: var(--echo-space-3);
 }
 
 /* The guarded role, not a wash of --echo-text — see field.css for the why. */
@@ -22,7 +24,7 @@
   font-family: var(--echo-font-sans, ui-sans-serif, system-ui, sans-serif);
   font-size: var(--echo-text-sm);
   font-weight: var(--echo-weight-semibold, 600);
-  line-height: var(--echo-leading-snug, 1.4);
+  letter-spacing: normal;
   color: var(--echo-text-dim);
   transition: color var(--echo-duration-swap) var(--echo-ease-swap);
 }
@@ -33,12 +35,17 @@
 
 .echo-textarea__well {
   padding: var(--echo-space-6) var(--echo-space-8);
-  border-radius: var(--echo-radius-xl);
-  background: var(--input-fill);
-  box-shadow: inset 0 0 0 var(--echo-border-hairline, 1px) var(--input-line);
+  border-radius: var(--echo-radius-lg);
+  /* Liquid glass (DESIGN.md, caixas de texto): a clear pane with a hairline
+     edge over whatever is behind it, not a dark recessed well. */
+  border: var(--echo-border-hairline, 1px) solid var(--glass-control-line);
+  background: var(--glass-control-fill);
+  -webkit-backdrop-filter: var(--glass-control-blur);
+  backdrop-filter: var(--glass-control-blur);
   transition:
-    box-shadow var(--echo-duration-swap) var(--echo-ease-swap),
-    background-color var(--echo-duration-swap) var(--echo-ease-swap);
+    border-color var(--echo-duration-swap) var(--echo-ease-swap),
+    background-color var(--echo-duration-swap) var(--echo-ease-swap),
+    box-shadow var(--echo-duration-swap) var(--echo-ease-swap);
   /* useWellMotion moves the well and sets --well-depth; it never needs
      a transform from here. The floor and the drawn caret sit inside it. */
   position: relative;
@@ -89,8 +96,9 @@
   /* Drawn only in forced colors, which drops the lit inner edge. */
   outline: 2px solid transparent;
   outline-offset: -2px;
-  background: var(--input-fill);
-  box-shadow: inset 0 0 0 var(--echo-border-thick, 2px) var(--input-line-focus);
+  border-color: var(--echo-accent-ink, var(--echo-accent-glow));
+  background: var(--glass-control-fill-focus);
+  box-shadow: var(--glass-focus-ring);
 }
 
 .echo-textarea__input {
@@ -115,6 +123,10 @@
   resize: none;
 }
 
+.echo-textarea__input:focus-visible {
+  /* The well's ring (focus-within) is the focus ring, as Field's. */
+  outline: 0;
+}
 .echo-textarea__input--mono {
   font-family: var(--echo-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
   font-size: var(--echo-text-md);
@@ -184,7 +196,8 @@
   background: var(--echo-primary-cap-mid);
 }
 .echo-textarea[data-invalid] .echo-textarea__well:not(:focus-within) {
-  box-shadow: inset 0 0 0 var(--echo-border-fine, 1.5px) var(--echo-primary-cap-mid);
+  border-color: var(--echo-primary-cap-mid);
+  box-shadow: inset 0 0 0 var(--echo-border-hairline, 1px) var(--echo-primary-cap-mid);
 }
 
 /*

@@ -162,7 +162,10 @@ async function syncDraft(page: Page) {
 async function uploadImage(page: Page, label: string, file = 'public/images/oliva-ceramics.png') {
   const group = page.getByRole('group', { name: label, exact: true })
   await group.locator('input[type="file"]').setInputFiles(file)
-  await expect(group.getByText('Enviado', { exact: true })).toBeVisible()
+  // Once sent, the tray gives way to the picture itself, announced and ready to change or remove.
+  const done = page.getByRole('group', { name: label, exact: true })
+  await expect(done.getByText('Foto enviada.', { exact: true })).toBeVisible()
+  await expect(done.getByRole('button', { name: 'Trocar foto', exact: true })).toBeVisible()
 }
 async function publishStore(page: Page) {
   await page.getByRole('button',{name:'Publicar Loja',exact:true}).click()

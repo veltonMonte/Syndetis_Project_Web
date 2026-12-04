@@ -14,7 +14,7 @@ import { useRef, type HTMLAttributes } from "react";
 import { useRippleSurface } from "./ripple-surface";
 import "./panel.css";
 
-export type PanelVariant = "raised" | "screen";
+export type PanelVariant = "raised" | "screen" | "glass";
 
 export interface PanelProps extends HTMLAttributes<HTMLDivElement> {
   variant?: PanelVariant;

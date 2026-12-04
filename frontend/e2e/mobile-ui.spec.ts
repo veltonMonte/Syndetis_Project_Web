@@ -252,23 +252,29 @@ test.describe('inputs simples', () => {
       const name = page.getByLabel('Seu nome')
       const well = page.locator('.echo-field__well').first()
       const edge = () => well.evaluate((node) => getComputedStyle(node).boxShadow)
+      const line = () => well.evaluate((node) => getComputedStyle(node).borderTopColor)
 
-      const rest = await edge()
-      expect(rest).toMatch(/inset$/)
-      expect(rest.split('inset').length - 1).toBe(1) // one hairline, nothing else
-      expect(rest).toContain('0px 0px 0px 1px')
+      // Liquid glass at rest: one hairline border, no shadow of any kind.
+      expect(await edge()).toBe('none')
+      expect(await well.evaluate((node) => getComputedStyle(node).borderTopWidth)).toBe('1px')
+      const restLine = await line()
       const label = await page.locator('.echo-field__label').first().evaluate((node) => getComputedStyle(node).textTransform)
       expect(label).toBe('none')
 
       await name.focus()
-      await expect.poll(edge).toContain('0px 0px 0px 2px')
+      // Focus: the accent edge plus one ring outside it (not inset, not a cast shadow).
+      await expect.poll(edge).not.toBe('none')
+      expect(await edge()).not.toContain('inset')
+      expect(await line()).not.toBe(restLine)
       // Focus is the control's own edge: no second ring from the page's global outline.
       expect(await name.evaluate((node) => getComputedStyle(node).outlineStyle)).toBe('none')
 
       await page.getByRole('button', { name: 'Criar minha conta' }).click()
       await expect(page.locator('.echo-field__error').first()).toBeVisible()
       await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur())
-      await expect.poll(edge).toContain('0px 0px 0px 1.5px')
+      // Invalid at rest: the edge takes the error colour and doubles to a firmer line.
+      await expect.poll(line).not.toBe(restLine)
+      await expect.poll(edge).toContain('inset')
 
       await expect.poll(() => accumulatedOpacity(page, '.auth-section')).toBe(1)
       expect(await axeViolations(page)).toEqual([])

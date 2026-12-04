@@ -11,9 +11,7 @@ import { MakerPublishReview } from '@/components/maker-publish-review'
 import { Accordion } from '@/components/echo/accordion'
 import { Select } from '@/components/echo/select'
 import { applyStoreTemplate } from '@/lib/store-templates'
-import { useEffect, useId, useMemo, useRef, useState, type CSSProperties } from 'react'
-import { createEchoTheme } from 'echo-ui-core/theme'
-import { useAppearance } from '@/lib/appearance-context'
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { MakerCanvas, type CanvasDevice } from '@/components/maker-canvas'
 import { MakerStyleControls } from '@/components/maker-style-controls'
 import { MakerElementControls } from '@/components/maker-element-controls'
@@ -23,6 +21,7 @@ import { editorProblem, isSystemSection, toEditorDocument } from '@/lib/editor-d
 import './visual-maker.css'
 import {
   ArrowDown,
+  ArrowLeft,
   ArrowUp,
   BarChart3,
   Copy,
@@ -45,7 +44,6 @@ import { HardwareButton } from '@/components/echo/hardware-button'
 import { ImageUpload } from '@/components/image-upload'
 import { Field } from '@/components/echo/field'
 import { Textarea } from '@/components/echo/textarea'
-import { Panel } from '@/components/echo/panel'
 import { Stack } from '@/components/echo/layout'
 import { useToast } from '@/components/echo/toast'
 import { AppearanceSettings } from '@/components/appearance-settings'
@@ -92,11 +90,6 @@ export function MakerStudio({
   const uid = useId()
   const toast = useToast()
   const controlSize = window.matchMedia('(pointer: coarse)').matches ? 'md' : 'sm'
-  const { theme: appearance } = useAppearance()
-  const editorTheme = useMemo(() => {
-    const generated = createEchoTheme({ chassis: appearance === 'dark' ? '#1b1d21' : '#f4f5f7', paper: appearance === 'dark' ? '#f8f9fa' : '#17202a', accent: '#2457a7', finish: 0, radius: .4, pills: false, fontSans: 'Segoe UI, system-ui, sans-serif' })
-    return Object.fromEntries(Object.entries(generated.values.roles).map(([key,value])=>['--echo-'+key,value])) as CSSProperties
-  },[appearance])
   const [device, setDevice] = useState<CanvasDevice>(() => window.matchMedia('(max-width: 760px)').matches ? 'phone' : 'desktop')
   const frameDevice = device === 'phone' ? 'mobile' : 'desktop'
   const sidebarRef = useRef<HTMLElement>(null)
@@ -547,12 +540,15 @@ export function MakerStudio({
   ), [full, selectedCompId, capabilities, frameDevice, previewCatFilter])
 
   return (
-    <section className="maker-page maker-studio visual-maker" style={editorTheme}>
+    <section className="maker-page maker-studio visual-maker">
       {/* Top Studio Header */}
       <div className="maker-studio-header">
         <div className="visual-maker-title">
-          <h1>Editor da loja</h1>
-          <span className="visual-store-name">{full.name}</span>
+          <HardwareButton href="#/dashboard" variant="ghost" iconOnly aria-label="Voltar ao painel da loja" icon={<ArrowLeft size={18} />} />
+          <div>
+            <h1>Editor da loja</h1>
+            <span className="visual-store-name">{full.name}</span>
+          </div>
         </div>
         <div className="maker-header-actions">
           <span className="visual-sync-status" role="status">{localSaveFailed ? 'Falha ao salvar neste navegador' : sync.phase === 'saving' ? 'Salvando no servidor…' : sync.phase === 'waiting' ? 'Salvo no navegador · sincronizando…' : sync.phase === 'synced' ? 'Salvo automaticamente às ' + new Date(sync.savedAt!).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}) : sync.phase === 'error' ? 'Salvo no navegador · servidor pendente' : 'Rascunho salvo neste navegador'}</span>
@@ -672,7 +668,7 @@ export function MakerStudio({
                 </div>
               </div>
 
-              <Panel variant="screen" className="maker-form-box">
+              <div className="maker-form-box">
                 <span className="control-label">Nova Categoria</span>
                 <Stack gap={8}>
                   <Field
@@ -700,7 +696,7 @@ export function MakerStudio({
                     Adicionar categoria
                   </HardwareButton>
                 </Stack>
-              </Panel>
+              </div>
 
               <div className="component-layer-list">
                 {full.categories.map((cat, idx) => {
@@ -763,7 +759,7 @@ export function MakerStudio({
                 </div>
               </div>
 
-              <Panel variant="screen" className="maker-form-box">
+              <div className="maker-form-box">
                 <span className="control-label">Cadastrar item para prévia</span><p>Itens deste formulário ficam somente no rascunho. Cadastre produtos para venda no painel e use Carregar catálogo real na prévia.</p>
                 <Stack gap={8}>
                   <Field
@@ -841,7 +837,7 @@ export function MakerStudio({
                     Adicionar produto à vitrine
                   </HardwareButton>
                 </Stack>
-              </Panel>
+              </div>
 
               <div className="component-layer-list">
                 {full.products.map((prod) => {
@@ -903,7 +899,7 @@ export function MakerStudio({
                   onValueChange={(v) => updateConfig({ description: v })}
                 />
 
-                <ImageUpload label="Logo da loja" storeId={storeId} value={full.branding.logoUrl || ''} onChange={logoUrl => updateConfig({ branding: { ...full.branding, logoUrl } })} />
+                <ImageUpload label="Logo da loja" shape="square" storeId={storeId} value={full.branding.logoUrl || ''} onChange={logoUrl => updateConfig({ branding: { ...full.branding, logoUrl } })} />
                 <MakerStyleControls config={full} onChange={updateConfig}/>
                 <p>Modelo atual: <strong>{getStoreTemplate(full.template).name}</strong></p>
                 <HardwareButton onClick={() => setActiveTab('componentes')}>Editar minha página</HardwareButton>
@@ -1012,7 +1008,7 @@ export function MakerStudio({
           )}
           {activeTab === 'componentes' && <div className="visual-inspector" aria-label="Editar seção">
               {selectedComponent && (
-                <Panel variant="screen" className="component-inspector">
+                <div className="component-inspector">
                   {/* One control says which section is being edited and switches to another. */}
                   <div className="inspector-header">
                     <span className="control-label" id={uid + "-section"}>Seção que você está editando</span>
@@ -1127,7 +1123,7 @@ export function MakerStudio({
           </Stack>
                     <MakerDeleteButton disabled={!capabilities.structuralEditing || isSystemSection(selectedComponent)} onRemove={()=>removeComponent(selectedComponent.id)}/></Accordion.Panel></Accordion.Item></Accordion>
                   </Stack>
-                </Panel>
+                </div>
               )}
               <Accordion><Accordion.Item value="sections"><Accordion.Trigger>Ordem das seções</Accordion.Trigger><Accordion.Panel>
               <div className="component-layer-list" role="list" aria-label="Componentes da vitrine">

@@ -39,10 +39,9 @@
 .echo-table__caption {
   padding: var(--echo-space-6) var(--echo-space-7) 0;
   text-align: start;
-  font-size: var(--echo-text-3xs);
-  font-weight: var(--echo-weight-bold, 700);
-  letter-spacing: var(--echo-tracking-label, 0.2em);
-  text-transform: uppercase;
+  font-size: var(--echo-text-xs);
+  font-weight: var(--echo-weight-semibold, 600);
+  letter-spacing: normal;
   color: var(--echo-text-dim);
 }
 
@@ -110,10 +109,9 @@
 .echo-table__header-cell {
   padding: var(--echo-space-5) var(--echo-space-7);
   white-space: nowrap;
-  font-size: var(--echo-text-3xs);
-  font-weight: var(--echo-weight-bold, 700);
-  letter-spacing: var(--echo-tracking-wider, 0.12em);
-  text-transform: uppercase;
+  font-size: var(--echo-text-xs);
+  font-weight: var(--echo-weight-semibold, 600);
+  letter-spacing: normal;
   color: var(--echo-text-dim);
 }
 
@@ -153,7 +151,6 @@
 
 /* Numbers line up or they are not worth tabulating. */
 .echo-table__cell[data-numeric] {
-  font-family: var(--echo-font-lcd, ui-monospace, SFMono-Regular, Menlo, monospace);
   font-variant-numeric: tabular-nums;
 }
 
@@ -241,8 +238,7 @@
   background: none;
   color: inherit;
   font: inherit;
-  /* A button resets letter-spacing; the header's own tracking. */
-  letter-spacing: var(--echo-tracking-wider, 0.12em);
+  letter-spacing: inherit;
   text-transform: inherit;
   cursor: pointer;
 }

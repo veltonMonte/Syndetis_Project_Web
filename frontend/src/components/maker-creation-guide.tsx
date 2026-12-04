@@ -53,7 +53,7 @@ export function MakerCreationGuide({ initialName, intent, storeId, onFinish, onE
     {step===3 && <Stack gap={8}>
       <h2>Agora, a sua marca</h2><p>Visual escolhido: {templateCollections.flatMap(collection=>collection.templates).find(item=>item.id===template)?.name}</p>
       <Field label="Nome da sua loja" value={name} onValueChange={value=>{setName(value);setError('')}} maxLength={60} autoComplete="organization" placeholder="Digite o nome da sua marca"/>
-      <ImageUpload label="Logo da loja (opcional)" storeId={storeId} value={logo} onChange={value=>{setLogo(value);setError('')}} description="JPG, PNG ou WebP, até 8 MB. Dá para adicionar depois."/>
+      <ImageUpload label="Logo da loja (opcional)" shape="square" storeId={storeId} value={logo} onChange={value=>{setLogo(value);setError('')}} description="JPG, PNG ou WebP, até 8 MB. Dá para adicionar depois."/>
       {error && <p role="alert">{error}</p>}
       <HardwareButton variant="primary" onClick={finish}>Abrir minha loja no Maker</HardwareButton>
     </Stack>}

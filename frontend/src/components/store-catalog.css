@@ -1,0 +1,161 @@
+.catalog-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--echo-space-8);
+}
+.catalog-form-title {
+  font: var(--echo-weight-semibold) var(--echo-text-lg) / var(--echo-leading-tight) var(--echo-font-sans);
+  letter-spacing: normal;
+  margin-bottom: var(--echo-space-8);
+}
+.catalog-form-title:focus-visible {
+  outline: var(--echo-space-1) solid var(--echo-accent-ink);
+  outline-offset: var(--echo-space-3);
+  border-radius: var(--echo-radius-sm);
+}
+/* Fields on the left, the photo on the right; one column on a phone. */
+.catalog-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 18rem);
+  gap: var(--echo-space-10);
+  align-items: start;
+}
+.catalog-form-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--echo-space-8);
+  align-items: start;
+}
+.catalog-form-wide,
+.catalog-form-actions {
+  grid-column: 1 / -1;
+}
+.catalog-form-photo {
+  display: grid;
+  gap: var(--echo-space-8);
+}
+.catalog-form-select {
+  display: grid;
+  gap: var(--echo-space-3);
+  min-width: 0;
+}
+.catalog-form-select > span {
+  font: var(--echo-weight-semibold) var(--echo-text-sm) / var(--echo-leading-snug) var(--echo-font-sans);
+  color: var(--echo-text-dim);
+}
+.catalog-form-actions,
+.catalog-problem {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--echo-space-6);
+}
+.catalog-message:empty {
+  display: none;
+}
+.store-dashboard .catalog-message {
+  color: var(--echo-text);
+}
+.catalog-empty {
+  display: grid;
+  gap: var(--echo-space-4);
+}
+.catalog-empty h3 {
+  font: var(--echo-weight-semibold) var(--echo-text-lg) / var(--echo-leading-tight) var(--echo-font-sans);
+  letter-spacing: normal;
+}
+.catalog-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+  gap: var(--echo-space-8);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.catalog-item {
+  min-width: 0;
+  padding: var(--echo-space-7);
+  border: var(--echo-border-hairline) solid var(--glass-line);
+  border-top-color: var(--glass-shine);
+  border-radius: var(--echo-radius-2xl);
+  background: var(--glass-fill);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+}
+.catalog-item > section {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr);
+  gap: var(--echo-space-8);
+  align-items: start;
+}
+.catalog-thumb {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  aspect-ratio: 1;
+  border-radius: var(--echo-radius-xl);
+  border: var(--echo-border-hairline) solid var(--glass-line);
+  background: var(--glass-hover);
+  color: var(--echo-text-dim);
+}
+.catalog-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.catalog-item-body {
+  display: grid;
+  justify-items: start;
+  gap: var(--echo-space-5);
+  min-width: 0;
+}
+.catalog-item-body h3 {
+  font: var(--echo-weight-semibold) var(--echo-text-md) / var(--echo-leading-tight) var(--echo-font-sans);
+  letter-spacing: normal;
+  overflow-wrap: anywhere;
+}
+/* The units field keeps its visible name on one line; the key sits at its foot. */
+.catalog-stock {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--echo-space-4);
+  align-items: end;
+}
+.catalog-categories {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--echo-space-4);
+  list-style: none;
+  margin: 0 0 var(--echo-space-8);
+  padding: 0;
+}
+.catalog-category-form {
+  display: grid;
+  grid-template-columns: minmax(0, 22rem) auto;
+  gap: var(--echo-space-6);
+  align-items: end;
+  justify-content: start;
+}
+@media (max-width: 900px) {
+  .catalog-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 560px) {
+  .catalog-form-fields,
+  .catalog-category-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .catalog-item > section {
+    grid-template-columns: 4rem minmax(0, 1fr);
+    gap: var(--echo-space-6);
+  }
+}
+.catalog-head-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--echo-space-6);
+}

@@ -11,6 +11,7 @@ import App from './App.tsx'
 import { AppearanceProvider } from './components/appearance-provider'
 import { initializeAppearance } from './lib/appearance'
 import './appearance.css'
+import './liquid-glass.css'
 
 initializeAppearance()
 

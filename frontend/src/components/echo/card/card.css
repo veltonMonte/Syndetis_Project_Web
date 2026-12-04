@@ -147,6 +147,13 @@
     );
   }
 }
+@media (hover: hover) {
+  .echo-card[data-interactive][data-variant="glass"]:hover {
+    transform: translate3d(0, -3px, 0);
+    border-color: color-mix(in srgb, var(--echo-accent-ink) 55%, transparent);
+    box-shadow: var(--echo-shadow-lifted);
+  }
+}
 .echo-card[data-interactive]:active:not(:has(.echo-card__action:active, .echo-card__footer:active)) {
   transform: translateY(1px);
 }

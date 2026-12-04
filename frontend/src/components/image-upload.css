@@ -1,10 +1,50 @@
-.image-upload { display: grid; gap: var(--echo-space-6); min-width: 0; }
-.image-upload-current { display: flex; align-items: center; gap: var(--echo-space-8); }
+.image-upload {
+  display: grid;
+  gap: var(--echo-space-4);
+  min-width: 0;
+}
+.image-upload-label {
+  font: var(--echo-weight-semibold) var(--echo-text-sm) / var(--echo-leading-snug) var(--echo-font-sans);
+  color: var(--echo-text);
+}
+/* The picture at its own shape: a cover reads wide, a logo or product photo square. */
+.image-upload-current {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  border: var(--echo-border-hairline) solid color-mix(in srgb, var(--echo-text) 18%, transparent);
+  border-radius: var(--echo-radius-lg);
+  background: color-mix(in srgb, var(--echo-surface) 66%, transparent);
+}
+.image-upload-current[data-shape='square'] {
+  aspect-ratio: 1;
+  max-width: 11rem;
+}
 .image-upload-current img {
-  inline-size: var(--echo-space-12);
-  block-size: var(--echo-space-12);
+  width: 100%;
+  height: 100%;
   object-fit: contain;
-  border-radius: var(--echo-radius-md);
-  background: var(--echo-well);
-  box-shadow: var(--echo-shadow-well);
+}
+.image-upload-missing {
+  display: grid;
+  justify-items: center;
+  gap: var(--echo-space-4);
+  padding: var(--echo-space-8);
+  color: var(--echo-text-dim);
+  font: var(--echo-type-caption);
+  text-align: center;
+}
+.image-upload-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--echo-space-4);
+}
+.image-upload-said {
+  margin: 0;
+  font: var(--echo-type-caption);
+  color: var(--echo-text-dim);
+}
+.image-upload-said:empty {
+  display: none;
 }
