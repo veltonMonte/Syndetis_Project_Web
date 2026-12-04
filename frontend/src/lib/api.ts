@@ -146,7 +146,7 @@ export interface AuthUser {
   firstName: string
   email: string
   role: 'SELLER' | 'CUSTOMER' | 'ADMIN'
-  provider?: 'local' | 'github' | 'google'
+  provider?: 'local' | OAuthProvider
   avatarUrl?: string
   storeId?: string
   /** False for a merchant who still has to confirm the store's CNPJ with the Receita Federal. */
@@ -366,17 +366,20 @@ export async function confirmMerchantDocument(session: AuthSession, document: Me
   return buildAuthSessionFromTokens(tokens, session.user.firstName, session.user.storeId)
 }
 
-/** The social logins this deployment offers (the auth-service's oauth-google / oauth-github profiles). */
-export async function fetchOAuthProviders(): Promise<('github' | 'google')[]> {
+export type OAuthProvider = 'github' | 'google' | 'mercadopago'
+const OAUTH_PROVIDERS: readonly OAuthProvider[] = ['mercadopago', 'google', 'github']
+
+/** The social logins this deployment offers (the auth-service's oauth-google / -github / -mercadopago profiles). */
+export async function fetchOAuthProviders(): Promise<OAuthProvider[]> {
   try {
     const result = await request<{ oauth?: unknown }>('/api/auth/providers', {}, false)
-    return Array.isArray(result?.oauth) ? result.oauth.filter((id): id is 'github' | 'google' => id === 'github' || id === 'google') : []
+    return Array.isArray(result?.oauth) ? OAUTH_PROVIDERS.filter(id => (result.oauth as unknown[]).includes(id)) : []
   } catch {
     return []
   }
 }
 
-export function startOAuthRedirect(provider: 'github' | 'google'): void {
+export function startOAuthRedirect(provider: OAuthProvider): void {
   window.location.assign(`/oauth2/authorization/${provider}`)
 }
 

@@ -64,6 +64,13 @@ describe('Gateway HTTP e validação RS256', () => {
     const confirm = await fetch(`${base}/api/auth/me/document`, { method: 'POST', headers: { Authorization: `Bearer ${await token({ role: 'SELLER' })}` } });
     assert.equal(confirm.status, 200); assert.equal((await confirm.json()).path, '/api/auth/me/document');
   });
+  it('encaminha o login social do Mercado Pago ao auth e recusa provedores desconhecidos', async () => {
+    const start = await fetch(`${base}/oauth2/authorization/mercadopago`, { redirect: 'manual' });
+    assert.equal((await start.json()).path, '/oauth2/authorization/mercadopago');
+    const back = await fetch(`${base}/login/oauth2/code/mercadopago?code=TG-1&state=abc`, { redirect: 'manual' });
+    assert.equal((await back.json()).path, '/login/oauth2/code/mercadopago?code=TG-1&state=abc');
+    assert.equal((await fetch(`${base}/oauth2/authorization/facebook`, { redirect: 'manual' })).status, 404);
+  });
   it('encaminha uploads de imagem da loja ao hub somente com token e só nas três rotas de mídia', async () => {
     const media = '/api/integrations/media/stores/7b3cda7a-33f4-4f64-8eef-664b187d6ca5/uploads';
     assert.equal((await fetch(`${base}${media}`, { method: 'POST' })).status, 401);

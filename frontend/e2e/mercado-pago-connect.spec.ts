@@ -82,9 +82,43 @@ test('login mostra só os logins sociais configurados', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Continuar com GitHub' })).toHaveCount(0)
 })
 
-test('sem logins sociais configurados, o login não mostra botões que levariam a erro', async ({ page }) => {
+test('sem logins sociais configurados, só o Mercado Pago aparece e avisa que ainda não está ativo', async ({ page }) => {
   await api(page, [])
+  await page.goto('/#/entrar')
+  await expect(page.getByRole('button', { name: /Continuar com/ })).toHaveText(['Continuar com Mercado Pago'])
+  await page.getByRole('button', { name: 'Continuar com Mercado Pago' }).click()
+  await expect(page.getByRole('alert').filter({ hasText: 'O login com Mercado Pago ainda não está ativo' })).toBeVisible()
+  await expect(page).toHaveURL(/#\/entrar$/)
+})
+
+test('login e cadastro oferecem entrar com Mercado Pago quando o perfil está ativo', async ({ page }) => {
+  await api(page, ['mercadopago', 'google'])
+  await page.route('**/oauth2/authorization/mercadopago', route => route.fulfill({ contentType: 'text/html', body: '<h1>auth-service</h1>' }))
+  await page.goto('/#/entrar')
+  const buttons = page.getByRole('button', { name: /Continuar com/ })
+  await expect(buttons).toHaveText(['Continuar com Mercado Pago', 'Continuar com Google'])
+
+  // Creating an account through Mercado Pago accepts the same texts as the form.
   await page.goto('/#/cadastro')
-  await expect(page.getByLabel('Seu nome', { exact: true })).toBeVisible()
-  await expect(page.getByRole('button', { name: /Continuar com/ })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Continuar com Mercado Pago' }).click()
+  await expect(page).toHaveURL(/#\/cadastro$/)
+  await page.getByRole('checkbox', { name: /Li e aceito os Termos de Uso/ }).click()
+  await page.getByRole('button', { name: 'Continuar com Mercado Pago' }).click()
+  await expect(page).toHaveURL(/\/oauth2\/authorization\/mercadopago$/)
+})
+
+test('painel leva ao Mercado Pago enquanto a conta da loja não está conectada', async ({ page }) => {
+  const state = await api(page)
+  await login(page)
+  const shortcut = page.getByRole('button', { name: 'Receber pelo Mercado Pago' })
+  await shortcut.click()
+  await expect(page.getByRole('tab', { name: 'Recebimentos' })).toHaveAttribute('aria-selected', 'true')
+  await expect(page.getByRole('button', { name: 'Conectar Mercado Pago' })).toBeVisible()
+  await expect(shortcut).toHaveCount(0)
+
+  state.connected = true
+  await page.goto('/#/dashboard')
+  await page.reload()
+  await expect(page.getByRole('heading', { name: 'Painel da loja' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Receber pelo Mercado Pago' })).toHaveCount(0)
 })

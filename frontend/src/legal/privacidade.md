@@ -1,6 +1,6 @@
 # Política de Privacidade da Syndetis
 
-Versão 2026-12-01 · Em vigor a partir da publicação em https://syndetis.online
+Versão 2026-12-02 · Em vigor a partir da publicação em https://syndetis.online
 
 Esta Política explica quais dados pessoais a Syndetis trata, por quê, com quem os compartilha e como você exerce seus direitos, conforme a Lei Geral de Proteção de Dados (Lei nº 13.709/2018, a LGPD) e o Marco Civil da Internet (Lei nº 12.965/2014).
 
@@ -22,7 +22,7 @@ A Syndetis tem **dois papéis diferentes**, conforme quem você é:
 | Dados | Para quê | Base legal (art. 7º da LGPD) |
 | --- | --- | --- |
 | Nome, e-mail e senha (a senha é guardada apenas como hash BCrypt) | Criar e manter a conta, autenticar o acesso | Execução de contrato (inciso V) |
-| Identificador da conta Google ou GitHub, quando você entra com login social | Permitir o login social | Execução de contrato (inciso V) |
+| Identificador da conta Google, GitHub ou Mercado Pago, quando você entra com login social | Permitir o login social | Execução de contrato (inciso V) |
 | CNPJ, quando você o informa, e a razão social, a situação cadastral e se é MEI, obtidos na Receita Federal pela BrasilAPI. Guardamos o CNPJ e um código criptográfico (HMAC) que impede o uso repetido | Confirmar que o CNPJ está ativo, mostrar o selo "Verificado Syndetis" e impedir que o mesmo CNPJ abra várias contas | Execução de contrato (inciso V) e legítimo interesse na prevenção a fraudes (inciso IX) |
 | CPF mascarado (`***.428.201-**`) e código criptográfico (HMAC), apenas em contas criadas com CPF antes de 1º de dezembro de 2026. A Syndetis não pede mais CPF, não usa esses dados e os elimina a pedido | Nenhuma: não são usados desde 1º de dezembro de 2026 | Nenhuma: aguardam eliminação |
 | Versão dos Termos e da Política aceita, data, hora e meio do aceite | Comprovar o aceite | Exercício regular de direitos (inciso VI) |
@@ -57,6 +57,7 @@ Compartilhamos dados somente com os fornecedores necessários para a Plataforma 
 | Mercado Pago | Pagamento das compras nas lojas (ambiente de testes) | Dados do pedido e do Comprador necessários ao pagamento | Conforme a política do Mercado Pago |
 | Asaas | Cobrança da assinatura, apenas em ambiente de testes | Nome, e-mail e documento do Lojista | Brasil |
 | Google e GitHub | Login social, quando você escolhe | Dados que você autoriza na tela do provedor | EUA |
+| Mercado Pago (login) | Login social, quando você escolhe entrar com a conta do Mercado Pago. Não conecta a conta para receber pagamentos | Identificador, nome e e-mail da conta, que você autoriza na tela do Mercado Pago | Conforme a política do Mercado Pago |
 | Google Fonts e Unsplash | Fontes do site e imagens de demonstração | Endereço IP e dados técnicos do navegador | EUA |
 
 A Syndetis ainda não envia e-mails nem mensagens de WhatsApp e não usa provedores de inteligência artificial. Se isso mudar, esta Política será atualizada antes.

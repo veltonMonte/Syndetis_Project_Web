@@ -35,7 +35,7 @@
   padding: var(--echo-space-8) var(--echo-space-11);
   border-bottom: 1px solid color-mix(in srgb, var(--echo-text) 10%, transparent);
 }
-.shop-template[data-store-template='linha'] .shop-header:not(:has(.showcase-search)) {
+.shop-template[data-store-template='linha'] .shop-header {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
 }
@@ -46,35 +46,11 @@
   gap: var(--echo-space-6);
   font-size: 14px;
 }
+.shop-header[data-header-mode='retail'] .shop-header-links { margin-inline: auto; }
 .shop-bag {
   justify-content: end;
   gap: var(--echo-space-5);
   flex-shrink: 0;
-}
-.shop-search-cue {
-  flex: 1 1 14rem;
-  display: flex;
-  align-items: center;
-  gap: var(--echo-space-4);
-  max-width: 26rem;
-  min-height: 38px;
-  margin-inline: auto;
-  padding: var(--echo-space-3) var(--echo-space-7);
-  border: 1px solid color-mix(in srgb, var(--echo-text) 16%, transparent);
-  border-radius: var(--echo-radius-full);
-  background: color-mix(in srgb, var(--echo-text) 4%, var(--echo-surface));
-  color: var(--echo-text-dim);
-  font-size: 13px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.shop-search-cue svg {
-  flex-shrink: 0;
-}
-.shop-search-cue span {
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 .shop-department-bar {
   display: flex;
@@ -741,14 +717,8 @@
     padding: var(--echo-space-7) var(--echo-space-9);
   }
   .shop-header-links,
-  .shop-search,
-  .shop-search-cue {
+  .shop-search {
     display: none;
-  }
-  .showcase-search {
-    order: 4;
-    flex: 1 1 100%;
-    max-width: none;
   }
   .shop-department-bar {
     padding-inline: var(--echo-space-9);
@@ -817,7 +787,7 @@
 .shop-template[data-collection='premium'] .shop-header {
   padding: var(--echo-space-10) calc(var(--echo-space-10) * 2);
 }
-.shop-template[data-store-template='presenca'] .shop-header:not(:has(.showcase-search)) {
+.shop-template[data-store-template='presenca'] .shop-header {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
 }
@@ -1215,8 +1185,8 @@
 .shop-template[data-custom-highlight] .shop-badge { background:var(--shop-highlight); color:var(--shop-highlight-ink); }
 .shop-template a.showcase-action,.shop-template a.motion-primary-action { text-decoration:none; min-height:44px; }
 
-.shop-template[data-store-template='linha'] .shop-header:not(:has(.showcase-search)) > .shop-brand { grid-column: 2; }
-.shop-template[data-store-template='linha'] .shop-header:not(:has(.showcase-search)) > .shop-bag { grid-column: 3; }
+.shop-template[data-store-template='linha'] .shop-header > .shop-brand { grid-column: 2; }
+.shop-template[data-store-template='linha'] .shop-header > .shop-bag { grid-column: 3; }
 .shop-header-links { flex-wrap: wrap; gap: var(--echo-space-3); }
 .shop-catalog-controls {
   display: flex;
@@ -1277,3 +1247,59 @@
   .shop-header { flex-wrap: wrap; row-gap: var(--echo-space-4); }
   .shop-bag { flex-wrap: wrap; }
 }
+
+/*
+ * Minimal layer (02/12/2026): every template reads as a modern store, quiet around the products.
+ * Template identities (store-template-identities.css) are more specific and keep their own voice.
+ */
+.shop-announcement {
+  padding: var(--echo-space-5) var(--echo-space-8);
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+}
+.shop-header,
+.shop-department-bar {
+  border-bottom-color: color-mix(in srgb, var(--echo-text) 7%, transparent);
+}
+.shop-product-name {
+  font-weight: 400;
+  font-size: 15px;
+}
+.shop-price {
+  font-size: 14px;
+}
+.shop-price strong {
+  font-weight: 500;
+}
+.shop-badge {
+  font-weight: 500;
+  padding: var(--echo-space-1) var(--echo-space-3);
+}
+/* The card's action waits under the pointer: the photo, the name and the price lead. It stays visible on touch
+   screens and whenever focus is inside the card, so nothing depends on hovering. */
+@media (hover: hover) and (pointer: fine) {
+  .shop-product-actions {
+    opacity: 0;
+    transform: translateY(var(--echo-space-2));
+    transition: opacity var(--echo-duration-swap) var(--echo-ease-swap), transform var(--echo-duration-swap) var(--echo-ease-swap);
+  }
+  .shop-product:hover .shop-product-actions,
+  .shop-product:focus-within .shop-product-actions {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shop-product-actions { transition: none; }
+}
+.shop-payment-tags span {
+  border-color: color-mix(in srgb, var(--echo-text) 10%, transparent);
+}
+.shop-footer {
+  background: var(--echo-surface);
+  border-top-color: color-mix(in srgb, var(--echo-text) 7%, transparent);
+}
+/* The catalog search is a tool, not a banner: compact, at the start of the catalog's own column. */
+.shop-catalog-search { flex: 0 1 26rem; }
+.shop-catalog-controls { margin-bottom: var(--echo-space-10); }

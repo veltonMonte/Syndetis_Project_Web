@@ -1,6 +1,6 @@
 # Modelo de termos e política para a sua loja
 
-Versão 2026-12-01
+Versão 2026-12-02
 
 > **Este modelo é um ponto de partida.** Adapte-o ao seu negócio e, se puder, revise-o com um advogado antes de publicar. A Syndetis não presta assessoria jurídica aos Lojistas.
 

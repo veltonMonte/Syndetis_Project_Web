@@ -1,6 +1,6 @@
 # Termos de Uso da Plataforma Syndetis
 
-Versão 2026-12-01 · Em vigor a partir da publicação em https://syndetis.online
+Versão 2026-12-02 · Em vigor a partir da publicação em https://syndetis.online
 
 > **A Syndetis está em fase de testes.** É um projeto acadêmico, ainda sem empresa constituída. Nesta fase nenhum valor real é cobrado: nem a assinatura do Lojista, nem os pagamentos dos Compradores, que passam pelo ambiente de testes do Mercado Pago. Não use a Plataforma para vendas reais.
 
@@ -28,7 +28,7 @@ Contato para atendimento, segurança, denúncias e privacidade: **contato@syndet
 
 1. A conta de Lojista é para maiores de 18 anos civilmente capazes. Quem cria a conta em nome de uma empresa declara ter poderes para isso.
 2. O aceite é eletrônico. A Plataforma registra a versão destes Termos e da Política de Privacidade aceita, a data e a hora do aceite e o meio usado (cadastro com e-mail ou login social).
-3. Quem entra pela primeira vez com Google ou GitHub aceita estes Termos antes de usar o painel.
+3. Quem entra pela primeira vez com Google, GitHub ou Mercado Pago aceita estes Termos antes de usar o painel.
 4. Quando uma nova versão for publicada, o Lojista precisará aceitá-la para continuar usando o painel (seção 14).
 
 ## 4. CNPJ e selo "Verificado Syndetis"
@@ -71,6 +71,7 @@ O Lojista se compromete a:
 2. **Nesta fase, os pagamentos usam o ambiente de testes do Mercado Pago:** nenhum valor real é cobrado do Comprador nem creditado ao Lojista.
 3. A Syndetis não cobra comissão sobre as vendas.
 4. O Lojista pode desconectar a conta do Mercado Pago a qualquer momento.
+5. Entrar na Syndetis com a conta do Mercado Pago (login social) não conecta essa conta para receber pagamentos: a conexão dos recebimentos é uma autorização separada, feita no painel da Loja.
 
 ## 9. Conteúdo do Lojista e propriedade intelectual
 

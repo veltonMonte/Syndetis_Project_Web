@@ -125,15 +125,6 @@
   outline-offset: var(--echo-space-4);
   border-radius: var(--echo-radius-lg);
 }
-.auth-notice {
-  font: var(--echo-type-body-sm);
-  color: var(--echo-text);
-  padding: var(--echo-space-8);
-  background: var(--echo-well);
-  border: 1px solid var(--echo-cap-highlight);
-  border-radius: var(--echo-radius-md);
-  margin-bottom: var(--echo-space-8);
-}
 .store-plans-showcase {
   position: relative;
   isolation: isolate;

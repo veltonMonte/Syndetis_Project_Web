@@ -15,7 +15,7 @@ export function resolveRoute(method: string, path: string): Route | undefined {
     return { upstream: 'auth', authenticated: true };
   }
   if (method === 'GET' && (path === '/.well-known/jwks.json' || path === '/api/auth/providers' || path === '/api/auth/legal' ||
-      /^\/(oauth2\/authorization|login\/oauth2\/code)\/(google|github)$/.test(path))) {
+      /^\/(oauth2\/authorization|login\/oauth2\/code)\/(google|github|mercadopago)$/.test(path))) {
     return { upstream: 'auth', authenticated: false };
   }
   if (method === 'POST' && path === '/api/payments/webhooks/mercadopago') {

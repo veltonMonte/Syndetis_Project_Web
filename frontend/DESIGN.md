@@ -255,3 +255,17 @@ Installed here: accordion, card, checkbox, field, file-upload, hardware-button, 
 - Pedido do usuário: nenhuma tela pede o endereço (URL) de uma imagem. Logo (guia de criação e Sua marca), imagem de destaque das seções e foto do produto no catálogo usam `ImageUpload` (`src/components/image-upload.tsx`), sobre o `FileUpload` do Echo: o arquivo é escolhido ou solto na bandeja, a imagem atual aparece abaixo com "Remover imagem" (ConfirmButton). O "Endereço do botão" continua sendo um link, não uma imagem.
 - O envio segue o contrato do módulo de mídia do integration-hub (`/api/integrations/media/stores/{id}/uploads`, PUT assinado e `finalize`), em `src/lib/media.ts`. JPG, PNG ou WebP até 8 MB; o hub devolve a URL pública em WebP, que é o que o layout e o catálogo guardam. Sem loja criada, a bandeja fica desativada e diz por quê.
 - Os textos do `FileUpload` foram traduzidos para o português no próprio componente.
+
+## Product — templates minimalistas e paridade galeria/editor (02/12/2026)
+
+- Pedido do usuário: depois do login, "Modelos" sai da navegação (menu, barra do celular, rodapé e herói da Home). Logado, os modelos ficam dentro do Maker, em "Trocar visual". A galeria continua para visitantes.
+- Um só cabeçalho de vitrine na galeria, no editor e na loja publicada: links reais (Departamentos, Coleção ou Produtos, Atendimento, conforme as seções da página) + marca + sacola. Saíram a busca de enfeite da galeria e a busca falsa do editor. A busca fica no catálogo, igual à da loja publicada (campo "Buscar produtos" + Buscar), compacta.
+- No editor, cada seção fica num `.shop-editor-section-wrap`; regras de layout que dependem de filhos diretos de `.shop-viewport` precisam casar com o wrapper também (ex.: as colunas do Vetor).
+- Cards de produto: foto, nome e preço. Um selo no máximo (o desconto; senão o selo do lojista). Tamanhos e parcelas ficam na página do produto. O botão do card aparece com o ponteiro em cima ou com o foco dentro do card; em telas de toque fica sempre visível.
+- Camada mínima no fim de `store-templates.css`: barra de anúncio leve, linhas de 7%, nome do produto em peso normal, rodapé na cor da superfície. As identidades de cada template continuam mais específicas e mantêm a própria voz (Impacto segue em caixa alta e com bordas marcadas).
+
+## Product — Mercado Pago no login e no Painel (02/12/2026)
+
+- Pedido do usuário: "Continuar com Mercado Pago" no login e no cadastro, ao lado de Google e GitHub, e destaque no painel da loja. O botão vem primeiro e ocupa a linha inteira (é a conta em que a loja recebe); usa o ícone de carteira, sem desenhar o logo do Mercado Pago. Decisão do usuário em 02/12/2026: o botão aparece sempre, mesmo sem o perfil `oauth-mercadopago` ativo no auth-service; nesse caso, pressioná-lo mostra no card "O login com Mercado Pago ainda não está ativo" em vez de abrir uma página de erro. Google e GitHub continuam aparecendo só quando configurados. No cadastro, exige o mesmo aceite dos Termos que o formulário.
+- O login com Mercado Pago só cria a conta Syndetis; ele não conecta os recebimentos. A conexão dos pagamentos continua na aba Recebimentos (app e escopos próprios).
+- Painel: enquanto a plataforma tem o Mercado Pago ativo e a loja não conectou a conta, o cabeçalho mostra "Receber pelo Mercado Pago", que abre a aba Recebimentos. Some quando a conta está conectada.

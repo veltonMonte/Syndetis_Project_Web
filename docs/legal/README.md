@@ -1,6 +1,6 @@
 # Documentos legais
 
-Versão em vigor: **2026-12-01**, publicada por decisão do responsável pelo projeto **sem revisão de um advogado**.
+Versão em vigor: **2026-12-02**, publicada por decisão do responsável pelo projeto **sem revisão de um advogado**.
 Os textos foram escritos a partir do que o código faz hoje e descrevem a Syndetis como ela é: um projeto acadêmico
 em fase de testes, sem CNPJ nem endereço comercial, sem cobrança e com pagamentos só no ambiente de testes do
 Mercado Pago. Quando isso mudar, os textos precisam mudar antes (veja "O que obriga uma versão nova").
@@ -28,6 +28,7 @@ dá o selo "Verificado Syndetis" (Termos, seção 4).
 
 | Versão | O que mudou |
 |---|---|
+| 2026-12-02 | Login social com Mercado Pago. Termos, seção 3: o primeiro acesso com Mercado Pago também pede o aceite; seção 8: entrar com o Mercado Pago não conecta os recebimentos. Política, seções 2 e 4: o identificador da conta Mercado Pago entre os dados do login social e o Mercado Pago (login) na lista de fornecedores, com identificador, nome e e-mail. Cookies: `SESSION`, a intenção de aceite e os cookies do Mercado Pago também no login. "Planos e assinatura" e o modelo para lojas só trocam a data. |
 | 2026-12-01 | Termos, seção 4: sai o CPF, o CNPJ fica opcional e entra o selo "Verificado Syndetis". Política, seção 2: sai a consulta do CPF na SERPRO (e a SERPRO da lista de fornecedores); o CPF mascarado das contas antigas aparece como dado sem uso, aguardando eliminação. |
 | 2026-11-26 | Primeira versão publicada (CPF ou CNPJ obrigatório, ADR 0004). |
 
@@ -37,7 +38,7 @@ dá o selo "Verificado Syndetis" (Termos, seção 4).
   é obrigatória. O formulário envia `acceptedTermsVersion` e `acceptedPrivacyVersion` para
   `POST /api/auth/register/seller`. O auth-service recusa o cadastro sem elas (400) ou com uma versão que não está em
   vigor (409), antes de consultar a Receita Federal, e grava o aceite na mesma transação que cria a conta.
-- **Google ou GitHub.** Quem marca a caixa na página de cadastro e escolhe o login social tem o aceite gravado ao
+- **Google, GitHub ou Mercado Pago.** Quem marca a caixa na página de cadastro e escolhe o login social tem o aceite gravado ao
   voltar (a intenção fica no `sessionStorage` da aba). Quem entra direto pela página de login vê a tela
   "Antes de começar" e só chega ao painel depois de aceitar (`POST /api/auth/me/legal`).
 - **Versão nova.** Trocar as versões faz todo lojista ver a tela "Os Termos de Uso mudaram" no próximo acesso.
