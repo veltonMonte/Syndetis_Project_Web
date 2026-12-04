@@ -277,3 +277,11 @@ Installed here: accordion, card, checkbox, field, file-upload, hardware-button, 
 - Nav bar: cápsula de vidro flutuante; o menu vira folha de vidro abaixo de 900px. O atalho "Abrir o Maker" saiu da barra porque repetia o link Maker.
 - Maker: o tema azul próprio do editor foi removido; o editor usa a identidade violeta. Três áreas: barra (voltar, desfazer, visual, visualizar, publicar), painel lateral de vidro e canvas.
 - Fotos: superado pelo envio via integration-hub (ver "imagens por upload"). Do seletor de 13/11 ficaram a foto no formato dela (quadrada para logo e produto, larga para capa), "Trocar foto", "Remover foto" com confirmação, "Manter a foto atual" e o aviso quando a imagem não carrega, tudo dentro do `ImageUpload`.
+
+## Product — fundo animado no login e no cadastro (04/12/2026)
+
+- Pedido do usuário: login e cadastro (`/entrar`, `/cadastro` e o retorno do OAuth) usam a fotografia de ondas metálicas (`public/images/liquid-waves.webp`, 2000 px) e o fundo se mexe, como metal líquido escorrendo.
+- `LiquidBackdrop` (`src/components/liquid-backdrop.tsx`): um shader WebGL lê a fotografia por um campo de fluxo lento (deslocamento de cerca de 1% do quadro), então os reflexos rolam e se esticam sem deformar. Sem dependências.
+- A mesma fotografia parada é o fundo CSS por baixo: aparece na hora, sem WebGL, se o contexto cair e com `prefers-reduced-motion: reduce` (aqui o movimento respeita a preferência; a exceção da marca vale só para a logo e a barra do celular). O canvas entra com fade quando o primeiro quadro fica pronto.
+- Desempenho: resolução até 1,5×, pausa com a aba oculta, contexto liberado ao sair da página.
+- Véu: no computador a coluna do texto fica sobre a superfície da página e o card de vidro sobre o metal; no celular o véu vai de cima para baixo.

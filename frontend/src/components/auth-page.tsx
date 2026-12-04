@@ -18,6 +18,7 @@ import { LEGAL_VERSIONS } from '@/lib/legal-versions'
 import { validateDocument, type DocumentErrors } from '@/lib/tax-id'
 import { Field } from '@/components/echo/field'
 import { Panel } from '@/components/echo/panel'
+import { LiquidBackdrop } from '@/components/liquid-backdrop'
 import { Stack } from '@/components/echo/layout'
 import { useToast } from '@/components/echo/toast'
 import {
@@ -231,6 +232,7 @@ export function AuthPage({ mode, notice, onAuthenticated }: AuthPageProps) {
   if (mode === 'callback') {
     return (
       <section className="shell auth-section">
+        <LiquidBackdrop src="/images/liquid-waves.webp" />
         <Panel variant="glass" className="auth-callback-panel">
           <ShieldCheck size={28} />
           <h1>
@@ -254,6 +256,7 @@ export function AuthPage({ mode, notice, onAuthenticated }: AuthPageProps) {
 
   return (
     <section className="shell auth-section">
+      <LiquidBackdrop src="/images/liquid-waves.webp" />
       <div className="auth-grid">
         <div className="auth-pitch">
           <h1>
