@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import {
-  ArrowRight,
   Eye,
   EyeOff,
   Lock,
@@ -232,7 +231,7 @@ export function AuthPage({ mode, notice, onAuthenticated }: AuthPageProps) {
   if (mode === 'callback') {
     return (
       <section className="shell auth-section">
-        <Panel variant="screen" className="auth-callback-panel">
+        <Panel variant="glass" className="auth-callback-panel">
           <ShieldCheck size={28} />
           <h1>
             {formError ? 'Não foi possível concluir o login' : 'Concluindo o login…'}
@@ -296,7 +295,27 @@ export function AuthPage({ mode, notice, onAuthenticated }: AuthPageProps) {
           )}
         </div>
 
-        <Panel variant="raised" className="auth-card">
+        <Panel variant="glass" className="auth-card">
+          <div className="auth-card-header">
+            <div
+              className="auth-mode-switch"
+              role="group"
+              aria-label="Alternar entre entrar e criar conta"
+            >
+              <HardwareButton size="sm" variant={!isRegister ? 'primary' : 'ghost'} href="#/entrar" aria-current={!isRegister ? 'page' : undefined}>
+                Entrar
+              </HardwareButton>
+              <HardwareButton
+                size="sm"
+                variant={isRegister ? 'primary' : 'ghost'}
+                href="#/cadastro"
+                aria-current={isRegister ? 'page' : undefined}
+              >
+                Criar conta
+              </HardwareButton>
+            </div>
+          </div>
+
           <div className="auth-card-title">
             <h2>{isRegister ? 'Começar na Syndetis' : 'Entrar na sua conta'}</h2>
           </div>
@@ -452,7 +471,6 @@ export function AuthPage({ mode, notice, onAuthenticated }: AuthPageProps) {
                   size="lg"
                   fullWidth
                   loading={loading}
-                  trailingIcon={<ArrowRight size={16} />}
                   type="submit"
                   disabled={oauthLoading !== null}
                 >

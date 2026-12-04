@@ -13,7 +13,6 @@ import {
   Palette,
   ShoppingBag,
   UserPlus,
-  User,
   Wand2,
 } from 'lucide-react'
 import { HardwareButton } from '@/components/echo/hardware-button'
@@ -88,7 +87,9 @@ function Header({
           {session ? (
             <div className="nav-auth-cluster">
               <a href="#/dashboard" className="user-session-pill" title={session.user.email}>
-                <User size={13} />
+                <span className="user-session-initial" aria-hidden="true">
+                  {session.user.firstName.trim().charAt(0) || 'L'}
+                </span>
                 <span>{session.user.firstName}</span>
               </a>
               <HardwareButton

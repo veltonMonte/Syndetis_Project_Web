@@ -11,7 +11,7 @@ export function AppearanceSettings() {
   return (
     <Card
       headingLevel={2}
-      variant="screen"
+      variant="glass"
       title="Aparência"
       description="Escolha o tema do painel e do Maker."
     >

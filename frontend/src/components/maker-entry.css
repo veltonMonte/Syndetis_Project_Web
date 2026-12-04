@@ -27,10 +27,22 @@
   color: var(--echo-text);
 }
 .maker-entry-notice {
-  border: 1px solid var(--echo-cap);
-  padding: var(--echo-space-8);
-  border-radius: var(--echo-radius-lg);
-  background: var(--echo-surface);
+  border: var(--echo-border-hairline) solid var(--glass-line);
+  padding: var(--echo-space-7) var(--echo-space-8);
+  border-radius: var(--echo-radius-xl);
+  background: var(--glass-fill);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  color: var(--echo-text);
+}
+.maker-option-icon {
+  display: grid;
+  place-items: center;
+  width: var(--echo-control-large);
+  height: var(--echo-control-large);
+  border-radius: var(--echo-radius-2xl);
+  background: linear-gradient(160deg, var(--echo-primary-cap-top), var(--echo-primary-cap-base));
+  color: var(--echo-primary-cap-ink);
 }
 .maker-template-sample {
   position: relative;

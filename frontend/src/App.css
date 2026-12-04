@@ -200,12 +200,14 @@ h1 em, h2 em { color: color-mix(in srgb, var(--echo-accent-ink) 45%, var(--echo-
 .auth-highlights strong { color: var(--echo-text); font-weight: 600; }
 .auth-card {
   padding: var(--echo-space-11) !important;
-  border-radius: var(--echo-radius-2xl) !important;
-  border: 1px solid var(--echo-cap-highlight) !important;
-  background: var(--echo-surface) !important;
+  border-radius: var(--echo-radius-3xl) !important;
 }
 .auth-grid > * { min-width: 0; }
-.auth-card-title h2 { font: 32px/1.1 var(--font-display); letter-spacing: -1px; margin-bottom: var(--echo-space-9); }
+.auth-card-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--echo-space-6); margin-bottom: var(--echo-space-8); }
+.auth-brand-pill { display: inline-flex; align-items: center; gap: var(--echo-space-3); font: 600 13px var(--echo-font-mono); color: var(--echo-accent-ink); }
+.auth-mode-switch { display: inline-flex; gap: var(--echo-space-2); }
+.auth-card-title h2 { font: 32px/1.1 Georgia, serif; letter-spacing: -.02em; margin-bottom: var(--echo-space-4); }
+.auth-card-title p { font-size: 12px; color: var(--echo-text-dim); line-height: 1.6; margin-bottom: var(--echo-space-8); }
 .oauth-buttons-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--echo-space-6); }
 /* Mercado Pago is the account the store gets paid through: its sign-in leads, across the row. */
 .oauth-button-wide { grid-column: 1 / -1; }

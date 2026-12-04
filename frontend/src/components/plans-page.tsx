@@ -182,7 +182,7 @@ export function PlansPage({ isAuthenticated }: PlansPageProps) {
             <h2>Recursos lado a lado</h2>
           </div>
 
-          <Panel variant="screen" className="plans-matrix-panel">
+          <Panel variant="glass" className="plans-matrix-panel">
             <div className="plans-table-responsive">
               <table className="plans-comparison-table">
                 <thead>

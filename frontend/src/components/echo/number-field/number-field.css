@@ -51,6 +51,7 @@
   font-size: var(--echo-text-sm);
   font-weight: var(--echo-weight-semibold, 600);
   line-height: var(--echo-leading-snug, 1.4);
+  letter-spacing: normal;
   color: var(--echo-text-dim);
   cursor: inherit;
 }

@@ -26,7 +26,7 @@ export function TemplateCard({
   const showcase = templateShowcase(template.id, name)
   return (
     <Card
-      variant="screen"
+      variant="glass"
       headingLevel={headingLevel}
       title={template.name}
       description={

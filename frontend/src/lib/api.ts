@@ -72,7 +72,7 @@ export async function request<T>(
     path === '/api/auth/me/legal'
   if (protectedRequest && getSession() && isSessionExpiring()) await renewSession()
   const headers = new Headers(options.headers)
-  if (options.body) headers.set('Content-Type', 'application/json')
+  if (options.body && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json')
   const session = getSession()
   const token = protectedRequest ? session?.accessToken : undefined
   if (token) headers.set('Authorization', 'Bearer ' + token)

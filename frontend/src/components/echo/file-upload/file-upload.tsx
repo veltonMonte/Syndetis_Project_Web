@@ -204,12 +204,12 @@ export const FileUpload = forwardRef<HTMLButtonElement, FileUploadProps>(functio
         controllers.current.delete(row.id);
         if (controller.signal.aborted) return;
         change(row.id, { status: "done", progress: 1 });
-        setSaid(`${row.file.name} uploaded.`);
+        setSaid(`${row.file.name} enviado.`);
       },
       (reason: unknown) => {
         controllers.current.delete(row.id);
         if (controller.signal.aborted) return;
-        const message = reason instanceof Error && reason.message ? reason.message : "O envio falhou.";
+        const message = reason instanceof Error && reason.message ? reason.message : "O envio falhou. Tente novamente.";
         change(row.id, { status: "error", error: message });
         sound?.play("error");
         setSaid(`${row.file.name} não foi enviado: ${message}`);
@@ -225,11 +225,11 @@ export const FileUpload = forwardRef<HTMLButtonElement, FileUploadProps>(functio
     let room = maxFiles ? maxFiles - kept.filter((r) => r.status !== "error").length : Infinity;
     const arriving: UploadItem[] = taken.map((file) => {
       const refused = !accepts(file, accept)
-        ? `${file.name} não é de um tipo aceito.`
+        ? `${file.name} não é um tipo de arquivo aceito aqui.`
         : maxSize !== undefined && file.size > maxSize
-          ? `${file.name} tem ${sizeInWords(file.size, locale)}; o máximo é ${sizeInWords(maxSize, locale)}.`
+          ? `${file.name} tem ${sizeInWords(file.size, locale)}; o limite é ${sizeInWords(maxSize, locale)}.`
           : room <= 0
-            ? `${file.name} passa do limite de ${maxFiles} arquivo(s).`
+            ? `${file.name} passou do limite de ${maxFiles} arquivo(s).`
             : undefined;
       if (!refused) room--;
       serial.current += 1;
@@ -253,7 +253,7 @@ export const FileUpload = forwardRef<HTMLButtonElement, FileUploadProps>(functio
     controllers.current.get(row.id)?.abort();
     controllers.current.delete(row.id);
     setRows((all) => all.filter((r) => r.id !== row.id));
-    setSaid(row.status === "uploading" ? `${row.file.name} cancelado.` : `${row.file.name} removido.`);
+    setSaid(row.status === "uploading" ? `Envio de ${row.file.name} cancelado.` : `${row.file.name} removido.`);
   };
 
   const retry = (row: UploadItem) => {
@@ -353,7 +353,7 @@ export const FileUpload = forwardRef<HTMLButtonElement, FileUploadProps>(functio
         </span>
         <span className="echo-file-upload__prompt">
           <span className="echo-file-upload__choose">{multiple ? "Escolher arquivos" : "Escolher arquivo"}</span>{" "}
-          <span className="echo-file-upload__drop">{multiple ? "ou solte aqui" : "ou solte aqui"}</span>
+          <span className="echo-file-upload__drop">{multiple ? "ou solte-os aqui" : "ou solte-o aqui"}</span>
         </span>
       </button>
       {/* Under the tray, as a Field's are under its well: what it takes is read with it. */}
@@ -383,7 +383,7 @@ export const FileUpload = forwardRef<HTMLButtonElement, FileUploadProps>(functio
         }}
       />
       {rows.length ? (
-        <ul className="echo-file-upload__list" aria-label={label ? `${label}: files` : "Files"}>
+        <ul className="echo-file-upload__list" aria-label={label ? `${label}: arquivos` : "Arquivos"}>
           {rows.map((row) => {
             const rowName = `${ownId}-${row.id}`;
             return (
@@ -403,7 +403,7 @@ export const FileUpload = forwardRef<HTMLButtonElement, FileUploadProps>(functio
                       size="sm"
                       variant="ghost"
                       iconOnly
-                      aria-label={`Tentar de novo ${row.file.name}`}
+                      aria-label={`Tentar enviar ${row.file.name} novamente`}
                       icon={<RetryIcon />}
                       disabled={off}
                       onClick={(event) => {
@@ -418,7 +418,7 @@ export const FileUpload = forwardRef<HTMLButtonElement, FileUploadProps>(functio
                     size="sm"
                     variant="ghost"
                     iconOnly
-                    aria-label={`${row.status === "uploading" ? "Cancelar" : "Remover"} ${row.file.name}`}
+                    aria-label={`${row.status === "uploading" ? "Cancelar envio de" : "Remover"} ${row.file.name}`}
                     icon={<CrossIcon />}
                     disabled={off}
                     onClick={(event) => remove(row, event.currentTarget)}

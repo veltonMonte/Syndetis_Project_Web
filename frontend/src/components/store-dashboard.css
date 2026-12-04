@@ -221,7 +221,17 @@
   .store-panel {
     padding: var(--echo-space-8);
   }
-  .store-selector {
+  .store-selector,
+  .orders-panel-tools,
+  .store-filter {
+    width: 100%;
+  }
+  .store-bar {
+    padding: var(--echo-space-7);
+    border-radius: var(--echo-radius-2xl);
+  }
+  .store-bar-actions,
+  .store-bar-actions > * {
     width: 100%;
   }
   .store-plan-grid {

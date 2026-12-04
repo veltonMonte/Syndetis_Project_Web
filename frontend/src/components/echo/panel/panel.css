@@ -42,6 +42,26 @@
   );
 }
 
+/* Liquid glass (DESIGN.md): a clear pane with a hairline edge and a lit top
+   rim, for content that sits over the fluid backdrop. */
+.echo-panel[data-variant="glass"] {
+  --glass-fill: color-mix(in srgb, var(--echo-surface) 58%, transparent);
+  --glass-line: color-mix(in srgb, var(--echo-text) 13%, transparent);
+  --glass-shine: color-mix(in srgb, var(--echo-primary-cap-ink) 34%, transparent);
+  background: var(--glass-fill);
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
+  backdrop-filter: blur(22px) saturate(165%);
+  border: var(--echo-border-hairline, 1px) solid var(--glass-line);
+  border-top-color: var(--glass-shine);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .echo-panel[data-variant="glass"] {
+    background: var(--echo-surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
 /*
  * pressable: the wave is drawn on a canvas under the content (useRippleSurface),
  * and the content sits in one layer above it that takes the Panel's layout.
