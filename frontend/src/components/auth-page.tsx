@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import {
   Eye,
   EyeOff,
@@ -17,8 +17,6 @@ import { rememberLegalIntent } from '@/lib/legal-api'
 import { LEGAL_VERSIONS } from '@/lib/legal-versions'
 import { validateDocument, type DocumentErrors } from '@/lib/tax-id'
 import { Field } from '@/components/echo/field'
-import { Panel } from '@/components/echo/panel'
-import { LiquidBackdrop } from '@/components/liquid-backdrop'
 import { DEMO_EMAIL } from '@/lib/demo-api'
 import { Stack } from '@/components/echo/layout'
 import { useToast } from '@/components/echo/toast'
@@ -233,22 +231,27 @@ export function AuthPage({ mode, notice, onAuthenticated }: AuthPageProps) {
   if (mode === 'callback') {
     return (
       <section className="shell auth-section">
-        <LiquidBackdrop src="/images/liquid-waves.webp" />
-        <Panel variant="glass" className="auth-callback-panel">
-          <ShieldCheck size={28} />
-          <h1>
-            {formError ? 'Não foi possível concluir o login' : 'Concluindo o login…'}
-          </h1>
-          <p>
-            {formError ||
-              'Aguarde enquanto confirmamos sua conta.'}
-          </p>
-          {formError && (
-            <HardwareButton href="#/entrar" variant="primary">
-              Voltar ao login
-            </HardwareButton>
-          )}
-        </Panel>
+        <div className="auth-split">
+          <AuthArt>
+            <p className="auth-art__title">
+              Sua vitrine,
+              <br />
+              <em>sempre em movimento.</em>
+            </p>
+          </AuthArt>
+          <div className="auth-form-column">
+            <div className="auth-form-inner auth-callback" role="status">
+              <ShieldCheck size={28} aria-hidden="true" />
+              <h1>{formError ? 'Não foi possível concluir o login' : 'Concluindo o login…'}</h1>
+              <p>{formError || 'Aguarde enquanto confirmamos sua conta.'}</p>
+              {formError && (
+                <HardwareButton href="#/entrar" variant="primary">
+                  Voltar ao login
+                </HardwareButton>
+              )}
+            </div>
+          </div>
+        </div>
       </section>
     )
   }
@@ -257,10 +260,9 @@ export function AuthPage({ mode, notice, onAuthenticated }: AuthPageProps) {
 
   return (
     <section className="shell auth-section">
-      <LiquidBackdrop src="/images/liquid-waves.webp" />
-      <div className="auth-grid">
-        <div className="auth-pitch">
-          <h1>
+      <div className="auth-split">
+        <AuthArt>
+          <h1 className="auth-art__title">
             {isRegister ? (
               <>
                 Crie sua conta.
@@ -275,31 +277,16 @@ export function AuthPage({ mode, notice, onAuthenticated }: AuthPageProps) {
               </>
             )}
           </h1>
-          <p>
+          <p className="auth-art__lede">
             {isRegister
-              ? 'Grátis durante a fase de testes. O CNPJ é opcional e dá à loja o selo Verificado Syndetis.'
+              ? 'Grátis durante a fase de testes.'
               : 'Volte ao Maker ou acompanhe os pedidos da sua loja.'}
           </p>
 
-          {isRegister && (
-            <ul className="auth-highlights">
-              <li>
-                <Layers3 size={16} />
-                <span><strong>Maker visual.</strong> Monte a vitrine a partir de um modelo.</span>
-              </li>
-              <li>
-                <Store size={16} />
-                <span><strong>Um só painel.</strong> Produtos, estoque e pedidos no mesmo lugar.</span>
-              </li>
-              <li>
-                <ShieldCheck size={16} />
-                <span><strong>Sem comissão.</strong> A Syndetis não cobra nada sobre as suas vendas.</span>
-              </li>
-            </ul>
-          )}
-        </div>
+        </AuthArt>
 
-        <Panel variant="glass" className="auth-card">
+        <div className="auth-form-column">
+          <div className="auth-form-inner">
           <div className="auth-card-header">
             <div
               className="auth-mode-switch"
@@ -484,17 +471,22 @@ export function AuthPage({ mode, notice, onAuthenticated }: AuthPageProps) {
             </Stack>
           </form>
 
-          <div className="auth-card-footer">
-            {isRegister ? (
-              <span>
-                Já possui uma conta na Syndetis? <a href="#/entrar">Fazer login</a>
-              </span>
-            ) : (
-              <span>
-                Ainda não tem conta? <a href="#/cadastro">Criar conta grátis</a>
-              </span>
-            )}
-          </div>
+          {isRegister && (
+            <ul className="auth-highlights">
+              <li>
+                <Layers3 size={16} />
+                <span><strong>Maker visual.</strong> Monte a vitrine a partir de um modelo.</span>
+              </li>
+              <li>
+                <Store size={16} />
+                <span><strong>Um só painel.</strong> Produtos, estoque e pedidos no mesmo lugar.</span>
+              </li>
+              <li>
+                <ShieldCheck size={16} />
+                <span><strong>Sem comissão.</strong> A Syndetis não cobra nada sobre as suas vendas.</span>
+              </li>
+            </ul>
+          )}
           {import.meta.env.DEV && (
             <div className="auth-demo">
               <HardwareButton
@@ -519,8 +511,21 @@ export function AuthPage({ mode, notice, onAuthenticated }: AuthPageProps) {
               <p>Só no ambiente de desenvolvimento: dados de exemplo, sem backend.</p>
             </div>
           )}
-        </Panel>
+          </div>
+        </div>
       </div>
     </section>
+  )
+}
+
+/**
+ * The liquid-metal photograph, shown whole as a framed piece beside the form: no veil over it, only a
+ * deep violet shade at its foot so the white heading reads. The image is decorative (a CSS background).
+ */
+function AuthArt({ children }: { children: ReactNode }) {
+  return (
+    <div className="auth-art">
+      <div className="auth-art__caption">{children}</div>
+    </div>
   )
 }
