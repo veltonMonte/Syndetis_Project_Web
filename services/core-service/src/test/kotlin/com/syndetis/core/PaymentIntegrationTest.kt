@@ -128,6 +128,40 @@ class PaymentIntegrationTest(
         assertEquals("PAID", orders.findById(UUID.fromString(orderId)).orElseThrow().status.name)
     }
 
+    @Test
+    fun `refunded webhook cancels unshipped paid order and restores stock idempotently`() {
+        assertEquals(204, notification("107"))
+        assertEquals(1, inventory.findById(UUID.fromString(productId)).orElseThrow().quantity)
+
+        assertEquals(204, notification("107", status = "refunded"))
+        assertEquals(204, notification("107", status = "refunded"))
+
+        val updated = orders.findById(UUID.fromString(orderId)).orElseThrow()
+        assertEquals("CANCELED", updated.status.name)
+        assertEquals(false, updated.paymentReviewRequired)
+        val stock = inventory.findById(UUID.fromString(productId)).orElseThrow()
+        assertEquals(2, stock.quantity)
+        assertEquals(0, stock.reserved)
+    }
+
+    @Test
+    fun `seller can cancel paid order flagged for review and shipped chargeback stays flagged`() {
+        assertEquals(204, notification("108"))
+        // Duplicate approved payment flags reconciliation while order remains PAID.
+        assertEquals(204, notification("109"))
+        assertTrue(orders.findById(UUID.fromString(orderId)).orElseThrow().paymentReviewRequired)
+        // Shipping stays blocked while review is required.
+        assertEquals(409, mvc.perform(patch("/api/stores/$storeId/orders/$orderId/status").with(seller)
+            .contentType(MediaType.APPLICATION_JSON).content("""{"status":"SHIPPED"}""")).andReturn().response.status)
+        // Seller can cancel to resolve review and restore stock.
+        assertEquals(200, mvc.perform(patch("/api/stores/$storeId/orders/$orderId/status").with(seller)
+            .contentType(MediaType.APPLICATION_JSON).content("""{"status":"CANCELED"}""")).andReturn().response.status)
+        val canceled = orders.findById(UUID.fromString(orderId)).orElseThrow()
+        assertEquals("CANCELED", canceled.status.name)
+        assertEquals(false, canceled.paymentReviewRequired)
+        assertEquals(2, inventory.findById(UUID.fromString(productId)).orElseThrow().quantity)
+    }
+
     private fun createOrder(): String = created("/api/orders", customer,
         """{"storeId":"$storeId","addressId":"$addressId","shipping":0,"items":[{"productId":"$productId","quantity":1,"price":0.01}]}""", UUID.randomUUID().toString())
 
@@ -139,9 +173,9 @@ class PaymentIntegrationTest(
     }
 
     private fun notification(paymentId: String, amount: String = "37.40", currency: String = "BRL",
-        liveMode: Boolean = false, token: String = INTERNAL_TOKEN): Int =
+        liveMode: Boolean = false, token: String = INTERNAL_TOKEN, status: String = "approved"): Int =
         mvc.perform(post("/internal/payments/notifications").header("X-Internal-Token", token)
-            .contentType(MediaType.APPLICATION_JSON).content("""{"paymentId":"$paymentId","orderId":"$orderId","status":"approved","amount":$amount,"currency":"$currency","liveMode":$liveMode}"""))
+            .contentType(MediaType.APPLICATION_JSON).content("""{"paymentId":"$paymentId","orderId":"$orderId","status":"$status","amount":$amount,"currency":"$currency","liveMode":$liveMode}"""))
             .andReturn().response.status
 
     private fun identity(role: String) = jwt().jwt { it.subject(UUID.randomUUID().toString()).claim("role", role).claim("email", "${UUID.randomUUID()}@example.test") }

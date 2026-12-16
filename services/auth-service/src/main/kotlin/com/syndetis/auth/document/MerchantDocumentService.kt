@@ -32,6 +32,10 @@ class MerchantDocumentService(
     private val users: UserRepository,
     @Value("\${auth.tax-id.hash-key:syndetis-local-document-key}") hashKey: String,
 ) {
+    init {
+        require(hashKey.isNotBlank()) { "DOCUMENT_HASH_KEY não pode estar vazia" }
+    }
+
     private val key = SecretKeySpec(hashKey.toByteArray(), "HmacSHA256")
 
     fun confirm(request: DocumentRequestDto): ConfirmedDocument {

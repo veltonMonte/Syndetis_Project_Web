@@ -3,6 +3,7 @@ package com.syndetis.core.payment
 import com.syndetis.core.event.OrderDomainEvent
 import com.syndetis.core.exception.ConflictException
 import com.syndetis.core.exception.NotFoundException
+import com.syndetis.core.model.entity.Order
 import com.syndetis.core.model.entity.OrderStatus
 import com.syndetis.core.repository.OrderItemRepository
 import com.syndetis.core.repository.OrderRepository
@@ -58,7 +59,9 @@ class PaymentNotificationService(
             ON CONFLICT (payment_id) DO UPDATE SET status = EXCLUDED.status, received_at = now()
         """, payment.paymentId, order.id, payment.status, payment.amount)
         if (payment.status != "approved") {
-            if (payment.status in setOf("refunded", "charged_back")) order.paymentReviewRequired = true
+            if (payment.status in setOf("refunded", "charged_back")) {
+                handleReversal(order, payment.paymentId, previous)
+            }
             return
         }
         if (payment.paymentId in previous) return
@@ -72,5 +75,26 @@ class PaymentNotificationService(
         order.updatedAt = Instant.now()
         events.publishEvent(OrderDomainEvent(orderId = order.id, storeId = order.storeId, customerId = order.customerId,
             total = order.total, type = "order.paid"))
+    }
+
+    private fun handleReversal(order: Order, paymentId: String, previouslyApproved: List<String>) {
+        if (order.status == OrderStatus.CANCELED) return
+        // O estorno financeiro acontece na conta Mercado Pago do lojista. Se o pedido ainda está PAID (não enviado)
+        // e este era o único pagamento aprovado, cancelamos o pedido e devolvemos o estoque automaticamente.
+        if (order.status == OrderStatus.PAID && !order.paymentReviewRequired &&
+            paymentId in previouslyApproved && previouslyApproved.size == 1
+        ) {
+            inventory.restore(items.findAllByOrderId(order.id).associate { it.productId to it.quantity }, order.id)
+            order.status = OrderStatus.CANCELED
+            order.updatedAt = Instant.now()
+            events.publishEvent(OrderDomainEvent(orderId = order.id, storeId = order.storeId, customerId = order.customerId,
+                total = order.total, type = "order.canceled"))
+            logger.info("Pedido {} cancelado automaticamente após estorno/contestação do pagamento {}", order.id, paymentId)
+            return
+        }
+        order.paymentReviewRequired = true
+        order.updatedAt = Instant.now()
+        logger.warn("Estorno/contestação do pagamento {} do pedido {} requer conciliação manual (status={})",
+            paymentId, order.id, order.status)
     }
 }

@@ -483,7 +483,10 @@ function OrderDetails({
   const action = useAction()
   const toast = useToast()
   const [confirm, setConfirm] = useState(false)
+  const [confirmCancel, setConfirmCancel] = useState(false)
   const next = NEXT[order.status]
+  const canCancelUnderReview =
+    order.paymentReviewRequired && (order.status === 'PENDING' || order.status === 'PAID')
   const alive = useRef(true)
   useEffect(() => {
     alive.current = true
@@ -502,6 +505,20 @@ function OrderDetails({
       toast({
         title: 'Pedido atualizado',
         body: `${store.name}: pedido ${order.id.slice(0, 8)} ${next === 'SHIPPED' ? 'enviado' : 'entregue'}.`,
+      })
+      onUpdated()
+    })
+  }
+  async function cancelUnderReview() {
+    await action.run(async () => {
+      await core<Order>(
+        `/stores/${encodeURIComponent(store.id)}/orders/${encodeURIComponent(order.id)}/status`,
+        { method: 'PATCH', body: json({ status: 'CANCELED' }) },
+      )
+      if (!alive.current) return
+      toast({
+        title: 'Pedido cancelado',
+        body: `${store.name}: pedido ${order.id.slice(0, 8)} cancelado e estoque devolvido.`,
       })
       onUpdated()
     })
@@ -564,7 +581,8 @@ function OrderDetails({
         </Grid>
         {order.paymentReviewRequired && (
           <p role="status">
-            Este pagamento precisa de revisão. Confira a situação antes de preparar a entrega.
+            Este pagamento precisa de revisão. Confira a situação na sua conta do Mercado Pago antes
+            de continuar ou cancelar o pedido.
           </p>
         )}
         {order.status === 'PENDING' && (
@@ -574,6 +592,33 @@ function OrderDetails({
           </p>
         )}
         {action.error && <p role="alert">{action.error}</p>}
+        {canCancelUnderReview &&
+          (confirmCancel ? (
+            <Stack gap={8}>
+              <p>
+                Cancelar este pedido devolve os itens ao estoque da loja. Se precisar devolver o
+                valor ao comprador, faça o estorno diretamente na sua conta do Mercado Pago.
+              </p>
+              <Stack direction="row" gap={6}>
+                <HardwareButton
+                  variant="primary"
+                  loading={action.busy}
+                  onClick={cancelUnderReview}
+                >
+                  Confirmar cancelamento
+                </HardwareButton>
+                <HardwareButton disabled={action.busy} onClick={() => setConfirmCancel(false)}>
+                  Voltar
+                </HardwareButton>
+              </Stack>
+            </Stack>
+          ) : (
+            <div>
+              <HardwareButton onClick={() => setConfirmCancel(true)} disabled={action.busy}>
+                Cancelar pedido
+              </HardwareButton>
+            </div>
+          ))}
         {next &&
           !order.paymentReviewRequired &&
           (confirm ? (

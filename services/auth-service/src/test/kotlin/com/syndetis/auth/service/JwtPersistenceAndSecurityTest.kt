@@ -265,4 +265,57 @@ class JwtPersistenceAndSecurityTest {
             assertTrue(!json.contains(param), "JWKS não pode conter o parâmetro privado $param")
         }
     }
+
+    @Test
+    fun `validateToken accepts tokens signed by previous key during rotation and rejects unknown keys`() {
+        val currentPair = generateRsaKeyPair()
+        val previousPair = generateRsaKeyPair()
+        val roguePair = generateRsaKeyPair()
+
+        val previousRsaKey = RSAKey.Builder(previousPair.public as RSAPublicKey)
+            .privateKey(previousPair.private as RSAPrivateKey)
+            .keyID("key-previous")
+            .build()
+
+        val rsaConfig = RsaKeyConfig(
+            keyId = "key-current",
+            privateKeyPath = "",
+            privateKeyValue = privateKeyToPem(currentPair.private as RSAPrivateKey),
+            previousPublicKeyValue = publicKeyToPem(previousPair.public as RSAPublicKey),
+            previousPublicKeyPath = "",
+            previousKeyId = "key-previous",
+            environment = MockEnvironment()
+        )
+        val currentRsaKey = rsaConfig.rsaKey()
+        val jwkSet = rsaConfig.jwkSet(currentRsaKey)
+
+        val previousIssuer = JwtService(previousRsaKey, 600_000, "http://localhost:8081", "syndetis")
+        val rotatedService = JwtService(currentRsaKey, 600_000, "http://localhost:8081", "syndetis", jwkSet)
+
+        val user = User(
+            id = UUID.randomUUID(),
+            firstName = "Eva",
+            email = "eva@example.com",
+            password = "hashedPassword",
+            role = Role.SELLER
+        )
+
+        val oldToken = previousIssuer.generateToken(user)
+        val newToken = rotatedService.generateToken(user)
+
+        val oldClaims = rotatedService.validateToken(oldToken)
+        assertNotNull(oldClaims, "Token emitido pela chave anterior ainda válida no JWKS deve ser aceito")
+        assertEquals(user.id.toString(), oldClaims!!.subject)
+
+        val newClaims = rotatedService.validateToken(newToken)
+        assertNotNull(newClaims, "Token emitido pela chave atual deve ser aceito")
+        assertEquals(user.id.toString(), newClaims!!.subject)
+
+        val spoofedKidRogueKey = RSAKey.Builder(roguePair.public as RSAPublicKey)
+            .privateKey(roguePair.private as RSAPrivateKey)
+            .keyID("key-previous")
+            .build()
+        val rogueToken = JwtService(spoofedKidRogueKey, 600_000, "http://localhost:8081", "syndetis").generateToken(user)
+        assertNull(rotatedService.validateToken(rogueToken), "Token assinado por chave desconhecida deve ser rejeitado mesmo com kid igual")
+    }
 }

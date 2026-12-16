@@ -184,7 +184,7 @@ class OrderService(
         if (order.paymentReviewRequired && next != OrderStatus.CANCELED) {
             throw ConflictException("O pagamento precisa de conciliação antes de continuar o pedido")
         }
-        if (paymentsEnabled && (next == OrderStatus.PAID || order.status == OrderStatus.PAID && next == OrderStatus.CANCELED)) {
+        if (paymentsEnabled && (next == OrderStatus.PAID || order.status == OrderStatus.PAID && next == OrderStatus.CANCELED && !order.paymentReviewRequired)) {
             throw ConflictException("Pagamento e estorno devem ser confirmados pelo provedor de pagamento")
         }
         val quantities = itemQuantities(orderId)
@@ -195,6 +195,9 @@ class OrderService(
             else -> Unit
         }
         order.status = next
+        if (next == OrderStatus.CANCELED) {
+            order.paymentReviewRequired = false
+        }
         order.updatedAt = Instant.now()
         val eventType = when (next) {
             OrderStatus.PAID -> "order.paid"

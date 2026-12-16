@@ -1,14 +1,28 @@
 package com.syndetis.core.payment
 
+import com.syndetis.core.security.CurrentUser
+import com.syndetis.core.security.StoreAccessGuard
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNotEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
+import org.mockito.ArgumentMatchers.any
+import org.mockito.ArgumentMatchers.anyString
+import org.mockito.ArgumentMatchers.contains
 import org.mockito.Mockito.mock
+import org.mockito.Mockito.never
+import org.mockito.Mockito.verify
 import org.mockito.Mockito.`when`
+import org.springframework.jdbc.core.JdbcTemplate
+import org.springframework.jdbc.core.RowMapper
+import org.springframework.transaction.support.TransactionCallback
+import org.springframework.transaction.support.TransactionTemplate
 import java.math.BigDecimal
+import java.sql.ResultSet
+import java.sql.Timestamp
+import java.time.Duration
 import java.time.Instant
 import java.util.Base64
 import java.util.UUID
@@ -59,5 +73,52 @@ class MercadoPagoConnectionTest {
     fun `a merchant account never prints its tokens`() {
         val account = MercadoPagoAccount("APP_USR-access", "TG-refresh", null, "987654", "LOJA", false, 100)
         assertFalse(account.toString().contains("APP_USR") || account.toString().contains("TG-"))
+    }
+
+    @Test
+    fun `blank payment token key is rejected at startup`() {
+        assertThrows<IllegalArgumentException> { TokenCipher("   ") }
+    }
+
+    @Test
+    fun `concurrent refresh skips external call when another worker renewed the token before lock acquisition`() {
+        val storeId = UUID.randomUUID()
+        val cipher = TokenCipher("test-key")
+        val expiringEnc = cipher.encrypt("APP_USR-old")
+        val freshEnc = cipher.encrypt("APP_USR-renewed-by-peer")
+        val refreshEnc = cipher.encrypt("TG-refresh-old")
+
+        val jdbc = mock(JdbcTemplate::class.java)
+        val hub = mock(MercadoPagoOAuthClient::class.java)
+        val transactions = object : TransactionTemplate() {
+            override fun <T> execute(action: TransactionCallback<T>): T = action.doInTransaction(mock())
+        }
+
+        fun rs(accessEnc: String, expiresAt: Instant): ResultSet {
+            val resultSet = mock(ResultSet::class.java)
+            `when`(resultSet.getString("access_token_enc")).thenReturn(accessEnc)
+            `when`(resultSet.getString("refresh_token_enc")).thenReturn(refreshEnc)
+            `when`(resultSet.getTimestamp("expires_at")).thenReturn(Timestamp.from(expiresAt))
+            return resultSet
+        }
+
+        val expiringAt = Instant.now().plus(Duration.ofDays(1))
+        val freshAt = Instant.now().plus(Duration.ofDays(180))
+
+        // First read (unlocked) sees expiring token; second read (FOR UPDATE) sees token already renewed by peer.
+        `when`(jdbc.query(anyString(), any<RowMapper<Any>>(), any())).thenAnswer { inv ->
+            val sql = inv.getArgument<String>(0)
+            @Suppress("UNCHECKED_CAST")
+            val mapper = inv.getArgument<RowMapper<Any>>(1)
+            if (sql.contains("FOR UPDATE")) listOf(mapper.mapRow(rs(freshEnc, freshAt), 0))
+            else listOf(mapper.mapRow(rs(expiringEnc, expiringAt), 0))
+        }
+
+        val service = MercadoPagoAccountService(jdbc, cipher, hub, mock(StoreAccessGuard::class.java), mock(CurrentUser::class.java), transactions)
+        val token = service.accessTokenFor(storeId)
+
+        assertEquals("APP_USR-renewed-by-peer", token)
+        verify(hub, never()).refresh(anyString())
+        verify(jdbc).query(contains("FOR UPDATE"), any<RowMapper<Any>>(), any())
     }
 }
