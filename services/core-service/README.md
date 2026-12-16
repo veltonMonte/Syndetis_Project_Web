@@ -1,49 +1,55 @@
-# Core service — e-commerce
+# core-service
 
-O `core-service` atende apenas lojas virtuais nesta primeira entrega. Cardápios e eventos ficam fora do modelo e das rotas atuais.
+Kotlin 2.3 + Spring Boot 4.1 (Maven). Núcleo de regras de negócio de e-commerce da plataforma Syndetis. Porta local `8082`, banco `syndetis_core`.
 
-## Entregas
+> Atualmente atende exclusivamente **lojas virtuais (e-commerce)**. Cardápios digitais e bilheterias de eventos ficam fora do modelo e das rotas desta versão.
 
-| Fase | Branch | Conteúdo |
-|---|---|---|
-| 0 | `codex/feat-core-setup` | Maven, Boot 4.1, Postgres, Flyway, saúde, OpenAPI e CI |
-| 1 | `codex/feat-core-security` | RS256 via JWKS, `iss`/`aud`, roles e CORS |
-| 2 | `codex/feat-core-stores` | Lojas, rascunho/publicação do Maker, ETag |
-| 3 | `codex/feat-core-catalog` | Categorias, produtos, busca e paginação |
-| 4 | `codex/feat-core-inventory` | Estoque, auditoria, lock pessimista |
-| 5 | `codex/feat-core-customers` | Perfil de cliente e endereços privados |
-| 6 | `codex/feat-core-orders` | Pedidos, idempotência, reservas e expiração |
-| 7 | `codex/feat-core-deploy` | Imagem Docker e Compose |
+## Responsabilidades
 
-As branches são empilhadas nesta ordem. Cada uma tem um commit próprio e deve ser revisada na sequência; após o merge de uma fase na `dev`, a seguinte pode ser redirecionada para `dev`.
+- **Lojas e Sessão Maker (`/api/stores/**`, `/api/public/stores/{slug}`):** CRUD de lojas, rascunho (`draft`) e versão publicada (`published`) em `JSONB` com controle de concorrência via `ETag`/`If-Match`, 13 templates registrados no servidor (`ecommerce` + 12 modelos visuais), validação estrita de layout e selo `owner_verified` sincronizado do token JWT.
+- **Catálogo e estoque:** categorias, produtos (soft-delete, busca/filtro/paginação), controle de estoque com lock pessimista ordenado por UUID (`inventory`, `stock_movements`).
+- **Clientes e pedidos:** perfil e endereços privados, criação idempotente de pedidos (`Idempotency-Key` + `pg_advisory_xact_lock`), snapshot de preços/endereço, expiração automática de reservas (`OrderExpirationJob`), rastreio público por código (`GET /api/public/orders/{code}` sem PII) e eventos em Redis Streams (`syndetis:core-events`).
+- **Pagamentos por loja (Mercado Pago OAuth):** cada loja conecta sua própria conta via OAuth2 + PKCE (`/api/stores/{storeId}/payments/mercadopago`), com tokens cifrados em repouso (`AES-256-GCM` via `PAYMENT_TOKEN_KEY`). O valor das vendas cai diretamente na conta do lojista; confirmações chegam via `integration-hub` com deduplicação em `payment_receipts`.
+- **Planos, assinaturas e cota de IA:** catálogo de planos em `src/main/resources/billing/plans.json` (`STANDARD` R$ 29 / 100 produtos ativos; `MAKER` R$ 49 / 500 produtos ativos, edição estrutural e 30 requisições diárias de IA em `AiQuotaService` — provedor de IA pendente), gestão de assinaturas via Asaas (`/api/stores/{storeId}/subscription`, hoje restrito a Sandbox).
 
-## Decisões
+## Decisões e banco de dados
 
-- Build Maven, como o `auth-service` atual. Java 21 e Kotlin 2.3.21.
-- Banco `syndetis_core`, separado do `auth-service`. Migrations `V1` a `V5` são imutáveis depois de aplicadas.
-- O core só valida access tokens RS256 pelo JWKS do auth-service. Não armazena chave privada nem emite tokens.
-- O `sub` é UUID; `role` é `CUSTOMER`, `SELLER` ou `ADMIN`; `iss` e `aud` são verificados.
-- Todas as rotas de lojista conferem a posse da loja na camada de serviço. Endereços e pedidos de cliente são consultados pelo usuário autenticado.
-- O Maker mantém `draft` e `published` em JSONB. Escrita exige `If-Match`; a vitrine recebe apenas `published`.
-- Reserva, pagamento, cancelamento e expiração são transações com bloqueio de linha no estoque. Pedidos com múltiplos itens bloqueiam produtos ordenados por UUID.
-- `Idempotency-Key` é obrigatória para criar pedidos; uma trava transacional do PostgreSQL serializa tentativas simultâneas da mesma chave.
-- O preço é copiado do produto no servidor. Pagamento é confirmado manualmente pelo lojista; integração real de pagamentos não faz parte desta fase.
+- **Build:** Maven (`pom.xml`, `./mvnw` / `.\mvnw.cmd`), Java 21, Kotlin 2.3.21, Spring Boot 4.1.0.
+- **Banco:** PostgreSQL `syndetis_core`, separado do `auth-service`. Migrations Flyway `V1` a `V12` (`V10` reservada para mídia) — nunca editar migrations já aplicadas.
+- **Autenticação:** Resource Server validando access tokens RS256 localmente via JWKS do `auth-service` (`iss`, `aud`, UUID `sub`, `role` em `CUSTOMER`/`SELLER`/`ADMIN`). Posse de loja conferida em serviço via `StoreAccessGuard`.
 
 ## Execução local
 
-1. Use JDK 21 e suba o PostgreSQL: `docker compose up -d postgres`.
-2. Configure o auth-service com RS256/JWKS e inicie-o na porta 8081.
-3. Em `services/core-service`, execute `./mvnw spring-boot:run` (`.\mvnw.cmd spring-boot:run` no PowerShell).
-4. Consulte `http://localhost:8082/actuator/health` e `http://localhost:8082/swagger-ui.html`.
+Com Docker Compose (recomendado):
 
-O Compose também pode construir o core: `docker compose up -d --build core-service`. Nesse caso ele acessa o auth-service no host por `host.docker.internal:8081`.
+```bash
+docker compose up -d --build
+```
+
+Para executar isoladamente no host (usando Postgres, Redis e `auth-service` rodando):
+
+```bash
+cd services/core-service
+./mvnw spring-boot:run   # ou .\mvnw.cmd spring-boot:run no PowerShell (JDK 21)
+```
+
+Consulte `http://localhost:8082/actuator/health` e `http://localhost:8082/swagger-ui.html`.
 
 ## Testes
 
-`./mvnw test` executa testes unitários e integração com PostgreSQL 16 em Testcontainers. O job `Core Service (Build & Test)` do CI executa o mesmo comando. É preciso Docker disponível para os testes de integração.
+```bash
+./mvnw test   # executa testes unitários e integração com PostgreSQL 16 via Testcontainers (requer Docker)
+```
 
-## Próximas integrações
+Para rodar apenas testes unitários sem Docker:
 
-- API Gateway e frontend consumindo o contrato publicado.
-- Provedor de pagamentos; somente após isso `PAID` deve refletir pagamento confirmado externamente.
-- Frete e notificações por eventos/outbox, sem chamada síncrona na transação de pedido.
+```bash
+./mvnw test -Dtest='com.syndetis.core.payment.*,com.syndetis.core.service.*,com.syndetis.core.config.*,com.syndetis.core.event.*'
+```
+
+## Documentação relacionada
+
+- [Visão geral da arquitetura](../../docs/architecture/visao-geral.md)
+- [Mercado Pago (OAuth e pagamentos)](../../docs/integrations/mercado-pago.md)
+- [Planos e assinaturas](../../docs/product/planos-e-assinaturas.md)
+- [Assinaturas com Asaas](../../docs/integrations/assinaturas-asaas.md)

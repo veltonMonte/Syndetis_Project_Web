@@ -6,13 +6,14 @@ Kotlin + Spring Boot. Contas, login, tokens e identidade dos lojistas. Porta loc
 
 - Cadastro de compradores (`/api/auth/register`) e de lojistas (`/api/auth/register/seller`, com CNPJ
   opcional; um CNPJ ativo confirmado na Receita Federal dá o selo Verificado Syndetis).
-- Login com e-mail e senha (BCrypt) e com Google ou GitHub (perfis `oauth-google`, `oauth-github`).
+- Login com e-mail e senha (BCrypt) e login social OAuth2 com Google, GitHub e Mercado Pago
+  (perfis `oauth-google`, `oauth-github`, `oauth-mercadopago`).
 - Access token JWT RS256 curto e refresh token opaco, rotacionado a cada uso; chave pública em
   `/.well-known/jwks.json`.
 - Cadastro do CNPJ depois da conta criada (`/api/auth/me/document`), pelo painel.
 - Aceite dos Termos de Uso e da Política de Privacidade, com versão e data (`legal_acceptances`, migração V6):
   obrigatório no cadastro de lojista; `GET /api/auth/legal` dá as versões em vigor e `GET|POST /api/auth/me/legal`
-  consulta e registra o aceite de quem entrou com Google ou GitHub. Ver [documentos legais](../../docs/legal/README.md).
+  consulta e registra o aceite de quem entrou por login social. Ver [documentos legais](../../docs/legal/README.md).
 
 ## Executar
 

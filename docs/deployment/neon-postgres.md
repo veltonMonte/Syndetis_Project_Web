@@ -74,7 +74,7 @@ npx neon@latest databases create --name syndetis_core --branch minha-branch-de-t
 npx neon@latest connection-string minha-branch-de-teste --database-name syndetis_auth --role-name neondb_owner
 ```
 
-Os serviços criam as tabelas sozinhos: o Flyway aplica `V1..V3` no auth e `V1..V9` no core na
+Os serviços criam as tabelas sozinhos: o Flyway aplica `V1`–`V6` (sem `V4`) no `auth-service` e `V1`–`V12` (`V10` reservada) no `core-service` na
 primeira subida. Nenhuma migration existente apaga tabela ou dado; todas são aditivas.
 
 Antes de qualquer `neon deploy`, rode `npx neon@latest config plan --branch <branch>` e confira que

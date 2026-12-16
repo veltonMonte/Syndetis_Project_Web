@@ -47,23 +47,24 @@ Ao passar de Maker para Standard:
 
 ## Templates e Maker
 
-Os templates aceitos pelo core são definidos no servidor. Atualmente o template
-registrado é `ecommerce`, em `src/main/resources/layout-templates/ecommerce.json`.
-`templateId` pode ser omitido em layouts antigos e assume `ecommerce`.
-Os modelos visuais do protótipo frontend ainda precisam ser registrados e
-integrados a esse contrato; seus IDs não são aceitos automaticamente pelo core.
+Os templates aceitos pelo core são definidos no servidor em `services/core-service/src/main/resources/layout-templates/`.
+Atualmente há **13 templates registrados**: `ecommerce` (padrão quando `templateId` é omitido em layouts antigos) e os
+**12 modelos visuais** disponíveis no Maker e na galeria (`linha`, `forma`, `essencial`, `presenca`, `impacto`,
+`horizonte`, `pulso`, `ambar`, `aurora`, `prisma`, `vetor` e `eon`). Todos os 12 modelos visuais estão liberados nos
+dois planos (`Standard` e `Maker`).
 
 No Standard, a sequência e os tipos das seções devem corresponder ao template.
 É permitido preencher os campos de conteúdo previstos para cada seção e alterar
 cores/fontes/logo no `theme`, inclusive no `theme` de cada seção. Propriedades
-estruturais, objetos arbitrários, CSS e templates inventados são rejeitados.
+estruturais, posicionamento livre, objetos arbitrários, CSS e templates inventados são rejeitados.
 A comparação usa o template do servidor, nunca uma estrutura enviada pelo cliente.
 
-No Maker, a estrutura pode ser alterada dentro do schema de layout existente:
-seções `hero`, `product-grid`, `banner`, `text` e `footer`, com ao menos uma seção.
-Permanecem a validação de URLs/cores, o limite de tamanho e o controle de versão
+No Maker, a estrutura pode ser alterada dentro do schema validado por `LayoutValidator`
+(incluindo seções de loja, elementos livres e posicionamento livre documentados em
+[posicionamento livre](maker/posicionamento-livre.md), sempre preservando o rodapé no fim).
+Permanecem a validação de URLs/cores, o limite de tamanho (256 KB) e o controle de versão
 por `If-Match`. A autorização é conferida tanto ao salvar como ao publicar,
-impedindo republicar um rascunho premium antigo depois do downgrade.
+impedindo republicar um rascunho incompatível depois do downgrade.
 
 ## Cota diária de IA
 

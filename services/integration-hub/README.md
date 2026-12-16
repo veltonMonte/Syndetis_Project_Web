@@ -1,32 +1,36 @@
 # Syndetis Integration Hub
 
-NestJS/TypeScript com Redis Streams e filas BullMQ para integrações externas.
+NestJS 12 + TypeScript + BullMQ + Redis Streams para integrações externas assíncronas. Porta local `3001`.
 
 ```sh
 npm ci
+npm run lint
 npm test
 npm run test:e2e
-npm run lint
 npm run build
-npm run start:prod
+npm run start:dev   # desenvolvimento com watch
+npm run start:prod  # produção (dist/)
 ```
 
-Use Node 22.12+. Variáveis aceitas e validações estão em `src/config/env.validation.ts`. A saúde é exposta em `/health`; a documentação local, em `/docs`.
+Use Node 22.12+. Variáveis aceitas e regras de validação ficam em `src/config/env.validation.ts`. Saúde em `/health` (verifica Redis) e `/health/live`; Swagger local em `/docs`.
 
-## Pagamento
+## Estado das integrações
 
-`PaymentsModule` depende de `PaymentProvider`; a implementação atual é `MercadoPagoProvider`, responsável somente pelo contrato externo. O core controla propriedade do pedido, valor, estoque e estado financeiro.
+| Módulo | Status | Detalhes |
+|---|---|---|
+| **Mercado Pago** (`src/modules/payments/`) | **Real** | Checkout Pro (`/internal/payments/checkouts`, `/internal/payments/orders/:orderId`), OAuth2 PKCE por loja (`/internal/payments/oauth*`) e webhooks HMAC (`/payments/webhook` → fila `payments` → notificação/sync no `core-service`). |
+| **Receita Federal / CNPJ** (`src/modules/receita/`) | **Real** | Consulta de CNPJ/MEI via BrasilAPI (`/tax-ids/lookup` público e `/internal/tax-ids/verify` interno com `X-Internal-Token`). Recusa CPF (ADR 0006). |
+| **Upload de Mídia** (`src/modules/media/`) | **Real (desabilitado por padrão)** | URL pré-assinada S3 + recodificação WebP com `sharp` (remoção de EXIF) + cota atômica em Redis Lua (`/media/stores/:storeId/uploads*`). Requer `MEDIA_ENABLED=true` e bucket S3/R2 configurado. Ver [src/modules/media/README.md](src/modules/media/README.md). |
+| **Asaas — Assinaturas** (`src/modules/billing/`) | **Real (Sandbox)** | API v3 do Asaas (`/internal/billing/subscriptions*` e `/billing/webhook` → fila `billing`). Atualmente travado na URL de Sandbox (`api-sandbox.asaas.com/v3`) e desabilitado por padrão (`BILLING_ENABLED=false`). |
+| **Eventos do Core** (`src/modules/events/`) | **Real (pipeline)** | Consome `syndetis:core-events` (Redis Streams) e enfileira notificações de pedido nas filas `mail` e `whatsapp`. |
+| **Frete** (`src/modules/shipping/`) | **Stub** | `StubShippingProvider` usa cálculo simulado (`/shipping/quotes`, exige JWT). Ainda sem integração com Correios ou Melhor Envio. |
+| **E-mail e WhatsApp** (`mail/`, `whatsapp/`) | **Stub (log)** | `LogMailProvider` e `LogWhatsAppProvider` apenas registram no log; ainda sem provedor real de envio. |
+| **Webhooks genéricos** (`webhooks/`) | **Parcial** | Validação HMAC (`x-signature-256`) e fila funcionam; `WebhooksProcessor` ainda apenas registra no log. |
 
-- `POST /internal/payments/checkouts`: cria uma preferência. Exige `X-Internal-Token`; não é exposto pelo gateway.
-- `GET /internal/payments/orders/:orderId`: consulta pagamentos pela referência. Exige a mesma credencial interna.
-- `POST /payments/webhook`: valida a assinatura Mercado Pago e enfileira o identificador. O worker consulta o provedor e notifica o core com repetição/backoff.
+## Documentação relacionada
 
-Configure `MP_ACCESS_TOKEN`, `MP_WEBHOOK_SECRET`, `PAYMENTS_INTERNAL_TOKEN`, `MP_SANDBOX`, `PUBLIC_ORIGIN` e `CORE_SERVICE_URL`. O checkout exige origem pública HTTPS. Segredos nunca devem estar no frontend.
-
-O provedor valida a resposta externa e a origem HTTPS da URL de pagamento. A API de consulta do Mercado Pago é a fonte do status; parâmetros de retorno e o corpo do webhook não são usados como confirmação financeira.
-
-## Demais integrações
-
-Frete ainda usa um provedor simulado. E-mail e WhatsApp usam provedores de log; os webhooks genéricos possuem um processador simulado. Esses módulos não contratam transporte nem enviam notificações reais. O checkout desta entrega usa as condições de entrega definidas pelo próprio vendedor.
-
-Veja [homologação](../../docs/operations/homologacao.md) para configuração, limitações e jornada de aceitação.
+- [Mercado Pago](../../docs/integrations/mercado-pago.md)
+- [Receita Federal (CNPJ e MEI)](../../docs/integrations/receita-federal.md)
+- [Assinaturas com Asaas](../../docs/integrations/assinaturas-asaas.md)
+- [Módulo de Mídia](src/modules/media/README.md)
+- [Homologação](../../docs/operations/homologacao.md)

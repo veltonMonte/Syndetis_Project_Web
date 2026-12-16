@@ -27,9 +27,13 @@ body:
       label: Componente afetado
       options:
         - Frontend
+        - Maker / Customização
+        - API Gateway
         - Backend (Auth)
         - Backend (Core)
         - Integration Hub
-        - Maker / Customização
+        - Contratos (store-contracts)
+        - Infraestrutura / CI
+        - Documentação
     validations:
       required: true

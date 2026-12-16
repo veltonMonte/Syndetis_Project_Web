@@ -2,16 +2,16 @@
 
 [![CI Pipeline](https://github.com/veltonMonte/Syndetis_Project_Web/actions/workflows/ci.yml/badge.svg)](https://github.com/veltonMonte/Syndetis_Project_Web/actions)
 ![Java 21](https://img.shields.io/badge/Java-21-orange?logo=openjdk)
-![Kotlin](https://img.shields.io/badge/Kotlin-2.x-7F52FF?logo=kotlin)
-![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.4%2B-6DB33F?logo=springboot)
-![React](https://img.shields.io/badge/React-19-61DAFB?logo=react)
-![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql)
+![Kotlin 2.3](https://img.shields.io/badge/Kotlin-2.3-7F52FF?logo=kotlin)
+![Spring Boot 4.1](https://img.shields.io/badge/Spring%20Boot-4.1-6DB33F?logo=springboot)
+![React 19](https://img.shields.io/badge/React-19-61DAFB?logo=react)
+![TypeScript 6](https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript)
+![PostgreSQL 16](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql)
 ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker)
 
-> Plataforma SaaS multi-domínio para criação, gestão e personalização de **lojas virtuais (e-commerce)**.
+> Plataforma SaaS de **lojas virtuais (e-commerce)** em preparação para lançamento comercial — com arquitetura desenhada para evoluir para outros modelos de negócio.
 
-O grande diferencial da plataforma é a **Sessão Maker**: uma interface de customização visual modular onde as escolhas de layout, paletas, animações e cards são serializadas em objetos JSON, persistidas em colunas `JSONB` no PostgreSQL e interpretadas dinamicamente pelo frontend, permitindo lojas personalizadas sem necessidade de novo deploy.
+O grande diferencial da plataforma é a **Sessão Maker**: uma interface de customização visual modular onde as escolhas de layout, paletas, fontes, posicionamento e cards são serializadas em JSON, persistidas em colunas `JSONB` no PostgreSQL e interpretadas dinamicamente pelo frontend, permitindo personalizar a vitrine sem novo deploy.
 
 ---
 
@@ -21,20 +21,22 @@ O ecossistema é baseado em microsserviços desacoplados e poliglotas:
 
 ```mermaid
 graph TD
-    Client[Cliente / Navegador] -->|HTTP / SPA| Frontend[Frontend - React SPA :5173]
-    Frontend -->|Requisições API| Gateway[API Gateway :8080]
-    
+    Client[Cliente / Navegador] -->|HTTP / SPA| Gateway[API Gateway :8080<br/>Express + TypeScript]
+    Gateway -->|SPA estática| Frontend[Frontend - React SPA :5173]
+
     subgraph Infraestrutura Local
-        Gateway -->|/api/auth/*| AuthService[auth-service :8081<br/>Kotlin + Spring Boot]
-        Gateway -->|/api/core/*| CoreService[core-service :8082<br/>Kotlin + Spring Boot]
-        Gateway -->|/api/integrations/*| IntegrationHub[integration-hub :3001<br/>Node.js + TypeScript]
-        
+        Gateway -->|/api/auth/* · OAuth2 · JWKS| AuthService[auth-service :8081<br/>Kotlin + Spring Boot 4.1]
+        Gateway -->|/api/core/*| CoreService[core-service :8082<br/>Kotlin + Spring Boot 4.1]
+        Gateway -->|/api/integrations/* · webhooks| IntegrationHub[integration-hub :3001<br/>NestJS + TypeScript]
+
         AuthService -.->|JWKS PublicKey| Gateway
         AuthService -.->|JWKS PublicKey| CoreService
-        
+        AuthService -.->|JWKS PublicKey| IntegrationHub
+
         AuthService --> DBAuth[(PostgreSQL: syndetis_auth)]
         CoreService --> DBCore[(PostgreSQL: syndetis_core)]
-        IntegrationHub --> Redis[(Redis: Cache / Filas)]
+        CoreService -->|Redis Streams| Redis[(Redis: Streams / Filas / Cota de mídia)]
+        IntegrationHub --> Redis
     end
 ```
 
@@ -42,11 +44,11 @@ graph TD
 
 | Serviço | Stack | Porta | Descrição |
 |---|---|---|---|
-| **[frontend/](frontend/)** | React + TypeScript + Vite | `5173` | SPA para vitrine, checkout e Sessão Maker |
-| **[gateway/](gateway/)** | API Gateway | `8080` | Ponto único de entrada, roteador e validação de tokens via JWKS |
-| **[services/auth-service/](services/auth-service/)** | Kotlin + Spring Boot | `8081` | Autenticação local, OAuth2 (Google/GitHub) e emissão de JWT (RS256) |
-| **[services/core-service/](services/core-service/)** | Kotlin + Spring Boot | `8082` | Regras de negócio, catálogo, pedidos, estoque e layouts JSONB |
-| **[services/integration-hub/](services/integration-hub/)** | TypeScript + Node.js | `3001` | Hub assíncrono para Correios, WhatsApp, Gmail e webhooks |
+| **[frontend/](frontend/)** | React 19 + TypeScript + Vite | `5173` | SPA para vitrine pública, checkout, painel do lojista e Sessão Maker |
+| **[gateway/](gateway/)** | Express 5 + TypeScript | `8080` | Ponto único de entrada, allowlist de rotas, rate limit e validação JWT via JWKS |
+| **[services/auth-service/](services/auth-service/)** | Kotlin 2.3 + Spring Boot 4.1 (Maven) | `8081` | Contas, login local e OAuth2 (Google, GitHub, Mercado Pago), JWT RS256/JWKS, CNPJ opcional e aceite legal |
+| **[services/core-service/](services/core-service/)** | Kotlin 2.3 + Spring Boot 4.1 (Maven) | `8082` | Lojas, catálogo, estoque, pedidos, 13 templates JSONB do Maker, planos, OAuth/pagamentos Mercado Pago e assinaturas Asaas |
+| **[services/integration-hub/](services/integration-hub/)** | NestJS 12 + TypeScript + BullMQ | `3001` | Mercado Pago (Checkout Pro + OAuth + webhooks), Asaas (sandbox), Receita Federal (BrasilAPI CNPJ), upload assinado S3/Sharp e filas (frete/e-mail/WhatsApp ainda em stub) |
 
 ---
 
@@ -95,7 +97,7 @@ Syndetis_Project_Web/
 ### Pré-requisitos
 * [Docker](https://www.docker.com/) e Docker Compose
 * [JDK 21](https://adoptium.net/) (para os serviços em Kotlin/Spring Boot)
-* [Node.js 22.12+](https://nodejs.org/) (para o frontend, gateway e integration-hub)
+* [Node.js 22.12+](https://nodejs.org/) (`22.18+` para `packages/store-contracts`)
 
 ### 1. Iniciar o ambiente completo
 
@@ -106,11 +108,11 @@ docker compose up -d --build
 
 Abra `http://localhost:8080`. O gateway entrega a SPA e encaminha as APIs; as portas dos serviços ficam restritas ao host. O pagamento fica desabilitado por padrão no ambiente local.
 
-Para o domínio `https://syndetis-web.com`, credenciais de teste do Mercado Pago e configuração HTTPS, consulte **[o guia de homologação](docs/operations/homologacao.md)**. A versão integrada está registrada em [`VERSION`](VERSION).
+Para o ambiente publicado em **`https://syndetis.online`** (AWS EC2 + Cloudflare Worker + Neon/RDS), consulte **[docs/deployment/deploy-aws-cloudflare.md](docs/deployment/deploy-aws-cloudflare.md)**; para homologação em servidor próprio com Caddy, consulte **[docs/operations/homologacao.md](docs/operations/homologacao.md)**. A versão integrada está registrada em [`VERSION`](VERSION).
 
-O auth-service mantém sua chave RSA no volume `auth_keys`. O core-service usa
+O auth-service mantém sua chave RSA no volume `auth_keys`. O core-service e o integration-hub usam
 `http://auth-service:8081/.well-known/jwks.json` dentro da rede Compose.
-Para habilitar login social, consulte
+Para habilitar login social (Google, GitHub e Mercado Pago), consulte
 [docs/integrations/oauth-google-github.md](docs/integrations/oauth-google-github.md).
 
 ### 2. Desenvolvimento com recarregamento automático (opcional)
