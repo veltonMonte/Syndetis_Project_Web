@@ -1,16 +1,25 @@
 # Syndetis Gateway
 
-Gateway HTTP em TypeScript/Express. Valida access tokens RS256 por JWKS localmente, com cache; os serviços mantêm as verificações de permissão e posse dos recursos.
+Gateway HTTP em TypeScript + Express 5. Ponto único de entrada do ambiente local/Docker/EC2: valida access tokens RS256 localmente via JWKS com cache, aplica allowlist de rotas, remove cabeçalhos forjados e impõe limites de taxa e tamanho de corpo.
 
-| Caminho público | Destino |
-| --- | --- |
-| `/api/auth/*`, OAuth2 e JWKS | auth-service |
-| `/api/core/*` | core-service (`/api/*`) |
-| `/api/integrations/shipping/quotes` | integration-hub (`/shipping/quotes`) |
-| `/api/payments/webhooks/mercadopago` | integration-hub (`/payments/webhook`) |
-| `/` e rotas da SPA | frontend |
+## Rotas expostas (allowlist)
 
-As rotas são explícitas. Endpoints `/internal`, Actuator e Swagger não ficam expostos pelo gateway. O webhook Mercado Pago mantém os cabeçalhos usados na assinatura. Cabeçalhos de identidade e a credencial interna fornecidos por clientes são removidos.
+| Caminho público | Auth | Destino |
+| --- | --- | --- |
+| `/api/auth/*`, `/.well-known/jwks.json`, OAuth2 (`google`, `github`, `mercadopago`) | Público (exceto `/me/*`, que exige JWT) | `auth-service` |
+| `/api/core/public/*` | Público | `core-service` (`/api/public/*`) |
+| `/api/core/(stores\|customers\|orders)/*` | JWT RS256 | `core-service` (`/api/*`) |
+| `/api/integrations/tax-ids/lookup` | Público | `integration-hub` (`/tax-ids/lookup`) |
+| `/api/integrations/shipping/quotes` | JWT RS256 | `integration-hub` (`/shipping/quotes`) |
+| `/api/integrations/media/stores/:storeId/uploads*` | JWT RS256 | `integration-hub` (`/media/...`) |
+| `/api/payments/webhooks/mercadopago` | Assinatura MP | `integration-hub` (`/payments/webhook`) |
+| `/api/billing/webhooks/asaas` | Token Asaas | `integration-hub` (`/billing/webhook`) |
+| `/api/integrations/webhooks/:provider` | HMAC | `integration-hub` (`/webhooks/:provider`) |
+| `/` e rotas da SPA | Público | `frontend` |
+
+Endpoints `/internal`, `/actuator`, `/docs`, `/swagger-ui` e `/v3` são bloqueados com `404`. Cabeçalhos de identidade (`x-user-id`, `x-user-role`, `x-internal-token`, `x-real-ip`, `cf-connecting-ip`, etc.) são removidos antes do proxy.
+
+## Comandos
 
 ```sh
 npm ci
@@ -18,32 +27,15 @@ npm test
 npm run dev
 ```
 
-Node 22.12+ é obrigatório. Configuração em `src/config.ts`: `GATEWAY_PORT`, `PUBLIC_ORIGIN`, `AUTH_SERVICE_URL`, `CORE_SERVICE_URL`, `INTEGRATION_HUB_URL`, `FRONTEND_URL`, `JWT_ISSUER`, `JWT_AUDIENCE`, `PROXY_TIMEOUT_MS`, `AUTH_RATE_LIMIT`, `TRUSTED_PROXY_HOPS`. URLs de destino aceitam apenas origens HTTP(S), sem credenciais ou caminhos.
+Node 22.12+ é obrigatório. Variáveis aceitas ficam em `src/config.ts`: `GATEWAY_PORT`, `PUBLIC_ORIGIN`, `AUTH_SERVICE_URL`, `CORE_SERVICE_URL`, `INTEGRATION_HUB_URL`, `FRONTEND_URL`, `JWT_ISSUER`, `JWT_AUDIENCE`, `PROXY_TIMEOUT_MS`, `AUTH_RATE_LIMIT`, `PUBLIC_READ_RATE_LIMIT`, `ORDER_LOOKUP_RATE_LIMIT`, `SHIPPING_RATE_LIMIT`, `MEDIA_RATE_LIMIT`, `WEBHOOK_RATE_LIMIT`, `TRUSTED_PROXY_HOPS`, `TRUSTED_PROXY_CIDRS`.
 
-Sem proxy, mantenha `TRUSTED_PROXY_HOPS=0`: cabeçalhos de IP enviados pelo cliente
-são ignorados. Com Caddy, use `TRUSTED_PROXY_HOPS=1` e `TRUSTED_PROXY_CIDRS` com o
-IP exato do Caddy. O gateway só confia no peer imediato dessa lista; configuração
-sem lista ou com mais de um salto é rejeitada. Cabeçalhos alternativos de IP são
-removidos antes de encaminhar aos serviços.
+## Borda, proxy confiável e limites
 
-A composição de homologação fixa o Caddy em `172.30.0.2`, em uma rede
-`172.30.0.0/24`, e não publica a porta do gateway. Se essa rede conflitar com a
-infraestrutura existente, ajuste juntos subnet, IP do Caddy e allowlist. O Caddy
-substitui X-Forwarded-For pelo endereço da conexão, descartando a cadeia recebida.
-Antes de adicionar Cloudflare ou outro CDN, configure na borda a confiança apenas
-nos endereços oficiais do provedor e normalize o IP validado. A configuração atual
-assume cliente conectado diretamente ao Caddy; não aumente apenas a contagem de saltos.
+- **Sem proxy (`TRUSTED_PROXY_HOPS=0`):** cabeçalhos de IP enviados pelo cliente são ignorados.
+- **Com Caddy (`TRUSTED_PROXY_HOPS=1`):** exige `TRUSTED_PROXY_CIDRS` explícito (ex.: `172.30.0.2/32` em `compose.homologation.yml`).
+  - `gateway/Caddyfile`: HTTPS direto em servidor próprio.
+  - `gateway/Caddyfile.cloudflare`: EC2 atrás do Cloudflare Worker (`frontend/worker/index.ts`), exige cabeçalho compartilhado `X-Syndetis-Edge` (`EDGE_SECRET`) e normaliza o IP do cliente via `X-Syndetis-Client-IP`.
+- **Tamanho do corpo:** máximo de `2 MiB` geral (`16 KiB` em `/api/auth/*`), timeout de 15 s, rejeita corpos comprimidos (`415`) e preserva os bytes exatos para validação HMAC dos webhooks. Uploads de imagem vão direto do navegador para URL pré-assinada S3 (não passam bytes pelo gateway).
+- **Rate limit:** armazenado em memória por IP (adequado a 1 réplica; detalhes em [Limites do gateway](../docs/architecture/gateway-rate-limits.md)).
 
-O gateway recebe no máximo 2 MiB por requisição (16 KiB em `/api/auth/*`),
-com prazo total de 15 segundos para o corpo. Conta bytes inclusive em uploads
-chunked e só encaminha o corpo completo validado, preservando seus bytes para
-assinaturas de webhook. Corpos comprimidos são rejeitados com 415. O Caddy
-também limita o corpo a 2 MiB e aplica timeouts de leitura. Uploads de arquivos
-maiores deverão usar um fluxo específico, sem aumentar indiscriminadamente
-esses limites das APIs.
-
-Por padrão, serviços estão em localhost nas portas 8081, 8082, 3001 e 5173. Para desenvolvimento com Vite em 5173, configure `PUBLIC_ORIGIN=http://localhost:5173` e permita essa origem no core. A composição Docker serve a SPA pelo gateway em 8080.
-
-O limitador de login/cadastro é por IP, em memória, apropriado para uma instância de homologação. Múltiplas réplicas exigem um armazenamento compartilhado para esse limite.
-
-Veja [homologação](../docs/operations/homologacao.md) para HTTPS e configuração do domínio.
+Consulte [AWS e Cloudflare](../docs/deployment/deploy-aws-cloudflare.md) e [Homologação](../docs/operations/homologacao.md) para publicação.

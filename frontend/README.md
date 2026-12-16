@@ -10,7 +10,9 @@ O login usa a API de autenticação. A sessão fica em `sessionStorage` nesta ab
 
 O painel em `/#/dashboard` consulta as lojas do usuário, pagina e filtra pedidos no servidor, mostra itens e entrega e confirma as transições pago → enviado → entregue. Pagamentos não são aprovados manualmente pelo painel. As abas de plano e conta usam os dados reais; o painel antigo com métricas e conversas de demonstração não é mais a rota ativa.
 
-O cadastro público atual do backend cria uma conta `CUSTOMER`. O painel informa quando a gestão ainda não está habilitada. Para validar a operação de lojas, use uma conta `SELLER` ou `ADMIN` já provisionada no ambiente de testes. A habilitação pública de lojista é uma etapa pendente do backend.
+O cadastro público de lojistas usa `POST /api/auth/register/seller` (com aceite legal obrigatório e CNPJ opcional para ganhar o selo *Verificado Syndetis*), e o login social suporta Google, GitHub e Mercado Pago quando habilitados no `auth-service`. Compradores entram ou se cadastram diretamente dentro da vitrine pública (`/api/auth/register` como `CUSTOMER`) e podem acompanhar pedidos pagos por código em `/#/lojas/:slug/pedidos`.
+
+Imagens de produtos e da Sessão Maker suportam envio direto pelo componente de upload (`src/components/image-upload.tsx` + `src/lib/media.ts`) integrado ao módulo de mídia do `integration-hub` (quando `MEDIA_ENABLED=true`).
 
 ## Prévia com o Kubernetes local
 
@@ -26,13 +28,13 @@ O proxy de desenvolvimento adapta `Origin` somente para requisições de mesma o
 ## Verificação
 
 ```powershell
-npm run build
 npm run lint
-npm run test:glass
-npx playwright test e2e/auth-dashboard.spec.ts
+npm test          # unitários (templates, glass, edge worker, segurança, endereço e paridade legal)
+npm run build
+npm run test:e2e  # jornadas Playwright (requer Chromium instalado)
 ```
 
-A suíte de login/painel usa APIs simuladas para validar erros, renovação concorrente, logout, troca de loja, paginação, envio e acessibilidade no celular. Os testes legados de checkout cobrem rotas de outra versão da interface e precisam ser atualizados separadamente.
+As suítes E2E (`frontend/e2e/*.spec.ts`) usam APIs controladas para validar autenticação, painel, checkout, CNPJ, Mercado Pago, documentos legais, tema claro/escuro, upload de imagens, acessibilidade e Sessão Maker.
 
 O visual violeta e os controles Liquid Glass continuam definidos em [DESIGN.md](./DESIGN.md). Os componentes Echo ficam em `src/components/echo`; os componentes de dispositivos, em `src/components/ui`.
 

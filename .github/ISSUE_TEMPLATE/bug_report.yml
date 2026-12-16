@@ -37,10 +37,13 @@ body:
     attributes:
       label: Componente afetado
       options:
-        - Frontend
+        - Frontend (Vitrine / Painel / Maker)
+        - API Gateway
         - Backend (Auth)
         - Backend (Core)
         - Integration Hub
+        - Contratos (store-contracts)
         - Infraestrutura / CI
+        - Documentação
     validations:
       required: true

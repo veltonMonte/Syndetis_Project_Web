@@ -24,8 +24,9 @@ que você quer fazer. Cada serviço também tem o próprio README, ao lado do c�
 |---|---|
 | [Mercado Pago](integrations/mercado-pago.md) | Pagamentos e conexão da conta do lojista por OAuth |
 | [Receita Federal](integrations/receita-federal.md) | CNPJ opcional (MEI aceito) e o selo Verificado Syndetis |
-| [Login com Google e GitHub](integrations/oauth-google-github.md) | Credenciais, callbacks e perfis do auth-service |
-| [Assinaturas com Asaas](integrations/assinaturas-asaas.md) | Cobrança das mensalidades das lojas |
+| [Login social (Google, GitHub e Mercado Pago)](integrations/oauth-google-github.md) | Credenciais, callbacks e perfis `oauth-*` do `auth-service` |
+| [Assinaturas com Asaas](integrations/assinaturas-asaas.md) | Cobrança das mensalidades das lojas (Sandbox) |
+| [Upload de mídia (S3 + Sharp)](../services/integration-hub/src/modules/media/README.md) | Pipeline pré-assinado de imagens das lojas e cota em Redis |
 
 ## Implantação
 
@@ -63,6 +64,8 @@ Documentos substituídos, mantidos só como histórico.
 
 | Documento | Para quê |
 |---|---|
+| [Produto e princípios](../PRODUCT.md) | Público, posicionamento, capacidades reais e compromissos de marca |
+| [Design System (Frontend)](../frontend/DESIGN.md) | Echo UI, Liquid Glass, aparência claro/escuro, movimento e WCAG 2.2 AA |
 | [Planos e assinaturas](product/planos-e-assinaturas.md) | O que cada plano libera |
 | [Marca Syndetis](product/marca.md) | Símbolo, cores, área de proteção e tamanho mínimo |
 | [Sessão Maker: fase 0](product/maker/gerenciamento-fase-0.md) | Contratos de gerenciamento da loja |
