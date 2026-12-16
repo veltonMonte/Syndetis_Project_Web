@@ -21,7 +21,12 @@ function tokens(role = 'SELLER', ttl = 600, refresh = 'refresh-test-1') {
   ).toString('base64url')
   return { accessToken: `test.${payload}.signature`, refreshToken: refresh, expiresIn: ttl }
 }
-function order(id = 'aurora-01', storeId = storeA.id, status = 'PAID') {
+function order(
+  id = 'aurora-01',
+  storeId = storeA.id,
+  status = 'PAID',
+  paymentReviewRequired = false,
+) {
   return {
     id,
     storeId,
@@ -33,7 +38,7 @@ function order(id = 'aurora-01', storeId = storeA.id, status = 'PAID') {
     createdAt: '2026-10-29T15:00:00Z',
     deliveryAddress: 'Rua de teste, 10 — São Paulo/SP',
     deliveryInstructions: 'Entregar na portaria.',
-    paymentReviewRequired: false,
+    paymentReviewRequired,
     items: [
       {
         productId: 'product-a',
@@ -79,6 +84,7 @@ async function fixture(
     empty?: boolean
     loginInvalid?: boolean
     ttl?: number
+    paymentReviewRequired?: boolean
     hook?: (route: Route) => Promise<boolean>
   } = {},
 ) {
@@ -88,6 +94,7 @@ async function fixture(
     patches: [] as string[],
     rejectOld: false,
     status: 'PAID',
+    paymentReviewRequired: options.paymentReviewRequired ?? false,
     storeCalls: 0,
   }
   await page.route('**/api/**', async (route) => {
@@ -122,14 +129,16 @@ async function fixture(
       else if (path.endsWith('/subscription')) body = subscription
       else if (path.endsWith('/status') && req.method() === 'PATCH') {
         state.status = req.postDataJSON().status
+        if (state.status === 'CANCELED') state.paymentReviewRequired = false
         state.patches.push(state.status)
-        body = order('aurora-01', storeA.id, state.status)
+        body = order('aurora-01', storeA.id, state.status, state.paymentReviewRequired)
       } else if (path.endsWith('/orders')) {
         const other = path.includes(storeB.id)
         const current = order(
           other ? 'horizon-01' : 'aurora-01',
           other ? storeB.id : storeA.id,
           other ? 'PENDING' : state.status,
+          other ? false : state.paymentReviewRequired,
         )
         const content =
           !url.searchParams.get('status') || current.status === url.searchParams.get('status')
@@ -196,6 +205,23 @@ test('login abre dados da loja, pagina, filtra e confirma envio pela API', async
   await page.getByRole('combobox', { name: 'Status do pedido' }).click()
   await page.getByRole('option', { name: 'Cancelado', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Nenhum pedido com este status' })).toBeVisible()
+})
+
+test('pedido pago em revisão bloqueia envio mas permite cancelar pelo painel', async ({ page }) => {
+  const state = await fixture(page, { paymentReviewRequired: true })
+  await login(page)
+  await expect(page.getByText('Pagamento em revisão')).toBeVisible()
+  await page.getByRole('button', { name: 'Ver pedido aurora-0' }).click()
+  await expect(page.getByRole('button', { name: 'Marcar como enviado' })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Cancelar pedido' }).click()
+  expect(state.patches).toEqual([])
+  await expect(page.getByText(/Mercado Pago/)).toBeVisible()
+  await page.getByRole('button', { name: 'Confirmar cancelamento' }).click()
+  expect(state.patches).toEqual(['CANCELED'])
+  await expect(page.getByRole('table', { name: 'Pedidos de Ateliê Aurora' })).toContainText(
+    'Cancelado',
+  )
+  await expect(page.getByText('Pagamento em revisão')).toHaveCount(0)
 })
 
 test('plano usa limites reais, sem métricas nem faturamento de exemplo', async ({ page }, testInfo) => {

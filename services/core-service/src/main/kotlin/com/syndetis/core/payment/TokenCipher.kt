@@ -15,6 +15,10 @@ import javax.crypto.spec.SecretKeySpec
  */
 @Component
 class TokenCipher(@Value("\${core.payments.token-key:syndetis-local-payment-token-key}") secret: String) {
+    init {
+        require(secret.isNotBlank()) { "PAYMENT_TOKEN_KEY não pode estar vazia" }
+    }
+
     private val key = SecretKeySpec(MessageDigest.getInstance("SHA-256").digest(secret.toByteArray()), "AES")
     private val random = SecureRandom()
 

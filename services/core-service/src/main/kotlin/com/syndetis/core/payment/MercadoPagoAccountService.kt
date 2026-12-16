@@ -8,6 +8,7 @@ import org.slf4j.LoggerFactory
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import org.springframework.transaction.support.TransactionTemplate
 import java.security.MessageDigest
 import java.security.SecureRandom
 import java.sql.Timestamp
@@ -39,6 +40,7 @@ class MercadoPagoAccountService(
     private val hub: MercadoPagoOAuthClient,
     private val access: StoreAccessGuard,
     private val currentUser: CurrentUser,
+    private val transactions: TransactionTemplate,
 ) {
     private val logger = LoggerFactory.getLogger(javaClass)
     private val random = SecureRandom()
@@ -96,22 +98,41 @@ class MercadoPagoAccountService(
     /**
      * The store's token for a payment, renewed when it is close to expiring. Null when the store has not
      * connected an account (the platform account is used, as before).
+     *
+     * Renewal acquires a per-store FOR UPDATE lock and re-checks expiry so concurrent checkouts never race
+     * to spend the same single-use OAuth refresh token.
      */
     fun accessTokenFor(storeId: UUID): String? {
-        val row = jdbc.query("SELECT access_token_enc, refresh_token_enc, expires_at FROM store_payment_accounts WHERE store_id = ?", { rs, _ ->
-            Triple(rs.getString("access_token_enc"), rs.getString("refresh_token_enc"), rs.getTimestamp("expires_at").toInstant())
-        }, storeId).firstOrNull() ?: return null
-        val (accessToken, refreshToken, expiresAt) = row
-        if (expiresAt.isAfter(Instant.now().plus(REFRESH_BEFORE))) return cipher.decrypt(accessToken)
-        return try {
-            val renewed = hub.refresh(cipher.decrypt(refreshToken))
-            save(storeId, renewed)
-            renewed.accessToken
-        } catch (exception: Exception) {
-            if (expiresAt.isAfter(Instant.now())) return cipher.decrypt(accessToken)
-            throw BusinessRuleException("A conta do Mercado Pago desta loja precisa ser conectada de novo.")
+        val row = findToken(storeId, lock = false) ?: return null
+        if (row.expiresAt.isAfter(Instant.now().plus(REFRESH_BEFORE))) return cipher.decrypt(row.accessTokenEnc)
+        return transactions.execute {
+            val locked = findToken(storeId, lock = true) ?: return@execute null
+            if (locked.expiresAt.isAfter(Instant.now().plus(REFRESH_BEFORE))) {
+                return@execute cipher.decrypt(locked.accessTokenEnc)
+            }
+            try {
+                val renewed = hub.refresh(cipher.decrypt(locked.refreshTokenEnc))
+                save(storeId, renewed)
+                renewed.accessToken
+            } catch (exception: Exception) {
+                if (locked.expiresAt.isAfter(Instant.now())) return@execute cipher.decrypt(locked.accessTokenEnc)
+                throw BusinessRuleException("A conta do Mercado Pago desta loja precisa ser conectada de novo.")
+            }
         }
     }
+
+    private fun findToken(storeId: UUID, lock: Boolean): StoredToken? {
+        val suffix = if (lock) " FOR UPDATE" else ""
+        return jdbc.query(
+            "SELECT access_token_enc, refresh_token_enc, expires_at FROM store_payment_accounts WHERE store_id = ?$suffix",
+            { rs, _ ->
+                StoredToken(rs.getString("access_token_enc"), rs.getString("refresh_token_enc"), rs.getTimestamp("expires_at").toInstant())
+            },
+            storeId,
+        ).firstOrNull()
+    }
+
+    private data class StoredToken(val accessTokenEnc: String, val refreshTokenEnc: String, val expiresAt: Instant)
 
     private fun save(storeId: UUID, account: MercadoPagoAccount) {
         jdbc.update("""

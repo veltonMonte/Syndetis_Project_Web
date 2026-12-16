@@ -73,4 +73,9 @@ class MerchantDocumentServiceTest {
         answer = TaxIdRecord(type = "CNPJ", document = "11222333000181", status = "ACTIVE")
         assertThrows<DocumentRejectedException> { service.confirm(DocumentRequestDto(cnpj)) }
     }
+
+    @Test
+    fun `blank document hash key is rejected at startup`() {
+        assertThrows<IllegalArgumentException> { MerchantDocumentService({ _ -> answer }, users, "   ") }
+    }
 }

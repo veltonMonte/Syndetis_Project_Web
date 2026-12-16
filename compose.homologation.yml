@@ -11,12 +11,15 @@ services:
       SPRING_PROFILES_ACTIVE: ${AUTH_SPRING_PROFILES_ACTIVE:-homologation}
       HOMOLOGATION_SELLER_EMAIL: ${HOMOLOGATION_SELLER_EMAIL:?Defina o e-mail do lojista de teste}
       HOMOLOGATION_SELLER_PASSWORD: ${HOMOLOGATION_SELLER_PASSWORD:?Defina uma senha de teste com pelo menos 12 caracteres}
+      TAX_ID_INTERNAL_TOKEN: ${TAX_ID_INTERNAL_TOKEN:?Gere um segredo interno aleatorio de pelo menos 32 caracteres para consulta de CNPJ}
+      DOCUMENT_HASH_KEY: ${DOCUMENT_HASH_KEY:?Defina uma chave HMAC exclusiva para documentos de lojistas}
   core-service:
     ports: !reset []
     environment:
       PAYMENTS_ENABLED: "true"
       MP_SANDBOX: "true"
       PAYMENTS_INTERNAL_TOKEN: ${PAYMENTS_INTERNAL_TOKEN:?Gere um segredo interno aleatorio}
+      PAYMENT_TOKEN_KEY: ${PAYMENT_TOKEN_KEY:?Defina uma chave exclusiva para criptografia dos tokens do Mercado Pago}
   integration-hub:
     ports: !reset []
     environment:
@@ -24,6 +27,7 @@ services:
       MP_ACCESS_TOKEN: ${MP_ACCESS_TOKEN:?Configure a credencial do vendedor de teste do Mercado Pago}
       MP_WEBHOOK_SECRET: ${MP_WEBHOOK_SECRET:?Configure a assinatura do webhook no Mercado Pago}
       PAYMENTS_INTERNAL_TOKEN: ${PAYMENTS_INTERNAL_TOKEN:?Gere um segredo interno aleatorio}
+      TAX_ID_INTERNAL_TOKEN: ${TAX_ID_INTERNAL_TOKEN:?Gere um segredo interno aleatorio de pelo menos 32 caracteres para consulta de CNPJ}
   gateway:
     ports: !reset []
     environment:
